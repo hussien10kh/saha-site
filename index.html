@@ -75,17 +75,17 @@
   /* ===== الهيرو ===== */
   .hero{text-align:center;position:relative;padding:clamp(6px,2vw,18px) 0 4px;}
   .hero>*{position:relative;z-index:1;}
-  .sections-pill{display:inline-flex;align-items:center;gap:2px;flex-wrap:wrap;justify-content:center;
+  .sections-pill{position:relative;z-index:5;display:inline-flex;align-items:center;gap:2px;flex-wrap:wrap;justify-content:center;
     background:rgba(255,255,255,.78);background:color-mix(in srgb,#fff 78%,transparent);
     border:1px solid color-mix(in srgb,var(--logo) 26%,transparent);
     border-radius:999px;padding:5px 8px;box-shadow:0 8px 20px rgba(26,43,74,.10);}
   .sections-pill a{display:inline-flex;align-items:center;gap:7px;font-weight:800;
-    font-size:clamp(13px,3vw,15px);padding:6px 12px;border-radius:999px;white-space:nowrap;
+    font-size:clamp(13px,3vw,15px);padding:6px 12px;border-radius:999px;white-space:nowrap;cursor:pointer;
     transition:background .15s ease,transform .15s ease;}
   .sections-pill a:hover{background:#fff;transform:translateY(-1px);}
   .sections-pill .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;}
   .sections-pill .sep{color:var(--muted);font-weight:700;}
-  .hero-logo{font-family:'AlwiSahafa','Cairo',sans-serif;font-weight:900;color:var(--logo);
+  .hero-logo{position:relative;z-index:0;pointer-events:none;font-family:'AlwiSahafa','Cairo',sans-serif;font-weight:900;color:var(--logo);
     font-size:clamp(64px,15vw,118px);line-height:.95;margin:10px 0 0;
     text-shadow:0 6px 22px color-mix(in srgb,var(--logo) 26%,transparent);}
   .hero-h{margin:clamp(10px,2.5vw,18px) 0 0;font-size:clamp(24px,5.4vw,40px);font-weight:900;line-height:1.35;}
