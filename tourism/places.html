@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -204,8 +204,8 @@
     </div>
     <div class="c-search-wrap">
       <div class="c-search">
-        <input placeholder="ابحث عن مكان...">
-        <button class="c-search-btn" aria-label="بحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
+        <input id="cSearchInput" type="search" placeholder="ابحث عن مكان..." aria-label="ابحث عن مكان" autocomplete="off">
+        <button class="c-search-btn" id="cSearchBtn" type="button" aria-label="بحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
       </div>
     </div>
   </div>
@@ -352,6 +352,15 @@
     var cityFilter = '';
     var areaFilter = '';
     var categoryFilter = '';
+    /* بحث قادم من رابط (الصفحة الرئيسية / بحث السياحة): ?q=كلمة&gov=محافظة
+       نفس أسماء باراميترات ملعبك. القراءة محمية حتى لا يكسر أي خطأ الصفحة. */
+    var queryFilter = '';
+    var govFilter = '';
+    try {
+      var urlParams = new URLSearchParams(window.location.search);
+      queryFilter = (urlParams.get('q') || '').trim();
+      govFilter = (urlParams.get('gov') || urlParams.get('city') || '').trim();
+    } catch (e) { queryFilter = ''; govFilter = ''; }
 
     var heartIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.7-10-9.3C.4 8 2 4.5 5.6 4c2-.3 3.8.7 4.9 2.4C11.6 4.7 13.4 3.7 15.4 4c3.6.5 5.2 4 3.6 7.7C16.5 16.3 12 21 12 21Z"/></svg>';
     var shareIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
@@ -362,6 +371,10 @@
     var citySelect = document.getElementById('cCityFilter');
     var areaSelect = document.getElementById('cAreaFilter');
     var categorySelect = document.getElementById('cCategoryFilter');
+    var searchInput = document.getElementById('cSearchInput');
+    var searchBtn = document.getElementById('cSearchBtn');
+    /* تعبئة مربع البحث من الرابط — عبر value فقط، لا innerHTML، فلا حقن HTML */
+    if (searchInput && queryFilter) searchInput.value = queryFilter;
 
     var cities = [];
     PLACES.forEach(function(p){ if (cities.indexOf(p.city) === -1) cities.push(p.city); });
@@ -379,8 +392,28 @@
     }
     refreshAreaOptions();
 
+    /* إذا المحافظة القادمة من الرابط موجودة كمدينة بالبيانات، فعّل فلتر المدينة نفسه */
+    if (govFilter && cities.indexOf(govFilter) !== -1) {
+      cityFilter = govFilter;
+      citySelect.value = govFilter;
+      refreshAreaOptions();
+    }
+
+    function searchKey(v){
+      return (typeof tourismNameKey === 'function') ? tourismNameKey(v) : String(v || '').toLowerCase();
+    }
     function getFiltered(){
+      var qKey = searchKey(queryFilter);
+      var govKey = searchKey(govFilter);
       return PLACES.filter(function(p){
+        if (qKey) {
+          var hay = searchKey([p.name, p.desc, p.city, p.area, CATEGORY_LABEL[p.category] || ''].join(' '));
+          if (hay.indexOf(qKey) === -1) return false;
+        }
+        if (govKey && !cityFilter) {
+          /* محافظة ليست مدينة مسجلة حرفيًا: طابق المدينة أو المنطقة */
+          if (searchKey(p.city) !== govKey && searchKey(p.area).indexOf(govKey) === -1) return false;
+        }
         if (cityFilter && p.city !== cityFilter) return false;
         if (areaFilter && p.area !== areaFilter) return false;
         if (categoryFilter && p.category !== categoryFilter) return false;
@@ -451,6 +484,7 @@
 
     citySelect.addEventListener('change', function(){
       cityFilter = citySelect.value;
+      govFilter = ''; /* اختيار يدوي يلغي محافظة الرابط، حتى يقدر يرجع لـ«الكل» */
       areaFilter = '';
       refreshAreaOptions();
       currentPage = 1;
@@ -459,6 +493,16 @@
     areaSelect.addEventListener('change', function(){ areaFilter = areaSelect.value; currentPage = 1; refresh(); });
     categorySelect.addEventListener('change', function(){ categoryFilter = categorySelect.value; currentPage = 1; refresh(); });
     sortSelect.addEventListener('change', function(){ sortBy = sortSelect.value; currentPage = 1; refresh(); });
+    function applySearch(){
+      queryFilter = searchInput ? searchInput.value.trim() : '';
+      currentPage = 1;
+      refresh();
+    }
+    if (searchInput) {
+      searchInput.addEventListener('input', applySearch);
+      searchInput.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); applySearch(); } });
+    }
+    if (searchBtn) searchBtn.addEventListener('click', applySearch);
 
     refresh();
 
