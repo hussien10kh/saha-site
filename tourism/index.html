@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -46,10 +46,10 @@
   <div class="t-hero-inner">
     <h1>اكتشف سوريا</h1>
     <p>أماكن رائعة تنتظرك</p>
-    <div class="t-search">
-      <input placeholder="ابحث عن مكان...">
-      <button class="t-search-btn" aria-label="بحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
-    </div>
+    <form class="t-search" id="tSearchForm" action="places.html" method="get" role="search">
+      <input id="tSearchInput" name="q" type="search" placeholder="ابحث عن مكان..." aria-label="ابحث عن مكان" autocomplete="off">
+      <button class="t-search-btn" type="submit" aria-label="بحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
+    </form>
   </div>
 </section>
 
@@ -165,6 +165,20 @@
 <script src="header-auth.js"></script>
 <script>
   favoritesWireButtons();
+</script>
+<script>
+  /* بحث السياحة: يروح لقائمة الأماكن بـ?q= (نفس باراميتر الصفحة الرئيسية وملعبك).
+     بدون كلمة بحث، الرابط يضل نظيف بدون باراميتر فاضي. */
+  (function(){
+    var form = document.getElementById('tSearchForm');
+    var input = document.getElementById('tSearchInput');
+    if (!form || !input) return;
+    form.addEventListener('submit', function(e){
+      var q = input.value.trim();
+      e.preventDefault();
+      window.location.href = 'places.html' + (q ? '?q=' + encodeURIComponent(q) : '');
+    });
+  })();
 </script>
 <script>
   /* Toggles the <html> dir/lang attributes and the button's own label
