@@ -123,13 +123,40 @@ const FormUX = (() => {
     [/rate.?limit|too many requests|429/i, 'عدد محاولات كتير. استنى شوي وحاول تاني.'],
     [/timeout|timed out/i, 'انتهت مهلة الاتصال. حاول مجدداً.'],
     [/JWT expired|invalid.*token/i, 'انتهت جلستك. سجّل دخول من جديد.'],
-    [/quota|payload too large|size/i, 'الملف كبير كتير. جرّب صورة أصغر.'],
+    [/quota|payload too large|413/i, 'الملف كبير كتير. جرّب صورة أصغر.'],
+    [/PGRST204|42703|could not find the .* column|column .* does not exist/i, 'في تحديث بقاعدة البيانات لسا ما انطبّق. حاول بعد شوي، وإذا تكرّر بلّغ الإدارة.'],
+    [/mime|invalid.*content.?type|unsupported.*media|415/i, 'صيغة الملف مو مدعومة. جرّب صورة JPG أو PNG.'],
+    [/heic|heif|decode|image.*load|failed to load.*image/i, 'ما قدرنا نقرأ هالصورة (ممكن تكون HEIC من آيفون). حوّلها لـJPG أو اختر صورة تانية.'],
+    [/storage|bucket|upload/i, 'تعذّر رفع الملف. تأكد من الاتصال وحاول مجدداً.'],
+    [/23514|check constraint|invalid input/i, 'في قيمة مو مقبولة بالنموذج. راجع الحقول وحاول مجدداً.'],
+    [/abort|aborted/i, 'انقطع الطلب قبل ما يكتمل. تأكد من الاتصال وحاول مجدداً.'],
   ];
+  // تصنيف خطأ بلا تسريب نص خام من السيرفر للمستخدم أبدًا.
   function friendlyError(err) {
-    if (!err) return 'حصل خطأ غير معروف.';
-    const msg = typeof err === 'string' ? err : (err.message || err.error_description || err.error || String(err));
-    for (const [re, arabic] of ERROR_MAP) if (re.test(msg)) return arabic;
-    return 'تعذّر إتمام العملية. ' + msg;
+    if (!err) return 'حصل خطأ غير معروف. حاول مجدداً.';
+    if (err && err.code === 'SAAHA_TIMEOUT') {
+      return 'الشبكة بطيئة وانتهت مهلة الطلب. بياناتك لسا موجودة بالنموذج — تأكد من الاتصال واضغط إرسال من جديد.';
+    }
+    const msg = typeof err === 'string' ? err : (err.message || err.error_description || err.error || '');
+    const code = String((err && err.code) || '');
+    for (const [re, arabic] of ERROR_MAP) if (re.test(msg) || re.test(code)) return arabic;
+    return 'تعذّر إتمام العملية حالياً. حاول مجدداً بعد شوي.';
+  }
+
+  // ---------- مهلة زمنية للطلبات ----------
+  // ملاحظة: المهلة توقف الانتظار عند العميل ولا تلغي الطلب عند السيرفر؛
+  // عند مهلة إدخال/رفع قد يكون الطلب وصل فعلًا، فلا إعادة تلقائية هنا.
+  function withTimeout(promise, ms, label) {
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        const e = new Error('timeout' + (label ? ': ' + label : ''));
+        e.code = 'SAAHA_TIMEOUT';
+        reject(e);
+      }, ms || 30000);
+    });
+    return Promise.race([Promise.resolve(promise), timeout])
+      .finally(() => clearTimeout(timer));
   }
 
   // ---------- Auth guard + Draft ----------
@@ -152,21 +179,28 @@ const FormUX = (() => {
     });
   }
   function draftKey() { return 'fux:draft:' + location.pathname.split('/').pop(); }
+  // المسودة بـlocalStorage حتى تنجو من انتهاء الجلسة/إغلاق التبويب وتسجيل الدخول،
+  // مع قراءة النسخة القديمة من sessionStorage توافقًا مع ما انحفظ قبل هالتحديث.
+  const DRAFT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
   function saveDraft(root) {
-    try { sessionStorage.setItem(draftKey(), JSON.stringify({ data: collectFormState(root), ts: Date.now() })); }
-    catch (e) {}
+    const raw = JSON.stringify({ data: collectFormState(root), ts: Date.now() });
+    try { localStorage.setItem(draftKey(), raw); } catch (e) {
+      try { sessionStorage.setItem(draftKey(), raw); } catch (e2) {}
+    }
   }
   function loadDraft() {
     try {
-      const raw = sessionStorage.getItem(draftKey());
+      const raw = localStorage.getItem(draftKey()) || sessionStorage.getItem(draftKey());
       if (!raw) return null;
       const { data, ts } = JSON.parse(raw);
-      // نصلاحية 30 دقيقة (مدّة كافية لتسجيل الدخول والعودة)
-      if (Date.now() - ts > 30 * 60 * 1000) { sessionStorage.removeItem(draftKey()); return null; }
+      if (Date.now() - ts > DRAFT_TTL_MS) { clearDraft(); return null; }
       return data;
     } catch (e) { return null; }
   }
-  function clearDraft() { try { sessionStorage.removeItem(draftKey()); } catch (e) {} }
+  function clearDraft() {
+    try { localStorage.removeItem(draftKey()); } catch (e) {}
+    try { sessionStorage.removeItem(draftKey()); } catch (e) {}
+  }
 
   // بيرجع Promise<user|null> — ما بيحوّل، فقط بيقول لك في مستخدم أو لأ.
   async function currentUser() {
@@ -391,7 +425,7 @@ const FormUX = (() => {
 
   return {
     toast, clearFieldErrors, markFieldError, setSubmitLoading, friendlyError,
-    requireAuth, saveDraft, loadDraft, clearDraft, currentUser,
+    requireAuth, saveDraft, loadDraft, clearDraft, currentUser, withTimeout,
     isValidYouTubeUrl, checkFileSize, attachLiveValidator,
     fileSizeMB, fileSizeInfo, compressVideo,
     SYRIA_GOVERNORATES, governorateOptionsHTML, isMeaningfulText,
