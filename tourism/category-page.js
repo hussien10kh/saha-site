@@ -90,7 +90,11 @@
 
   function cardHtml(p) {
     return '<a class="c-card" href="place.html?id=' + p.id + '">' +
-      '<div class="c-card-media"><img src="' + imgSrc(p) + '" alt="' + p.name + '" loading="lazy"></div>' +
+      '<div class="c-card-media"><img src="' + imgSrc(p) + '" alt="' + p.name + '" loading="lazy">' +
+        ((Array.isArray(p.images) && p.images.length > 1)
+          ? '<span style="position:absolute;bottom:6px;inset-inline-start:6px;background:rgba(15,42,61,.72);color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;">📷 ' + p.images.length + '</span>'
+          : '') +
+      '</div>' +
       '<div class="c-card-body">' +
         '<div class="c-card-top"><h3>' + p.name + '</h3>' +
           '<div class="c-card-actions">' +
@@ -172,14 +176,39 @@
 
   refresh();
 
-  if (typeof L !== 'undefined') {
+  /* خريطة حقيقية: markers فقط لأماكن معتمدة عندها إحداثيات فعلية.
+     مكان بلا lat/lng لا يظهر على الخريطة أبدًا (لا نقطة افتراضية وهمية). */
+  var mapEl = document.getElementById('cMap');
+  if (mapEl && typeof L !== 'undefined') {
     var map = L.map('cMap', { scrollWheelZoom: false }).setView(center, zoom);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap', maxZoom: 18
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles &copy; Esri &mdash; Source: Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan, Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand), NGCC, &copy; OpenStreetMap contributors, and the GIS User Community', maxZoom: 18
     }).addTo(map);
+    var esc = function (v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    };
+    var bounds = [];
     PLACES.forEach(function (p) {
-      if (!p.lat || !p.lng) return;
-      L.marker([p.lat, p.lng]).addTo(map).bindPopup('<b>' + p.name + '</b><br><a href="https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lng + '" target="_blank" rel="noopener" style="color:#0d9488;font-weight:700;text-decoration:underline;">🧭 افتح الاتجاهات</a>');
+      var has = (typeof tourismHasCoords === 'function')
+        ? tourismHasCoords(p)
+        : (p.lat != null && p.lng != null && isFinite(Number(p.lat)) && isFinite(Number(p.lng)));
+      if (!has) return;
+      bounds.push([Number(p.lat), Number(p.lng)]);
+      L.marker([Number(p.lat), Number(p.lng)]).addTo(map).bindPopup(
+        '<b>' + esc(p.name) + '</b><br>' +
+        '<a href="place.html?id=' + encodeURIComponent(p.id) + '" style="color:#0d9488;font-weight:700;text-decoration:underline;">عرض المكان</a>' +
+        ' · <a href="https://www.google.com/maps/dir/?api=1&destination=' + Number(p.lat) + ',' + Number(p.lng) + '" target="_blank" rel="noopener" style="color:#0d9488;font-weight:700;text-decoration:underline;">🧭 الاتجاهات</a>'
+      );
     });
+    if (bounds.length === 1) map.setView(bounds[0], 13);
+    else if (bounds.length > 1) map.fitBounds(bounds, { padding: [24, 24] });
+    else {
+      var note = document.createElement('div');
+      note.textContent = 'لا توجد أماكن بإحداثيات محددة على الخريطة بعد بهذا القسم.';
+      note.style.cssText = 'padding:10px 12px;font-size:12.5px;color:var(--t-muted);text-align:center;';
+      mapEl.insertAdjacentElement('afterend', note);
+    }
   }
 })();

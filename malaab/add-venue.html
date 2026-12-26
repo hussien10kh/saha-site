@@ -63,9 +63,15 @@
         <span class="venue-image-placeholder">اضغط لاختيار صورة</span>
         <span class="media-watermark" id="venueWatermark" style="display:none;">ملعبك</span>
       </div>
-      <input type="file" accept="image/*" id="venueImageInput" hidden>
+      <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" id="venueImageInput" hidden>
     </div>
-    <p class="muted" style="font-size:12px;margin-top:6px;text-align:center;">بعد اختيار الصورة، اسحبها داخل المربع لاختيار الجانب الأفضل منها. علامة "ملعبك" المائية رح تنطبع تلقائياً.</p>
+    <div id="venueImageActions" style="display:none;gap:8px;justify-content:center;margin-top:8px;">
+      <button type="button" class="btn btn-outline" id="venueImageChange" style="padding:6px 14px;font-size:13px;">تغيير الصورة</button>
+      <button type="button" class="btn btn-outline" id="venueImageDelete" style="padding:6px 14px;font-size:13px;border-color:#d93025;color:#d93025;">حذف الصورة</button>
+    </div>
+    <p id="venueImageError" role="alert" style="display:none;color:#b91c1c;font-size:12.5px;margin-top:6px;text-align:center;"></p>
+    <p class="muted" style="font-size:12px;margin-top:6px;text-align:center;">بعد اختيار الصورة، اسحبها داخل المربع لاختيار الجانب الأفضل منها — القصّ اللي شايفه بالمربع هو نفسه اللي رح ينرفع وينحفظ. علامة "ملعبك" المائية رح تنطبع تلقائياً. الحد الأقصى لحجم الصورة 5MB.</p>
+    <p class="muted" id="venueDraftNote" style="display:none;font-size:12px;margin-top:4px;text-align:center;"></p>
   </div>
   <div class="field">
     <label>طريقة تأكيد الحجز</label>
@@ -117,34 +123,151 @@
     <script>document.getElementById('vGov').innerHTML = FormUX.governorateOptionsHTML();</script>
   <script>document.getElementById("termsSlot").innerHTML = MalaabakTerms.block(); MalaabakTerms.init();</script>
 <script>
-(function () {
+// ===== صورة الملعب: اختيار/تغيير/حذف + فحص فوري + قصّ فعلي حسب السحب =====
+// اختيار "الجانب الأفضل" بينحفظ فعلياً: عند الإرسال نقصّ الصورة مربعاً (نفس
+// معاينة المربع) حسب موضع السحب، والمقصوص هو اللي بينرفع — فما في وهم بصري
+// ولا حاجة لعمود object-position بقاعدة البيانات.
+window.VenueImage = (function () {
   const preview = document.getElementById("venueImagePreview");
   const input = document.getElementById("venueImageInput");
   const placeholder = preview.querySelector(".venue-image-placeholder");
+  const watermark = document.getElementById("venueWatermark");
+  const actions = document.getElementById("venueImageActions");
+  const errorEl = document.getElementById("venueImageError");
+  const MAX_BYTES = 5 * 1024 * 1024;
+  const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
+  let selectedFile = null;   // مصدر الحقيقة (الـinput مجرد منتقٍ، والمسودة قد تسترجع ملفاً بلا input)
+  let previewUrl = null;
   let posX = 50, posY = 50;
-  let dragging = false;
-  let startX, startY, startPosX, startPosY;
+  let cachedDraftDataUrl = null; // نسخة مصغّرة للمسودة (localStorage)
+  let draftSeq = 0;
+
+  function showError(msg) {
+    errorEl.textContent = msg || "";
+    errorEl.style.display = msg ? "block" : "none";
+  }
+  function notifyDraft() { try { window.__saveVenueDraft?.(); } catch (_) {} }
+
+  // فحص فوري عند الاختيار: النوع والحجم، برسالة عربية واضحة.
+  function validate(file) {
+    if (!file) return "لازم ترفع صورة الملعب.";
+    const type = (file.type || "").toLowerCase();
+    if (/heic|heif/.test(type) || /\.(heic|heif)$/i.test(file.name || ""))
+      return "صيغة هالصورة (HEIC) مو مدعومة بالمتصفح. حوّلها إلى JPG أو PNG وجرّب مرة تانية.";
+    if (type && !ALLOWED_TYPES.includes(type))
+      return "الملف المختار مو صورة مدعومة. اختر صورة JPG أو PNG أو WebP.";
+    if (!type && !/\.(jpe?g|png|webp|gif)$/i.test(file.name || ""))
+      return "الملف المختار مو صورة مدعومة. اختر صورة JPG أو PNG أو WebP.";
+    if (file.size > MAX_BYTES)
+      return `الصورة كبيرة (${(file.size / (1024 * 1024)).toFixed(1)}MB). الحد الأقصى 5MB — اختر صورة أصغر.`;
+    if (!file.size) return "هالملف فاضي. اختر صورة تانية.";
+    return null;
+  }
+
+  function applyPosition() { preview.style.backgroundPosition = `${posX}% ${posY}%`; }
+  function setPosition(x, y) {
+    posX = Math.min(100, Math.max(0, Number(x) || 0));
+    posY = Math.min(100, Math.max(0, Number(y) || 0));
+    applyPosition();
+  }
+
+  async function decode(file) {
+    if (window.createImageBitmap) {
+      try {
+        const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+        return { source: bmp, width: bmp.width, height: bmp.height, close: () => bmp.close?.() };
+      } catch (_) { /* نكمل بالطريقة البديلة */ }
+    }
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = reject;
+        i.src = url;
+      });
+      return { source: img, width: img.naturalWidth, height: img.naturalHeight, close: () => URL.revokeObjectURL(url) };
+    } catch (e) { URL.revokeObjectURL(url); throw e; }
+  }
+
+  // نسخة مصغّرة للمسودة: أقصى بعد 1280 وJPEG، حتى تتسع في localStorage بأمان.
+  async function makeDraftDataUrl(file) {
+    const seq = ++draftSeq;
+    try {
+      const { source, width, height, close } = await decode(file);
+      const scale = Math.min(1, 1280 / Math.max(width, height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
+      canvas.getContext("2d").drawImage(source, 0, 0, canvas.width, canvas.height);
+      close();
+      let dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+      if (dataUrl.length > 1600000) dataUrl = canvas.toDataURL("image/jpeg", 0.6);
+      if (seq !== draftSeq) return; // تغيّرت الصورة أثناء التصغير
+      cachedDraftDataUrl = dataUrl.length <= 1800000 ? dataUrl : null;
+    } catch (_) {
+      if (seq === draftSeq) cachedDraftDataUrl = null;
+    }
+    notifyDraft();
+  }
+
+  function setFile(file, opts = {}) {
+    selectedFile = file;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(file);
+    preview.style.backgroundImage = `url('${previewUrl}')`;
+    setPosition(opts.posX ?? 50, opts.posY ?? 50);
+    preview.classList.add("has-image");
+    placeholder.style.display = "none";
+    watermark.style.display = "";
+    actions.style.display = "flex";
+    showError("");
+    cachedDraftDataUrl = null;
+    makeDraftDataUrl(file);
+    notifyDraft();
+  }
+
+  function clear() {
+    selectedFile = null;
+    draftSeq++;
+    cachedDraftDataUrl = null;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    preview.style.backgroundImage = "";
+    preview.classList.remove("has-image");
+    placeholder.style.display = "";
+    watermark.style.display = "none";
+    actions.style.display = "none";
+    input.value = "";
+    setPosition(50, 50);
+    showError("");
+    notifyDraft();
+  }
 
   preview.addEventListener("click", () => {
     if (!preview.classList.contains("has-image")) input.click();
   });
+  document.getElementById("venueImageChange").addEventListener("click", () => input.click());
+  document.getElementById("venueImageDelete").addEventListener("click", clear);
 
-  const watermark = document.getElementById("venueWatermark");
   input.addEventListener("change", () => {
     const file = input.files[0];
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    preview.style.backgroundImage = `url('${url}')`;
-    posX = 50; posY = 50;
-    preview.style.backgroundPosition = `${posX}% ${posY}%`;
-    preview.classList.add("has-image");
-    placeholder.style.display = "none";
-    watermark.style.display = ""; // علامة "ملعبك" المائية بتظهر فوق الصورة
+    if (!file) return; // ألغى الاختيار — الصورة السابقة (إن وجدت) تبقى كما هي
+    const problem = validate(file);
+    if (problem) {
+      showError(problem);
+      input.value = "";
+      return; // لا نمسح صورة سابقة صالحة بسبب اختيار خاطئ
+    }
+    setFile(file);
   });
 
+  // سحب لتحديد الجانب الأفضل (فأرة + لمس) — نفس سلوك النسخة السابقة.
+  let dragging = false, moved = false, startX, startY, startPosX, startPosY;
   function startDrag(clientX, clientY) {
     if (!preview.classList.contains("has-image")) return;
-    dragging = true;
+    dragging = true; moved = false;
     startX = clientX; startY = clientY;
     startPosX = posX; startPosY = posY;
     preview.classList.add("dragging");
@@ -154,47 +277,245 @@
     const rect = preview.getBoundingClientRect();
     const dx = ((clientX - startX) / rect.width) * 100;
     const dy = ((clientY - startY) / rect.height) * 100;
-    posX = Math.min(100, Math.max(0, startPosX - dx));
-    posY = Math.min(100, Math.max(0, startPosY - dy));
-    preview.style.backgroundPosition = `${posX}% ${posY}%`;
+    if (Math.abs(dx) + Math.abs(dy) > 0.5) moved = true;
+    setPosition(startPosX - dx, startPosY - dy);
   }
   function endDrag() {
+    if (dragging && moved) notifyDraft();
     dragging = false;
     preview.classList.remove("dragging");
   }
-
   preview.addEventListener("mousedown", (e) => { e.preventDefault(); startDrag(e.clientX, e.clientY); });
   window.addEventListener("mousemove", (e) => moveDrag(e.clientX, e.clientY));
   window.addEventListener("mouseup", endDrag);
-
   preview.addEventListener("touchstart", (e) => { startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
   window.addEventListener("touchmove", (e) => { if (dragging) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
   window.addEventListener("touchend", endDrag);
+
+  // القصّ الفعلي: مربع بنفس نسبة المعاينة، ومكانه حسب posX/posY.
+  // background-size:cover مع background-position بنفس النسب يعطي نفس النتيجة بصرياً.
+  async function croppedFile() {
+    if (!selectedFile) return null;
+    let decoded;
+    try { decoded = await decode(selectedFile); }
+    catch (_) {
+      const e = new Error("تعذّرت قراءة الصورة. جرّب صورة تانية بصيغة JPG أو PNG.");
+      e.userMessage = true; throw e;
+    }
+    const { source, width, height, close } = decoded;
+    const side = Math.min(width, height);
+    const sx = ((width - side) * posX) / 100;
+    const sy = ((height - side) * posY) / 100;
+    const outSide = Math.min(side, 1600);
+    const canvas = document.createElement("canvas");
+    canvas.width = outSide; canvas.height = outSide;
+    canvas.getContext("2d").drawImage(source, sx, sy, side, side, 0, 0, outSide, outSide);
+    close();
+    const blob = await new Promise((resolve) =>
+      canvas.toBlob(resolve, "image/webp", 0.92));
+    const finalBlob = blob || await new Promise((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.9));
+    if (!finalBlob) {
+      const e = new Error("تعذّرت معالجة الصورة. جرّب صورة تانية.");
+      e.userMessage = true; throw e;
+    }
+    const ext = finalBlob.type === "image/webp" ? "webp" : "jpg";
+    return new File([finalBlob], `venue-cropped.${ext}`, { type: finalBlob.type });
+  }
+
+  async function restoreFromDataUrl(dataUrl, name, pos) {
+    try {
+      const blob = await (await fetch(dataUrl)).blob();
+      const file = new File([blob], name || "venue-draft.jpg", { type: blob.type || "image/jpeg" });
+      if (validate(file)) return false;
+      setFile(file, { posX: pos?.x ?? 50, posY: pos?.y ?? 50 });
+      return true;
+    } catch (_) { return false; }
+  }
+
+  return {
+    validate, clear, croppedFile, restoreFromDataUrl, showError,
+    getFile: () => selectedFile,
+    getPosition: () => ({ x: posX, y: posY }),
+    setPosition,
+    getDraftDataUrl: () => cachedDraftDataUrl,
+  };
 })();
 
-// ===== حفظ الملعب على Supabase (مع FormUX) =====
+</script>
+<script>
+// ===== حفظ الملعب على Supabase (مع FormUX + مسودة محلية) =====
 (async function setupAddVenue() {
   const $ = (id) => document.getElementById(id);
   const submitBtn = $("submitBtn");
+  const PAY_MAP = { "مبلغ ثابت": "fixed", "نسبة مئوية": "percent", "بدون دفع مسبق": "none" };
+  let payMode = "percent";
 
-  // 1) auth guard على load — لو مو مسجّل، شريط علوي + قفل الزر + حفظ Draft عند تسجيل الدخول
+  // ---------- مسودة localStorage ----------
+  // التعبئة بتنحفظ تلقائياً على نفس الجهاز أثناء الكتابة، فإذا انتهت الجلسة
+  // أو راح المستخدم يسجّل دخول ورجع، بيلاقي كل شي متل ما تركه — بما فيه
+  // الصورة بنسخة مصغّرة إن اتسعت، وموضع قصّها، وطريقة الدفع.
+  const DRAFT_KEY = "saaha:add-venue-draft:v1";
+  const DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+  const FIELD_IDS = ["vName", "vSport", "vGov", "vCity", "vAddress", "vPrice", "vDesc", "vPhone", "vVideo", "agreeTerms"];
+  let draftTimer = null;
+  let restoringDraft = false;
+
+  function collectDraft() {
+    const fields = {};
+    FIELD_IDS.forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      fields[id] = el.type === "checkbox" ? el.checked : el.value;
+    });
+    const selectedPay = $("vPay").querySelector(".selected")?.dataset.value || "نسبة مئوية";
+    const file = VenueImage.getFile();
+    return {
+      v: 1, savedAt: Date.now(), fields, payLabel: selectedPay,
+      imagePos: VenueImage.getPosition(),
+      imageName: file ? file.name : null,
+      imageDataUrl: file ? VenueImage.getDraftDataUrl() : null,
+    };
+  }
+  function hasDraftContent(d) {
+    return Object.values(d.fields).some((val) => val === true || (typeof val === "string" && val.trim()))
+      || !!d.imageName;
+  }
+  function saveDraftNow() {
+    if (restoringDraft) return;
+    try {
+      const draft = collectDraft();
+      if (!hasDraftContent(draft)) { localStorage.removeItem(DRAFT_KEY); return; }
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); }
+      catch (_) {
+        // امتلأت مساحة التخزين: احفظ التعبئة بدون الصورة بدل ضياع كل شي.
+        draft.imageDataUrl = null;
+        try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (_) {}
+      }
+    } catch (_) {}
+  }
+  function saveDraftSoon() {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(saveDraftNow, 400);
+  }
+  window.__saveVenueDraft = saveDraftSoon;
+  function clearLocalDraft() {
+    clearTimeout(draftTimer);
+    try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+  }
+  function draftNote(msg) {
+    const el = $("venueDraftNote");
+    el.textContent = msg || "";
+    el.style.display = msg ? "block" : "none";
+  }
+
+  async function restoreLocalDraft() {
+    let draft = null;
+    try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (_) {}
+    if (!draft || draft.v !== 1 || Date.now() - (draft.savedAt || 0) > DRAFT_MAX_AGE_MS) {
+      if (draft) clearLocalDraft();
+      return false;
+    }
+    restoringDraft = true;
+    try {
+      Object.entries(draft.fields || {}).forEach(([id, val]) => {
+        const el = $(id);
+        if (!el) return;
+        if (el.type === "checkbox") el.checked = !!val; else el.value = val ?? "";
+      });
+      if (draft.payLabel && PAY_MAP[draft.payLabel]) {
+        $("vPay").querySelectorAll("div").forEach((d) =>
+          d.classList.toggle("selected", d.dataset.value === draft.payLabel));
+        payMode = PAY_MAP[draft.payLabel];
+      }
+      let imageRestored = false;
+      if (draft.imageDataUrl) {
+        imageRestored = await VenueImage.restoreFromDataUrl(
+          draft.imageDataUrl, draft.imageName, draft.imagePos);
+      } else if (draft.imagePos) {
+        VenueImage.setPosition(draft.imagePos.x, draft.imagePos.y);
+      }
+      draftNote(imageRestored
+        ? "استرجعنا تعبئتك وصورة الملعب من مسودة محفوظة على هالجهاز."
+        : draft.imageName
+          ? "استرجعنا تعبئتك من مسودة محفوظة على هالجهاز — بس الصورة بدها إعادة اختيار."
+          : "استرجعنا تعبئتك من مسودة محفوظة على هالجهاز.");
+      return true;
+    } finally { restoringDraft = false; }
+  }
+
+  const restoredLocal = await restoreLocalDraft();
+  if (restoredLocal) FormUX.clearDraft(); // حتى لا تكتب مسودة sessionStorage القديمة فوقها
+
+  // حفظ تلقائي مع كل تعديل، وحفظ فوري عند مغادرة الصفحة.
+  document.querySelector(".form-box").addEventListener("input", saveDraftSoon);
+  document.querySelector(".form-box").addEventListener("change", saveDraftSoon);
+  window.addEventListener("pagehide", saveDraftNow);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") saveDraftNow();
+  });
+
+  // 1) auth guard على load — لو مو مسجّل، شريط علوي + قفل الزر.
+  //    التعبئة محفوظة بالمسودة المحلية، فبعد تسجيل الدخول والرجوع بتتسترجع.
   await FormUX.requireAuth({ loginUrl: 'login.html', submitBtnId: 'submitBtn' });
+  if (!restoredLocal) {
+    // يمكن FormUX استرجع مسودة sessionStorage قديمة — ثبّتها بالمسودة المحلية
+    // ووحّد طريقة الدفع مع الظاهر بالواجهة.
+    const selectedPay = $("vPay").querySelector(".selected")?.dataset.value;
+    if (selectedPay && PAY_MAP[selectedPay]) payMode = PAY_MAP[selectedPay];
+    saveDraftNow();
+  }
 
   // فحص لحظي على الحقول النصّية — لما المستخدم يخرج من الحقل بقيمة مو منطقية
-  // (مثلاً "ddd"), يشوف الخطأ فوراً تحت الحقل بدون ما ينتظر الضغط على "إرسال"
+  // (مثلاً "ddd")، يشوف الخطأ فوراً تحت الحقل بدون ما ينتظر الضغط على "إرسال"
   FormUX.attachLiveValidator($("vName"), FormUX.isMeaningfulText, 'اسم الملعب مو واضح — اكتبه بشكل صحيح');
   FormUX.attachLiveValidator($("vCity"), FormUX.isMeaningfulText, 'اسم المدينة/المنطقة مو واضح');
   FormUX.attachLiveValidator($("vAddress"), (v) => FormUX.isMeaningfulText(v, 5), 'العنوان قصير جداً أو مو واضح');
 
-  const PAY_MAP = { "مبلغ ثابت": "fixed", "نسبة مئوية": "percent", "بدون دفع مسبق": "none" };
-  let payMode = "percent";
   $("vPay").addEventListener("click", (e) => {
     const opt = e.target.closest("[data-value]");
     if (!opt) return;
     $("vPay").querySelectorAll("div").forEach((d) => d.classList.remove("selected"));
     opt.classList.add("selected");
     payMode = PAY_MAP[opt.dataset.value] || "none";
+    saveDraftSoon();
   });
+
+  // مهلة زمنية لفحص الجلسة حتى لا يعلّق الإرسال عند ضعف الشبكة.
+  async function getUserWithTimeout(ms = 12000) {
+    let timer = null;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        const e = new Error("timeout"); e.code = "CLIENT_TIMEOUT"; reject(e);
+      }, ms);
+    });
+    try {
+      const { data, error } = await Promise.race([sb.auth.getUser(), timeout]);
+      if (error) throw error;
+      return data?.user || null;
+    } finally { clearTimeout(timer); }
+  }
+  function isSessionError(err) {
+    const msg = String(err?.message || err || "");
+    return String(err?.code || "") === "42501"
+      || /row-level security|permission denied|jwt|not authenticated|invalid.*token|يجب تسجيل الدخول/i.test(msg);
+  }
+  // رسائل عربية مصنّفة — بلا أي نص خطأ خام بالإنجليزية.
+  function submitErrorAr(err) {
+    if (err?.userMessage) return err.message;
+    const msg = String(err?.message || err || "");
+    if (String(err?.code || "") === "CLIENT_TIMEOUT" || /abort|timed? ?out/i.test(msg))
+      return "انتهت مهلة الاتصال. تعبئتك محفوظة — تأكد من الشبكة وحاول مرة تانية.";
+    if (/failed to fetch|network|load failed/i.test(msg))
+      return "ما في اتصال بالإنترنت. تعبئتك محفوظة — تأكد من الشبكة وحاول مرة تانية.";
+    if (isSessionError(err))
+      return "انتهت جلستك. حفظنا تعبئتك، سجّل دخول من جديد وارجع كمّل من محل ما وقفت.";
+    if (/duplicate|unique|23505/i.test(msg) || String(err?.code || "") === "23505")
+      return "هالملعب مسجّل من قبل. إذا هاد ملعبك، ما في داعي تضيفه مرة تانية.";
+    if (/payload too large|entity too large|413/i.test(msg))
+      return "الصورة كبيرة على الرفع. اختر صورة أصغر من 5MB وحاول مرة تانية.";
+    return "تعذّر إرسال الملعب هلق. تعبئتك محفوظة — حاول مرة تانية بعد شوي.";
+  }
 
   submitBtn.addEventListener("click", async () => {
     if (submitBtn.dataset.authGate === '1') return; // مقفول بسبب عدم تسجيل الدخول
@@ -208,7 +529,7 @@
     const city = cityEl.value.trim();
     const address = $("vAddress").value.trim();
     const price = Number(priceEl.value);
-    const imageFile = $("venueImageInput").files[0];
+    const imageFile = VenueImage.getFile();
     const ytRaw = videoEl.value.trim();
 
     if (!FormUX.isMeaningfulText(name)) return FormUX.markFieldError(nameEl, 'الرجاء كتابة اسم واضح للملعب (مو حروف مكررة)');
@@ -217,15 +538,27 @@
     if (!FormUX.isMeaningfulText(city)) return FormUX.markFieldError(cityEl, 'أدخل اسم مدينة/منطقة واضح');
     if (address && !FormUX.isMeaningfulText(address, 5)) return FormUX.markFieldError($("vAddress"), 'العنوان مو واضح — اكتبه بشكل مفصّل أو فرّغه');
     if (!price || price <= 0) return FormUX.markFieldError(priceEl, 'أدخل سعر ساعة صحيح');
-    if (!imageFile) return FormUX.markFieldError($("venueImageInput"), 'لازم ترفع صورة الملعب');
-    if (!FormUX.checkFileSize(imageFile, 5)) return;
+    const imageProblem = VenueImage.validate(imageFile);
+    if (imageProblem) {
+      VenueImage.showError(imageProblem);
+      $("venueImagePreview").scrollIntoView({ behavior: "smooth", block: "center" });
+      FormUX.toast(imageProblem, 'error');
+      return;
+    }
     if (ytRaw && !FormUX.isValidYouTubeUrl(ytRaw)) return FormUX.markFieldError(videoEl, 'رابط اليوتيوب مو صحيح');
     if (!$("agreeTerms").checked) return FormUX.markFieldError($("agreeTerms"), 'لازم توافق على شروط النشر');
 
+    saveDraftNow(); // قبل أي خطوة شبكية: التعبئة محفوظة مهما صار
     FormUX.setSubmitLoading(submitBtn, true, 'جاري الرفع...');
     try {
+      const user = await getUserWithTimeout();
+      if (!user) {
+        const e = new Error("session expired"); e.code = "42501"; throw e;
+      }
       const slug = MalaabakAPI.slugify(name);
-      const imageUrl = await MalaabakAPI.uploadImage(imageFile, `venues/${slug}-${Date.now()}`, "ملعبك");
+      // القصّ حسب موضع السحب أولاً، بعدين ضغط + علامة مائية على المقصوص نفسه.
+      const cropped = await VenueImage.croppedFile();
+      const imageUrl = await MalaabakAPI.uploadImage(cropped, `venues/${slug}-${Date.now()}`, "ملعبك");
       await MalaabakAPI.create("venues", {
         name, sport, governorate, city,
         address: address || `${governorate} - ${city}`,
@@ -235,6 +568,7 @@
         description: ($("vDesc").value.trim()) || null,
         video_url: ytRaw || null,
       });
+      clearLocalDraft();
       FormUX.clearDraft();
       // Meta Pixel — قاع الـfunnel: الإضافة نجحت فعلاً (بعد ما رجع الـAPI بلا خطأ).
       window.SiteStats?.event('post', { kind: 'venue' });
@@ -246,8 +580,14 @@
       setTimeout(() => { location.href = "venues.html"; }, 1400);
     } catch (err) {
       console.error(err);
-      FormUX.toast(FormUX.friendlyError(err), 'error');
+      saveDraftNow();
+      FormUX.toast(submitErrorAr(err), 'error', 5000);
       FormUX.setSubmitLoading(submitBtn, false);
+      if (isSessionError(err)) {
+        setTimeout(() => {
+          location.href = "login.html?redirect=" + encodeURIComponent(location.pathname + location.search);
+        }, 1600);
+      }
     }
   });
 })();

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -421,8 +421,8 @@
 
     function initMap(centerLat, centerLng){
       map = L.map('rMap', {scrollWheelZoom:false}).setView([centerLat, centerLng], 11);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap', maxZoom: 18
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan, Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand), NGCC, &copy; OpenStreetMap contributors, and the GIS User Community', maxZoom: 18
       }).addTo(map);
     }
 
@@ -432,18 +432,46 @@
       return [lat/areas.length, lng/areas.length];
     }
 
+    function escHtml(v){
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+      });
+    }
     function renderMarkers(areas){
       Object.keys(markers).forEach(function(k){ map.removeLayer(markers[k]); });
       markers = {};
+      /* علامات المناطق: مراكز جغرافية تقريبية للمنطقة نفسها (مو أماكن)،
+         وموسومة كمنطقة صراحة حتى لا تُقرأ كموقع مكان محدد. */
       areas.forEach(function(a){
         var marker = L.marker([a.lat, a.lng]).addTo(map);
         marker.bindPopup(
-          '<b>' + a.name + '</b><br>' +
-          '<a href="https://www.google.com/maps/dir/?api=1&destination=' + a.lat + ',' + a.lng +
-          '" target="_blank" rel="noopener" style="color:#0d9488;font-weight:700;text-decoration:underline;">🧭 افتح الاتجاهات</a>'
+          '<b>منطقة ' + escHtml(a.name) + '</b><br>' +
+          '<a href="places.html?gov=' + encodeURIComponent(currentGov || '') + '&q=' + encodeURIComponent(a.name) +
+          '" style="color:#0d9488;font-weight:700;text-decoration:underline;">أماكن بهالمنطقة</a>'
         );
         marker.on('click', function(){ setActiveArea(a.key); });
         markers[a.key] = marker;
+      });
+      /* فوقها: أماكن حقيقية معتمدة بإحداثيات فعلية ضمن هالمحافظة فقط. */
+      PLACES.forEach(function(p){
+        var has = (typeof tourismHasCoords === 'function')
+          ? tourismHasCoords(p)
+          : (p.lat != null && p.lng != null && isFinite(Number(p.lat)) && isFinite(Number(p.lng)));
+        if (!has || !currentGov) return;
+        var inGov = p.region === currentGov ||
+          (p.city && p.city.indexOf(currentGov) >= 0) ||
+          (p.area && p.area.indexOf(currentGov) >= 0);
+        if (!inGov) return;
+        var pm = L.circleMarker([Number(p.lat), Number(p.lng)], {
+          radius: 8, color: '#0d9488', weight: 2, fillColor: '#14b8a6', fillOpacity: 0.85
+        }).addTo(map);
+        pm.bindPopup(
+          '<b>' + escHtml(p.name) + '</b><br>' +
+          '<a href="place.html?id=' + encodeURIComponent(p.id) + '" style="color:#0d9488;font-weight:700;text-decoration:underline;">عرض المكان</a>' +
+          ' · <a href="https://www.google.com/maps/dir/?api=1&destination=' + Number(p.lat) + ',' + Number(p.lng) +
+          '" target="_blank" rel="noopener" style="color:#0d9488;font-weight:700;text-decoration:underline;">🧭 الاتجاهات</a>'
+        );
+        markers['place:' + p.id] = pm;
       });
     }
 
@@ -492,8 +520,9 @@
       var start = (currentPage - 1) * PAGE_SIZE;
       var pageAreas = areas.slice(start, start + PAGE_SIZE);
       grid.innerHTML = pageAreas.map(function(a){
-        var near = nearestPlace(a);
-        var href = near ? ('place.html?id=' + near.id) : 'index.html';
+        /* بطاقة منطقة تروح لقائمة أماكن مفلترة بالمحافظة/المنطقة،
+           مو لأقرب مكان وكأنه هو المنطقة نفسها. */
+        var href = 'places.html?gov=' + encodeURIComponent(govName || '') + '&q=' + encodeURIComponent(a.name);
         var realCount = realCountFor(govName || '', a.name);
         return '<a class="r-area-card" data-area="' + a.key + '" href="' + href + '">' +
           '<div class="r-area-media"><img src="images/places/' + a.image + '" alt="' + a.name + '" loading="lazy">' +

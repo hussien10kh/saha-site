@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -75,6 +75,12 @@
   .p-form textarea{min-height:70px;resize:vertical;}
   .p-btn{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:var(--t-radius-sm);padding:10px 16px;font-size:13px;font-weight:700;border:none;cursor:pointer;width:100%;}
   .p-btn-primary{background:var(--t-primary);color:#fff;}
+
+  .p-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;}
+  .p-gallery button{border:2px solid transparent;border-radius:var(--t-radius-md);padding:0;overflow:hidden;background:none;cursor:pointer;}
+  .p-gallery button.active{border-color:var(--t-primary);}
+  .p-gallery img{width:100%;height:84px;object-fit:cover;display:block;}
+  .p-gallery-count{font-size:12px;color:var(--t-muted);margin:0 0 10px;}
 
   .p-nearby-item{display:flex;gap:10px;align-items:center;border-top:1px solid var(--t-border);padding:10px 0;}
   .p-nearby-item:first-child{border-top:none;}
@@ -234,8 +240,31 @@
     '</a>';
   }).join('');
 
+  var galleryImages = (Array.isArray(place.images) && place.images.length)
+    ? place.images.slice(0, 5)
+    : [place.image];
+  function placeImgSrc(src){
+    return String(src).indexOf('http') === 0 ? src : 'images/' + src;
+  }
+  function escAttr(v){
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  var galleryHtml = galleryImages.length > 1
+    ? '<div class="p-section"><h4>صور المكان</h4>' +
+      '<p class="p-gallery-count">' + galleryImages.length + ' صور — اضغط أي صورة لعرضها كبيرة.</p>' +
+      '<div class="p-gallery" id="pGallery">' +
+      galleryImages.map(function(src, i){
+        return '<button type="button" class="' + (i === 0 ? 'active' : '') + '" data-gallery-src="' + escAttr(placeImgSrc(src)) + '" aria-label="عرض الصورة ' + (i + 1) + '">' +
+          '<img src="' + escAttr(placeImgSrc(src)) + '" alt="' + escAttr(place.name) + ' — صورة ' + (i + 1) + '" loading="lazy">' +
+        '</button>';
+      }).join('') +
+      '</div></div>'
+    : '';
+
   root.innerHTML =
-    '<div class="p-hero" style="background-image:url(\'' + (String(place.image).indexOf('http') === 0 ? place.image : 'images/' + place.image) + '\');">' +
+    '<div class="p-hero" id="pHero" style="background-image:url(\'' + (String(place.image).indexOf('http') === 0 ? place.image : 'images/' + place.image) + '\');">' +
       '<button type="button" class="p-hero-fav fav-btn" data-id="' + place.id + '" aria-label="مفضلة">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.7-10-9.3C.4 8 2 4.5 5.6 4c2-.3 3.8.7 4.9 2.4C11.6 4.7 13.4 3.7 15.4 4c3.6.5 5.2 4 3.6 7.7C16.5 16.3 12 21 12 21Z"/></svg>' +
       '</button>' +
@@ -247,6 +276,7 @@
     '<div class="p-content">' +
       '<div>' +
         '<div class="p-section"><p class="p-desc">' + place.desc + '</p></div>' +
+        galleryHtml +
         (function(){
           var vid = place.videoUrl || place.video_url;
           var m = vid && String(vid).match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/);
@@ -258,8 +288,11 @@
         })() +
         '<div class="p-section">' +
           '<h4>الموقع على الخريطة</h4>' +
-          '<div id="pMap" class="p-map"></div>' +
-          '<a id="pDirections" href="https://www.google.com/maps/dir/?api=1&destination=' + place.lat + ',' + place.lng + '" target="_blank" rel="noopener" class="p-btn p-btn-primary" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;">🧭 افتح الاتجاهات بخرائط Google</a>' +
+          ((place.lat != null && place.lng != null)
+            ? '<div id="pMap" class="p-map"></div>' +
+              '<a id="pDirections" href="https://www.google.com/maps/dir/?api=1&destination=' + place.lat + ',' + place.lng + '" target="_blank" rel="noopener" class="p-btn p-btn-primary" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;">🧭 افتح الاتجاهات بخرائط Google</a>'
+            : '<p style="font-size:13px;color:var(--t-muted);border:1px dashed var(--t-border);border-radius:var(--t-radius-md);padding:16px;text-align:center;margin:0;">الموقع الدقيق على الخريطة مو متوفر بعد لهالمكان.</p>' +
+              '<a id="pDirections" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place.name + ' ' + (place.area || '') + ' ' + (place.city || '') + ' سوريا') + '" target="_blank" rel="noopener" class="p-btn p-btn-primary" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;">🧭 ابحث عنه بخرائط Google</a>') +
         '</div>' +
         '<div class="p-section">' +
           '<h4>التقييمات والتعليقات</h4>' +
@@ -289,15 +322,27 @@
     '</div>';
 
   favoritesWireButtons(root);
+  var galleryEl = document.getElementById('pGallery');
+  if (galleryEl) {
+    galleryEl.querySelectorAll('[data-gallery-src]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var hero = document.getElementById('pHero');
+        if (hero) hero.style.backgroundImage = "url('" + btn.getAttribute('data-gallery-src').replace(/'/g, "%27") + "')";
+        galleryEl.querySelectorAll('button').forEach(function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+      });
+    });
+  }
   renderReviews();
 
-  if (place.lat && place.lng && typeof L !== 'undefined') {
+  if (place.lat != null && place.lng != null && typeof L !== 'undefined' && document.getElementById('pMap')) {
     var map = L.map('pMap', {scrollWheelZoom:false}).setView([place.lat, place.lng], 14);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution:'&copy; OpenStreetMap'
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      attribution:'Tiles &copy; Esri &mdash; Source: Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan, Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand), NGCC, &copy; OpenStreetMap contributors, and the GIS User Community', maxZoom: 18
     }).addTo(map);
+    var escName = String(place.name || '').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
     L.marker([place.lat, place.lng]).addTo(map).bindPopup(
-      '<b>' + place.name + '</b><br>' +
+      '<b>' + escName + '</b><br>' +
       '<a href="https://www.google.com/maps/dir/?api=1&destination=' + place.lat + ',' + place.lng +
       '" target="_blank" rel="noopener" style="color:#0d9488;font-weight:700;text-decoration:underline;">🧭 افتح الاتجاهات</a>'
     );
