@@ -33,13 +33,21 @@ function loadStaticPlaces() {
 const normCat = (c) => (c === 'restaurant' ? 'food' : (c || 'landmark'));
 const localImage = (src) => (!src ? 'header/hero-umayyad.jpg'
   : String(src).indexOf('http') === 0 ? src : String(src).replace(/^images\//, ''));
+// إحداثيات حقيقية فقط (مرآة helpers.js): الغائبة/غير الصالحة ترجع null،
+// ولا نخترع موقعًا افتراضيًا — بلا إحداثيات لا marker ولا geo بالبيانات المنظمة.
+const coord = (value, min, max) => {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(value);
+  return (Number.isFinite(n) && n >= min && n <= max && n !== 0) ? n : null;
+};
 function rowToPlace(row) {
   const images = Array.isArray(row.images) ? row.images : [];
   const image = images[0] || row.image || 'header/hero-umayyad.jpg';
   return {
     id: row.id, name: row.name || 'مكان سياحي', category: normCat(row.category),
     city: row.city || row.region || 'سوريا', area: row.address || row.city || row.region || 'سوريا',
-    lat: Number(row.lat || row.latitude) || 34.8, lng: Number(row.lng || row.longitude) || 37.0,
+    lat: coord(row.lat != null ? row.lat : row.latitude, -90, 90),
+    lng: coord(row.lng != null ? row.lng : row.longitude, -180, 180),
     image: localImage(image), desc: row.description || row.desc || '',
     videoUrl: row.video_url || row.videoUrl || '', status: row.status || 'approved',
   };
@@ -117,9 +125,11 @@ exports.handler = async (event) => {
     '@context': 'https://schema.org', '@type': 'TouristAttraction',
     name: place.name, description: place.desc, url: pageUrl, image: imageUrl(place.image),
     address: { '@type': 'PostalAddress', addressLocality: place.city, addressCountry: 'SY' },
-    geo: { '@type': 'GeoCoordinates', latitude: place.lat, longitude: place.lng },
     additionalType: meta.label,
   };
+  if (place.lat !== null && place.lng !== null) {
+    ld.geo = { '@type': 'GeoCoordinates', latitude: place.lat, longitude: place.lng };
+  }
   html = html.replace('</head>', `<script type="application/ld+json">${R.jsonForScript(ld)}</script>\n</head>`);
 
   html = R.replaceInner(html, 'pRoot', placeCoreHTML(place));
