@@ -27,18 +27,43 @@ function tourismNormalizeCategory(category) {
   return category || 'landmark';
 }
 
+/* إحداثيات حقيقية فقط: أي قيمة غائبة/غير صالحة/خارج النطاق ترجع null،
+   ولا نخترع موقعًا افتراضيًا (كان 34.8/37.0 يرسم كل مكان بلا إحداثيات
+   بنفس النقطة الوهمية وسط سوريا). الصفحات تتعامل مع null بغياب marker. */
+function tourismCoord(value, min, max) {
+  if (value === null || value === undefined || value === '') return null;
+  var n = Number(value);
+  return (isFinite(n) && n >= min && n <= max && n !== 0) ? n : null;
+}
+function tourismHasCoords(p) {
+  return !!p && tourismCoord(p.lat, -90, 90) !== null && tourismCoord(p.lng, -180, 180) !== null;
+}
+
+function tourismPlaceImages(row) {
+  var raw = Array.isArray(row && row.images) ? row.images : [];
+  var images = raw.filter(function (src) { return typeof src === 'string' && src.trim(); })
+    .slice(0, 5)
+    .map(tourismLocalImage);
+  if (!images.length && row && row.image) images = [tourismLocalImage(row.image)];
+  return images;
+}
+
 function tourismRowToPlace(row) {
-  var images = Array.isArray(row.images) ? row.images : [];
-  var image = images[0] || row.image || 'header/hero-umayyad.jpg';
+  var images = tourismPlaceImages(row);
+  var image = images[0] || 'header/hero-umayyad.jpg';
   return {
     id: row.id,
     name: row.name || 'مكان سياحي',
     category: tourismNormalizeCategory(row.category),
+    region: row.region || null,
     city: row.city || row.region || 'سوريا',
     area: row.address || row.city || row.region || 'سوريا',
-    lat: Number(row.lat || row.latitude) || 34.8,
-    lng: Number(row.lng || row.longitude) || 37.0,
-    image: tourismLocalImage(image),
+    lat: tourismCoord(row.lat != null ? row.lat : row.latitude, -90, 90),
+    lng: tourismCoord(row.lng != null ? row.lng : row.longitude, -180, 180),
+    phone: row.phone || null,
+    submitterRole: row.submitter_role || row.submitterRole || null,
+    image: image,
+    images: images,
     desc: row.description || row.desc || '',
     videoUrl: row.video_url || row.videoUrl || '',
     status: row.status || 'approved',
@@ -57,9 +82,11 @@ function tourismNameKey(name) {
 
 function tourismStaticPlaces() {
   return (typeof PLACES_DATA !== 'undefined' ? PLACES_DATA : []).map(function (p) {
+    var images = tourismPlaceImages(p);
     return Object.assign({}, p, {
       category: tourismNormalizeCategory(p.category),
-      image: tourismLocalImage(p.image)
+      image: images[0] || tourismLocalImage(p.image),
+      images: images
     });
   });
 }
@@ -116,7 +143,7 @@ async function tourismGetPlaceById(id) {
 }
 
 function placesDistanceKm(a, b) {
-  if (!a || !b || a.lat == null || b.lat == null) return Infinity;
+  if (!tourismHasCoords(a) || !tourismHasCoords(b)) return Infinity;
   var R = 6371;
   var toRad = function (d) { return (d * Math.PI) / 180; };
   var dLat = toRad(b.lat - a.lat);
@@ -127,11 +154,12 @@ function placesDistanceKm(a, b) {
 }
 
 function placesNearby(place, n) {
-  if (typeof PLACES_DATA === 'undefined' || !place) return [];
+  if (typeof PLACES_DATA === 'undefined' || !tourismHasCoords(place)) return [];
   n = n || 4;
   return PLACES_DATA
-    .filter(function (p) { return p.id !== place.id; })
+    .filter(function (p) { return p.id !== place.id && tourismHasCoords(p); })
     .map(function (p) { return { place: p, km: placesDistanceKm(place, p) }; })
+    .filter(function (x) { return isFinite(x.km); })
     .sort(function (a, b) { return a.km - b.km; })
     .slice(0, n);
 }

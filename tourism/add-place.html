@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -14,6 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="../css/form-ux.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <meta name="color-scheme" content="light dark">
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/supabase-client.js"></script>
@@ -35,6 +36,24 @@
   .f-role-chip.active{background:var(--t-primary);border-color:var(--t-primary);color:#fff;}
   .f-upload{border:1.5px dashed var(--t-border);border-radius:var(--t-radius-md);padding:26px 10px;text-align:center;color:var(--t-muted);font-size:12.5px;margin-bottom:14px;cursor:pointer;}
   .f-submit{background:var(--t-primary);color:#fff;border:none;border-radius:var(--t-radius-pill);padding:12px 16px;font-size:13.5px;font-weight:800;width:100%;cursor:pointer;}
+  .f-submit:disabled{opacity:.6;cursor:wait;}
+  .f-role-chip{font-family:inherit;}
+  .f-map{width:100%;height:260px;border-radius:var(--t-radius-md);overflow:hidden;border:1px solid var(--t-border);z-index:0;}
+  .f-map-hint{font-size:12px;color:var(--t-muted);margin:8px 0 0;line-height:1.7;}
+  .f-map-status{font-size:12.5px;font-weight:700;margin:8px 0 0;}
+  .f-map-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+  .f-small-btn{border:1px solid var(--t-border);border-radius:var(--t-radius-pill);padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;background:var(--t-bg);color:var(--t-text);font-family:inherit;}
+  .f-img-error{display:none;font-size:12.5px;line-height:1.7;color:#b91c1c;background:rgba(185,28,28,.07);border:1px solid rgba(185,28,28,.35);border-radius:var(--t-radius-sm);padding:10px 12px;margin-top:10px;white-space:pre-line;}
+  .f-img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:10px;}
+  .f-img-item{border:1px solid var(--t-border);border-radius:var(--t-radius-md);overflow:hidden;background:var(--t-bg);}
+  .f-img-item img{width:100%;height:84px;object-fit:cover;display:block;}
+  .f-img-meta{padding:7px 8px 8px;}
+  .f-img-name{font-size:11px;color:var(--t-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px;}
+  .f-img-main{display:inline-block;font-size:10.5px;font-weight:800;color:#fff;background:var(--t-primary);border-radius:var(--t-radius-pill);padding:2px 8px;margin-bottom:6px;}
+  .f-img-actions{display:flex;gap:5px;flex-wrap:wrap;}
+  .f-img-actions .f-small-btn{padding:5px 9px;font-size:11px;}
+  .f-img-count{font-size:12px;color:var(--t-muted);margin-top:8px;}
+  .f-draft-note{display:none;font-size:12.5px;line-height:1.7;border:1px dashed var(--t-border);border-radius:var(--t-radius-sm);padding:10px 12px;margin-bottom:14px;color:var(--t-text);}
 </style>
 </head>
 <body>
@@ -65,12 +84,14 @@
   <div class="f-panel">
     <h2>أضف مكانًا سياحيًا</h2>
 
+    <div class="f-draft-note" id="fDraftNote" role="status"></div>
+
     <div class="f-field">
       <label>أنا بضيف هالمكان بصفتي</label>
-      <div class="f-role-row">
-        <span class="f-role-chip active">صاحب المكان</span>
-        <span class="f-role-chip">سائح زرته</span>
-        <span class="f-role-chip">من أهالي المنطقة</span>
+      <div class="f-role-row" id="fRoleRow" role="radiogroup" aria-label="صفتي">
+        <button type="button" class="f-role-chip active" data-value="owner" role="radio" aria-checked="true">صاحب المكان</button>
+        <button type="button" class="f-role-chip" data-value="visitor" role="radio" aria-checked="false">سائح زرته</button>
+        <button type="button" class="f-role-chip" data-value="local" role="radio" aria-checked="false">من أهالي المنطقة</button>
       </div>
     </div>
 
@@ -96,12 +117,31 @@
     <div class="f-field"><label>المدينة / المنطقة <span class="req">*</span></label><input id="fCity" placeholder="مثال: المدينة القديمة" required></div>
     <div class="f-field"><label>العنوان (اختياري)</label><input id="fAddress" placeholder="مثال: مدخل باب أنطاكية"></div>
 
+    <div class="f-field">
+      <label>موقع المكان على الخريطة (اختياري، بس بيساعد الزوار يوصلوا)</label>
+      <div id="fMap" class="f-map"></div>
+      <p class="f-map-hint">اضغط على الخريطة بمكان المكان بالضبط، وبعدها فيك تسحب العلامة لتصحيحها. إذا ما حددت موقع، ما رح ينحفظ أي إحداثيات وهمية.</p>
+      <p class="f-map-status" id="fMapStatus">لسا ما حددت موقع على الخريطة.</p>
+      <div class="f-map-actions">
+        <button type="button" class="f-small-btn" id="fUseMyLocation">📍 أنا بالمكان، استعمل موقعي</button>
+        <button type="button" class="f-small-btn" id="fClearLocation" hidden>إلغاء تحديد الموقع</button>
+      </div>
+    </div>
+
     <div class="f-field"><label>وصف مختصر</label><textarea id="fDesc" placeholder="شو يميز هالمكان، وشو لازم يعرفه الزائر قبل ما يزوره؟" maxlength="800"></textarea></div>
 
     <div class="f-field">
-      <label>صورة (اختياري)</label>
-      <label class="f-upload" for="fImage" id="fImageLabel" style="display:block;">📷 اضغط لاختيار صورة (حد أقصى 5 ميغا)</label>
-      <input type="file" id="fImage" accept="image/*" hidden>
+      <label>صور المكان (اختياري، حتى 5 صور)</label>
+      <label class="f-upload" for="fImage" id="fImageLabel" style="display:block;">📷 اضغط لاختيار حتى 5 صور JPG أو PNG أو WebP (كل صورة حد أقصى 5 ميغا)</label>
+      <input type="file" id="fImage" accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif" multiple hidden>
+      <input type="file" id="fImageReplace" accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif" hidden>
+      <div class="f-img-grid" id="fImageGrid"></div>
+      <p class="f-img-count" id="fImageCount">ما اخترت صور بعد. أول صورة رح تكون الصورة الرئيسية للمكان.</p>
+      <div class="f-img-error" id="fImageError" role="alert"></div>
+      <div class="f-map-actions" id="fImageActions" hidden>
+        <label class="f-small-btn" for="fImage" id="fAddMoreImages">إضافة صور أخرى</label>
+        <button type="button" class="f-small-btn" id="fRemoveAllImages">إزالة كل الصور</button>
+      </div>
     </div>
 
     <div class="f-field">
@@ -150,34 +190,324 @@
 <script src="../js/consent-banner.js"></script>
 <script src="../js/site-stats.js"></script>
 <script src="header-auth.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
-  document.querySelectorAll('.f-role-chip').forEach(chip=>{
-    chip.addEventListener('click', ()=>{
-      document.querySelectorAll('.f-role-chip').forEach(c=>c.classList.remove('active'));
-      chip.classList.add('active');
-    });
-  });
-
   // ===== إضافة مكان سياحي إلى Supabase (tourism_places) =====
   (async function setupAddPlace(){
     const $ = id => document.getElementById(id);
     const submitBtn = $('fSubmit');
+    const DRAFT_KEY = 'saaha:add-place:draft:v1';
+    const ROLE_LABELS = { owner: 'صاحب المكان', visitor: 'سائح زرته', local: 'من أهالي المنطقة' };
+    let selectedRole = 'owner';
+    let pickedLat = null, pickedLng = null;
+    const MAX_PLACE_IMAGES = 5;
+    let selectedImages = []; // [{file, url}] — الترتيب مهم: الأولى هي الرئيسية
+    let replaceImageIndex = -1;
+    let submittedOk = false;
 
-    // Auth guard على load: شريط علوي + قفل الزر لو مو مسجّل + حفظ Draft
+    // --- مهلة + تصنيف خطأ محليًا (حتى لو نسخة form-ux.js الجديدة لسا ما انوضعت) ---
+    function withTimeout(promise, ms, label){
+      if (window.FormUX && FormUX.withTimeout) return FormUX.withTimeout(promise, ms, label);
+      let timer;
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => { const e = new Error('timeout: ' + (label||'')); e.code = 'SAAHA_TIMEOUT'; reject(e); }, ms);
+      });
+      return Promise.race([Promise.resolve(promise), timeout]).finally(() => clearTimeout(timer));
+    }
+    function classifyError(err){
+      if (err && err.code === 'SAAHA_TIMEOUT')
+        return 'الشبكة بطيئة وانتهت مهلة الطلب. تعبئتك محفوظة بالنموذج — تأكد من الاتصال واضغط إرسال من جديد. وإذا كنت ضغطت إرسال قبل، شيّك «أماكني» بملفك قبل ما تعيد حتى لا يتكرر المكان.';
+      if (err && err.code === 'SAAHA_AUTH')
+        return 'انتهت جلستك. حفظنا تعبئتك — سجّل دخول ورح ترجع تلاقيها هون.';
+      if (err && err.code === 'SAAHA_IMAGE')
+        return err.message;
+      const msg = String((err && (err.message || err.error_description || err.error)) || '');
+      const code = String((err && err.code) || '');
+      if (/failed to fetch|network|err_internet|load failed/i.test(msg))
+        return 'مافي اتصال بالإنترنت أو الشبكة ضعيفة. تعبئتك محفوظة — حاول مجدداً.';
+      if (/jwt|token.*expired|invalid.*token|not authenticated|auth session/i.test(msg) || code === '401')
+        return 'انتهت جلستك. حفظنا تعبئتك — سجّل دخول ورح ترجع تلاقيها هون.';
+      if (/row-level|permission denied|rls/i.test(msg) || code === '42501')
+        return 'ما عندك صلاحية للإضافة حالياً. سجّل دخول من جديد وحاول.';
+      if (/duplicate|already exists/i.test(msg) || code === '23505')
+        return 'هالمكان موجود من قبل على ما يبدو.';
+      if (/payload too large|413|quota/i.test(msg))
+        return 'وحدة من الصور كبيرة كتير. اختر صور أصغر (كل صورة حد أقصى 5 ميغا).';
+      if (/mime|content.?type|unsupported.*media|415/i.test(msg))
+        return 'صيغة وحدة من الصور مو مدعومة. اختر صور JPG أو PNG أو WebP.';
+      if (/storage|bucket|upload/i.test(msg))
+        return 'تعذّر رفع الصور. تأكد من الاتصال وحاول مجدداً، أو أزل الصور وأرسل بدونها.';
+      if (/pgrst204|42703|could not find the .* column/i.test(msg) || code === 'PGRST204' || code === '42703')
+        return 'في تحديث بقاعدة البيانات لسا ما انطبّق. حاول بعد شوي، وإذا تكرّر بلّغ الإدارة.';
+      if (/rate.?limit|too many|429/i.test(msg))
+        return 'محاولات كتيرة بوقت قصير. استنى شوي وحاول تاني.';
+      return 'تعذّر إتمام الإضافة حالياً. تعبئتك محفوظة بالنموذج — حاول مجدداً بعد شوي.';
+    }
+
+    // --- مسودة localStorage: تنجو من انتهاء الجلسة وتسجيل الدخول وإغلاق التبويب ---
+    const FIELD_IDS = ['fName','fType','fRegion','fCity','fAddress','fDesc','fPhone','fVideo'];
+    function collectDraft(){
+      const data = { role: selectedRole, lat: pickedLat, lng: pickedLng, ts: Date.now(),
+                     hadImage: selectedImages.length > 0,
+                     imageName: selectedImages.length ? selectedImages[0].file.name : null,
+                     imageNames: selectedImages.map(function(x){ return x.file.name; }) };
+      FIELD_IDS.forEach(id => { const el = $(id); if (el) data[id] = el.value; });
+      return data;
+    }
+    function saveDraft(){
+      if (submittedOk) return;
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(collectDraft())); } catch(e) {}
+    }
+    function clearOwnDraft(){ try { localStorage.removeItem(DRAFT_KEY); } catch(e) {} }
+    function loadOwnDraft(){
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return null;
+        const d = JSON.parse(raw);
+        if (!d || Date.now() - (d.ts || 0) > 7 * 24 * 60 * 60 * 1000) { clearOwnDraft(); return null; }
+        return d;
+      } catch(e) { return null; }
+    }
+    let saveTimer = null;
+    function scheduleSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveDraft, 300); }
+    FIELD_IDS.forEach(id => { const el = $(id); if (el) { el.addEventListener('input', scheduleSave); el.addEventListener('change', scheduleSave); } });
+    window.addEventListener('beforeunload', saveDraft);
+
+    // --- اختيار «صفتي» ---
+    function setRole(value){
+      if (!ROLE_LABELS[value]) value = 'owner';
+      selectedRole = value;
+      document.querySelectorAll('.f-role-chip').forEach(chip => {
+        const on = chip.dataset.value === value;
+        chip.classList.toggle('active', on);
+        chip.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+    }
+    document.querySelectorAll('.f-role-chip').forEach(chip => {
+      chip.addEventListener('click', () => { setRole(chip.dataset.value); scheduleSave(); });
+    });
+
+    // --- خريطة اختيار الموقع (Leaflet، نفس نسخة باقي صفحات السياحة) ---
+    const GOV_CENTERS = {
+      'دمشق':[33.5138,36.2765],'ريف دمشق':[33.6,36.4],'حلب':[36.2021,37.1343],
+      'حمص':[34.7324,36.7137],'حماة':[35.1318,36.7578],'اللاذقية':[35.5317,35.7915],
+      'طرطوس':[34.889,35.8866],'إدلب':[35.9306,36.6339],'دير الزور':[35.3359,40.1408],
+      'الرقة':[35.9528,39.01],'الحسكة':[36.4881,40.7461],'السويداء':[32.7089,36.5695],
+      'درعا':[32.6189,36.1021],'القنيطرة':[33.1263,35.8244]
+    };
+    let map = null, marker = null;
+    function updateMapStatus(){
+      const st = $('fMapStatus'), clearBtn = $('fClearLocation');
+      if (pickedLat != null && pickedLng != null) {
+        st.textContent = '✓ تحدد الموقع: ' + pickedLat.toFixed(5) + '، ' + pickedLng.toFixed(5) + ' — فيك تسحب العلامة للتصحيح.';
+        clearBtn.hidden = false;
+      } else {
+        st.textContent = 'لسا ما حددت موقع على الخريطة.';
+        clearBtn.hidden = true;
+      }
+    }
+    function setPicked(lat, lng, pan){
+      pickedLat = Math.round(Number(lat) * 1e6) / 1e6;
+      pickedLng = Math.round(Number(lng) * 1e6) / 1e6;
+      if (map && typeof L !== 'undefined') {
+        if (!marker) {
+          marker = L.marker([pickedLat, pickedLng], { draggable: true }).addTo(map);
+          marker.on('dragend', () => { const p = marker.getLatLng(); setPicked(p.lat, p.lng, false); });
+        } else marker.setLatLng([pickedLat, pickedLng]);
+        if (pan) map.setView([pickedLat, pickedLng], Math.max(map.getZoom(), 14));
+      }
+      updateMapStatus();
+      scheduleSave();
+    }
+    function clearPicked(){
+      pickedLat = null; pickedLng = null;
+      if (map && marker) { map.removeLayer(marker); marker = null; }
+      updateMapStatus();
+      scheduleSave();
+    }
+    if (typeof L !== 'undefined' && $('fMap')) {
+      // مركز سوريا هون لعرض الخريطة بس — ما بينحفظ كموقع للمكان أبدًا.
+      map = L.map('fMap', { scrollWheelZoom: false }).setView([34.8, 37.0], 6);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan, Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand), NGCC, &copy; OpenStreetMap contributors, and the GIS User Community', maxZoom: 18
+      }).addTo(map);
+      map.on('click', e => setPicked(e.latlng.lat, e.latlng.lng, false));
+      setTimeout(() => { try { map.invalidateSize(); } catch(e) {} }, 300);
+    } else if ($('fMap')) {
+      $('fMap').innerHTML = '<p style="padding:16px;font-size:12.5px;color:var(--t-muted);text-align:center;">ما تحمّلت الخريطة (اتصال بطيء؟). فيك تكمل الإضافة بدون تحديد موقع، أو حدّث الصفحة.</p>';
+    }
+    $('fClearLocation').addEventListener('click', clearPicked);
+    $('fUseMyLocation').addEventListener('click', () => {
+      if (!navigator.geolocation) { FormUX.toast('متصفحك ما بيدعم تحديد الموقع. حدّد المكان بالضغط على الخريطة.', 'error'); return; }
+      FormUX.toast('جاري تحديد موقعك...', 'info');
+      navigator.geolocation.getCurrentPosition(
+        pos => setPicked(pos.coords.latitude, pos.coords.longitude, true),
+        () => FormUX.toast('ما قدرنا نحدد موقعك (ممكن رفضت الإذن). حدّد المكان بالضغط على الخريطة.', 'error'),
+        { enableHighAccuracy: true, timeout: 15000 }
+      );
+    });
+    // تغيير المحافظة يقرّب عرض الخريطة بس، بلا حفظ أي إحداثيات.
+    $('fRegion').addEventListener('change', () => {
+      const c = GOV_CENTERS[$('fRegion').value];
+      if (map && c && pickedLat == null) map.setView(c, 11);
+    });
+
+    // Auth guard على load: شريط علوي + قفل الزر لو مو مسجّل
     await FormUX.requireAuth({ loginUrl: '../login.html', submitBtnId: 'fSubmit' });
+
+    // استعادة مسودتنا (أشمل من مسودة FormUX: فيها الصفة والموقع) بعد فحص الدخول
+    const draft = loadOwnDraft();
+    if (draft) {
+      FIELD_IDS.forEach(id => { const el = $(id); if (el && draft[id] != null) el.value = draft[id]; });
+      setRole(draft.role);
+      if (draft.lat != null && draft.lng != null) setPicked(draft.lat, draft.lng, true);
+      const note = $('fDraftNote');
+      note.style.display = 'block';
+      note.textContent = 'استرجعنا تعبئتك المحفوظة ✓' +
+        (draft.hadImage
+          ? ' بس الصور' + ((draft.imageNames && draft.imageNames.length) ? ' (' + draft.imageNames.join('، ') + ')' : (draft.imageName ? ' («' + draft.imageName + '»)' : '')) + ' ما بتنحفظ بالمسودة لأسباب تقنية — اخترها من جديد قبل الإرسال إذا بدك ياها.'
+          : '');
+    }
 
     FormUX.attachLiveValidator($('fName'), FormUX.isMeaningfulText, 'اسم المكان مو واضح');
     FormUX.attachLiveValidator($('fCity'), FormUX.isMeaningfulText, 'اسم المدينة مو واضح');
     FormUX.attachLiveValidator($('fAddress'), (v) => FormUX.isMeaningfulText(v, 5), 'العنوان قصير أو مو واضح');
 
-    // معاينة الصورة المختارة
-    const imgInput = $('fImage'), imgLabel = $('fImageLabel');
-    imgInput.addEventListener('change', () => {
-      const f = imgInput.files[0];
-      if (!f) { imgLabel.textContent = '📷 اضغط لاختيار صورة (حد أقصى 5 ميغا)'; return; }
-      if (!FormUX.checkFileSize(f, 5)) { imgInput.value = ''; return; }
-      imgLabel.textContent = '✓ ' + f.name + ' — اضغط لتغييرها';
+    // --- الصور: حتى 5، فحص نوع/حجم/قابلية قراءة كل صورة عند الاختيار،
+    //     مع معاينة وحذف وتبديل كل صورة. الأولى هي الرئيسية. ---
+    const imgInput = $('fImage'), imgReplaceInput = $('fImageReplace'),
+          imgLabel = $('fImageLabel'), imgGrid = $('fImageGrid'),
+          imgCount = $('fImageCount'), imgError = $('fImageError'),
+          imgActions = $('fImageActions'), addMoreLabel = $('fAddMoreImages');
+    const OK_TYPES = ['image/jpeg','image/png','image/webp','image/gif'];
+    function escHtml(v){
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+      });
+    }
+    function showImageErrors(messages){
+      if (!messages || !messages.length) {
+        imgError.style.display = 'none';
+        imgError.textContent = '';
+        return;
+      }
+      imgError.textContent = messages.join('\n');
+      imgError.style.display = 'block';
+    }
+    function renderSelectedImages(){
+      imgGrid.innerHTML = selectedImages.map(function(item, i){
+        return '<div class="f-img-item">' +
+          '<img src="' + item.url + '" alt="معاينة الصورة ' + (i + 1) + '">' +
+          '<div class="f-img-meta">' +
+            (i === 0 ? '<span class="f-img-main">الصورة الرئيسية</span>' : '') +
+            '<div class="f-img-name" title="' + escHtml(item.file.name) + '">' + escHtml(item.file.name) + '</div>' +
+            '<div class="f-img-actions">' +
+              '<button type="button" class="f-small-btn" data-replace-image="' + i + '">تبديل</button>' +
+              '<button type="button" class="f-small-btn" data-remove-image="' + i + '">حذف</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+      imgCount.textContent = selectedImages.length
+        ? 'اخترت ' + selectedImages.length + ' من ' + MAX_PLACE_IMAGES + ' صور. أول صورة هي الرئيسية، وفيك تضيف أو تبدل أو تحذف أي صورة.'
+        : 'ما اخترت صور بعد. أول صورة رح تكون الصورة الرئيسية للمكان.';
+      imgLabel.textContent = selectedImages.length >= MAX_PLACE_IMAGES
+        ? '✓ وصلت للحد الأقصى: 5 صور'
+        : '📷 اضغط لاختيار حتى 5 صور JPG أو PNG أو WebP (كل صورة حد أقصى 5 ميغا)';
+      imgActions.hidden = selectedImages.length === 0;
+      if (addMoreLabel) addMoreLabel.style.display = selectedImages.length >= MAX_PLACE_IMAGES ? 'none' : '';
+      imgGrid.querySelectorAll('[data-remove-image]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          const i = Number(btn.getAttribute('data-remove-image'));
+          const removed = selectedImages.splice(i, 1)[0];
+          if (removed) URL.revokeObjectURL(removed.url);
+          showImageErrors([]);
+          renderSelectedImages();
+          scheduleSave();
+        });
+      });
+      imgGrid.querySelectorAll('[data-replace-image]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          replaceImageIndex = Number(btn.getAttribute('data-replace-image'));
+          imgReplaceInput.value = '';
+          imgReplaceInput.click();
+        });
+      });
+    }
+    async function validateImageFile(f){
+      const ext = (f.name.split('.').pop() || '').toLowerCase();
+      if (f.type === 'image/heic' || f.type === 'image/heif' || ext === 'heic' || ext === 'heif') {
+        return '«' + f.name + '» بصيغة HEIC (صور آيفون عادةً) ومتصفحك ما بيقدر يعالجها هون، فما رح نرفعها بصيغة غلط ما بتنعرض. حوّلها لـJPG وبعدين اخترها.';
+      }
+      if (OK_TYPES.indexOf(f.type) === -1) {
+        return 'صيغة «' + f.name + '» مو مدعومة (' + (f.type || ext || 'غير معروفة') + '). اختر صورة JPG أو PNG أو WebP.';
+      }
+      if (!FormUX.checkFileSize(f, 5)) {
+        return '«' + f.name + '» كبيرة (' + (f.size/1048576).toFixed(1) + ' ميغا) والحد الأقصى لكل صورة 5 ميغا. اختر صورة أصغر.';
+      }
+      // اختبار قراءة فعلي: ملف بوسم صورة بس تالف/غير قابل للفك بينرفض هون، مو بعد الرفع.
+      try {
+        await withTimeout(new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(f);
+          const probe = new Image();
+          probe.onload = () => { URL.revokeObjectURL(url); resolve(); };
+          probe.onerror = () => { URL.revokeObjectURL(url); reject(new Error('decode')); };
+          probe.src = url;
+        }), 15000, 'image-decode');
+      } catch(e) {
+        return 'ما قدرنا نقرأ «' + f.name + '» بمتصفحك (ممكن تكون HEIC أو تالفة). حوّلها لـJPG واخترها من جديد.';
+      }
+      return null;
+    }
+    async function addImageFiles(fileList){
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      const errors = [];
+      const slots = MAX_PLACE_IMAGES - selectedImages.length;
+      if (slots <= 0) {
+        showImageErrors(['الحد الأقصى 5 صور للمكان. احذف صورة أولًا إذا بدك تضيف غيرها.']);
+        return;
+      }
+      const toCheck = files.slice(0, slots);
+      if (files.length > slots) {
+        errors.push('الحد الأقصى 5 صور للمكان، فأضفنا أول ' + slots + ' بس وتجاهلنا الباقي.');
+      }
+      for (const f of toCheck) {
+        const problem = await validateImageFile(f);
+        if (problem) { errors.push(problem); continue; }
+        selectedImages.push({ file: f, url: URL.createObjectURL(f) });
+      }
+      showImageErrors(errors);
+      renderSelectedImages();
+      scheduleSave();
+    }
+    $('fRemoveAllImages').addEventListener('click', () => {
+      selectedImages.forEach(function(item){ URL.revokeObjectURL(item.url); });
+      selectedImages = [];
+      imgInput.value = '';
+      showImageErrors([]);
+      renderSelectedImages();
+      scheduleSave();
     });
+    imgInput.addEventListener('change', async () => {
+      await addImageFiles(imgInput.files);
+      imgInput.value = '';
+    });
+    imgReplaceInput.addEventListener('change', async () => {
+      const f = imgReplaceInput.files[0];
+      const i = replaceImageIndex;
+      replaceImageIndex = -1;
+      imgReplaceInput.value = '';
+      if (!f || i < 0 || i >= selectedImages.length) return;
+      const problem = await validateImageFile(f);
+      if (problem) { showImageErrors([problem]); return; }
+      URL.revokeObjectURL(selectedImages[i].url);
+      selectedImages[i] = { file: f, url: URL.createObjectURL(f) };
+      showImageErrors([]);
+      renderSelectedImages();
+      scheduleSave();
+    });
+    renderSelectedImages();
 
     submitBtn.addEventListener('click', async () => {
       if (submitBtn.dataset.authGate === '1') return;
@@ -193,52 +523,119 @@
       const address = addrEl.value.trim();
       const description = descEl.value.trim();
       const ytRaw = videoEl.value.trim();
-      const imageFile = imgInput.files[0];
+      const phone = $('fPhone').value.trim();
+      const imageFiles = selectedImages.map(function(x){ return x.file; });
 
       if (!FormUX.isMeaningfulText(name)) return FormUX.markFieldError(nameEl, 'اسم المكان مو واضح');
       if (!category) return FormUX.markFieldError(typeEl, 'اختر نوع المكان');
       if (!region) return FormUX.markFieldError(regionEl, 'اختر المحافظة');
       if (!FormUX.isMeaningfulText(city)) return FormUX.markFieldError(cityEl, 'اسم المدينة مو واضح');
-      if (imageFile && !FormUX.checkFileSize(imageFile, 5)) return;
+      if (imageFiles.length > MAX_PLACE_IMAGES) {
+        showImageErrors(['الحد الأقصى 5 صور للمكان. احذف صورة قبل الإرسال.']);
+        return;
+      }
+      for (const f of imageFiles) { if (!FormUX.checkFileSize(f, 5)) return; }
       if (ytRaw && !FormUX.isValidYouTubeUrl(ytRaw)) return FormUX.markFieldError(videoEl, 'رابط اليوتيوب مو صحيح');
 
+      saveDraft();
       FormUX.setSubmitLoading(submitBtn, true, 'جاري الإرسال...');
       try {
         // 1) تأكد من المستخدم (RLS شرط added_by = auth.uid)
-        const { data: { user } } = await sb.auth.getUser();
-        if (!user) throw new Error('انتهت جلستك. سجّل دخول من جديد.');
+        const userRes = await withTimeout(sb.auth.getUser(), 15000, 'auth');
+        const user = userRes && userRes.data && userRes.data.user;
+        if (!user) { const e = new Error('auth'); e.code = 'SAAHA_AUTH'; throw e; }
 
-        // 2) رفع الصورة (اختياري) — إلى sahat-media تحت مسار المستخدم/tourism
+        // 2) معالجة ورفع الصور (اختياري، حتى 5، وبنفس ترتيب الاختيار:
+        //    الأولى رئيسية). فشل أي صورة = إيقاف واضح قبل إنشاء السجل،
+        //    ومنحاول نحذف اللي انرفع قبلها حتى ما يضل ملفات يتيمة.
+        //    ولا نرفع الأصل أبدًا بمفتاح/وسم WebP وهو مو WebP.
         const images = [];
-        if (imageFile) {
-          const safeId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-          const key = `${user.id}/tourism/place-${safeId}.webp`;
-          let blob = imageFile;
-          if (window.MediaProcessor) {
-            try { blob = await MediaProcessor.processImage(imageFile, { label: 'ساحة', output: 'blob' }); } catch(e) {}
+        const uploadedKeys = [];
+        if (imageFiles.length) {
+          if (!window.MediaProcessor) {
+            const e = new Error('أداة معالجة الصور ما تحمّلت. حدّث الصفحة وحاول، أو أزل الصور وأرسل بدونها.');
+            e.code = 'SAAHA_IMAGE'; throw e;
           }
-          const { error: upErr } = await sb.storage.from('sahat-media').upload(key, blob, {
-            upsert: true, cacheControl: '3600', contentType: 'image/webp'
-          });
-          if (upErr) throw upErr;
-          const { data } = sb.storage.from('sahat-media').getPublicUrl(key);
-          images.push(data.publicUrl);
+          try {
+            for (let i = 0; i < imageFiles.length; i++) {
+              const imageFile = imageFiles[i];
+              let blob;
+              try {
+                blob = await withTimeout(
+                  MediaProcessor.processImage(imageFile, { label: 'ساحة', output: 'blob' }),
+                  30000, 'image-process');
+              } catch(procErr) {
+                if (procErr && procErr.code === 'SAAHA_TIMEOUT') throw procErr;
+                const e = new Error('ما قدرنا نعالج الصورة ' + (i + 1) + ' «' + imageFile.name + '» (ممكن تكون HEIC من آيفون أو تالفة)، فما رفعناها حتى لا تطلع بصيغة ما بتنعرض. حوّلها لـJPG وبدّلها، أو احذفها.');
+                e.code = 'SAAHA_IMAGE'; throw e;
+              }
+              if (!blob || blob.type !== 'image/webp' || !blob.size) {
+                const e = new Error('معالجة الصورة ' + (i + 1) + ' «' + imageFile.name + '» ما أعطت ملف صالح. بدّل الصورة أو احذفها.');
+                e.code = 'SAAHA_IMAGE'; throw e;
+              }
+              const safeId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+              const key = `${user.id}/tourism/place-${safeId}-${i + 1}.webp`;
+              const upRes = await withTimeout(sb.storage.from('sahat-media').upload(key, blob, {
+                upsert: true, cacheControl: '3600', contentType: 'image/webp'
+              }), 60000, 'image-upload');
+              if (upRes.error) throw upRes.error;
+              uploadedKeys.push(key);
+              const { data } = sb.storage.from('sahat-media').getPublicUrl(key);
+              images.push(data.publicUrl);
+            }
+          } catch(uploadErr) {
+            if (uploadedKeys.length) {
+              try { await sb.storage.from('sahat-media').remove(uploadedKeys); } catch(e) {}
+            }
+            throw uploadErr;
+          }
         }
 
         // 3) إنشاء السجل (status=pending تلقائياً من SQL default)
-        const { error } = await sb.from('tourism_places').insert({
+        //    الصفة والإحداثيات بتنبعت فعليًا. لو عمود لسا ما انضاف لقاعدة
+        //    البيانات (SQL اليدوي ما انشغّل بعد)، منعيد الإدخال مرة وحدة
+        //    بدون العمود الناقص ومنحفظ المعلومة بنهاية الوصف بدل ما تضيع
+        //    أو تنهار الإضافة كلها. رقم الجوال ما بينحط بالوصف العام أبدًا.
+        const payload = {
           added_by: user.id,
           name, category, region, city,
           address: address || null,
           description: description || null,
-          phone: ($('fPhone').value.trim()) || null,
+          phone: phone || null,
           images,
           video_url: ytRaw || null,
-        });
-        if (error) throw error;
+          submitter_role: selectedRole,
+          lat: pickedLat,
+          lng: pickedLng,
+        };
+        let insertRes = await withTimeout(sb.from('tourism_places').insert(payload), 30000, 'insert');
+        if (insertRes.error) {
+          const em = String(insertRes.error.message || '');
+          const ec = String(insertRes.error.code || '');
+          const missingCol = (ec === 'PGRST204' || ec === '42703' || /could not find the .* column|column .* does not exist/i.test(em));
+          if (missingCol) {
+            const retry = Object.assign({}, payload);
+            const notes = [];
+            if (/submitter_role/.test(em)) {
+              delete retry.submitter_role;
+              notes.push('[صفة المُضيف: ' + ROLE_LABELS[selectedRole] + ']');
+            }
+            if (/\blat\b|\blng\b/.test(em)) {
+              delete retry.lat; delete retry.lng;
+              if (pickedLat != null) notes.push('[إحداثيات المكان: ' + pickedLat + ', ' + pickedLng + ']');
+            }
+            if (/\bphone\b/.test(em)) delete retry.phone;
+            if (notes.length) retry.description = [description, notes.join(' ')].filter(Boolean).join('\n\n');
+            if (Object.keys(retry).length !== Object.keys(payload).length) {
+              insertRes = await withTimeout(sb.from('tourism_places').insert(retry), 30000, 'insert-retry');
+            }
+          }
+        }
+        if (insertRes.error) throw insertRes.error;
 
+        submittedOk = true;
+        clearOwnDraft();
         FormUX.clearDraft();
-        // Meta Pixel — قاع الـfunnel: الإضافة نجحت فعلاً (بعد ما رجع الـAPI بلا خطأ).
         window.SiteStats?.event('post', { kind: 'place' });
         window.MetaPixel?.addListing({
           type: 'place', category,
@@ -248,8 +645,14 @@
         setTimeout(() => { location.href = 'profile.html'; }, 1500);
       } catch (err) {
         console.error(err);
-        FormUX.toast(FormUX.friendlyError(err), 'error');
+        saveDraft();
+        FormUX.toast(classifyError(err), 'error', 6000);
         FormUX.setSubmitLoading(submitBtn, false);
+        if (err && err.code === 'SAAHA_AUTH') {
+          setTimeout(() => {
+            location.href = '../login.html?redirect=' + encodeURIComponent(location.pathname + location.search);
+          }, 1600);
+        }
       }
     });
   })();
