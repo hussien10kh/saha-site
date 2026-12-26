@@ -84,15 +84,16 @@
     return [5, 4, 3, 2, 1].map((s) => ({ star: s, count: counts[s], pct: Math.round((counts[s] / total) * 100) }));
   }
 
-  // فترات اليوم - بعضها "محجوز" بشكل ثابت حسب رقم الملعب عشان العرض يضل ثابت مو عشوائي بكل تحديث
+  // فترات الحجز المسائية (4–10 مساءً). التسمية نفسها تُحفظ في booking_time
+  // حتى يطابق عرض التوفر ما هو محفوظ في قاعدة البيانات حرفياً.
+  // التوفر الحقيقي يُجلب من Supabase (RPC venue_booked_slots) لكل تاريخ —
+  // لا توجد أي معادلة وهمية لتحديد "محجوز".
   const HOURS = ["10:00 - 9:00", "9:00 - 8:00", "8:00 - 7:00", "7:00 - 6:00", "6:00 - 5:00", "5:00 - 4:00"];
-  const slotsHTML = HOURS.map((h, i) => {
-    const booked = (i + v.id) % 3 === 0;
-    return `<button type="button" class="slot${booked ? " booked" : ""}"${booked ? " disabled" : ""} data-slot="${h}">
+  const slotsHTML = HOURS.map((h) => `
+    <button type="button" class="slot" disabled data-slot="${h}">
       <span class="slot-time">${h}</span>
-      <span class="slot-state">${booked ? "محجوز" : "متاح"}</span>
-    </button>`;
-  }).join("");
+      <span class="slot-state">جاري التحقق…</span>
+    </button>`).join("");
 
   const servicesHTML = v.services.map((s) =>
     `<div class="service-item"><span class="service-item-icon">${serviceIcon(s)}</span>${s}</div>`
@@ -204,11 +205,22 @@
       <div class="detail-col-main">
         ${MalaabakAPI.videoPanelHTML(v.video_url, "فيديو الملعب")}
         <div class="detail-panel" id="booking">
-          <h3>جدول الحجوزات - اليوم</h3>
+          <h3>حجز الملعب</h3>
+          <div style="display:flex;gap:0.7em;flex-wrap:wrap;">
+            <div class="field" style="flex:1 1 160px;margin-bottom:0.4em;">
+              <label for="bookDate">تاريخ الحجز <span class="req">*</span></label>
+              <input type="date" id="bookDate" required>
+            </div>
+            <div class="field" style="flex:1 1 160px;margin-bottom:0.4em;">
+              <label for="bookPhone">رقم الجوال للتواصل <span class="req">*</span></label>
+              <input type="tel" id="bookPhone" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="09xxxxxxxx" required>
+            </div>
+          </div>
+          <p class="muted" id="availMsg" style="font-size:0.8em;margin:0.2em 0 0;">جاري التحقق من الأوقات المتاحة…</p>
           <div class="slot-grid" id="slotGrid">${slotsHTML}</div>
           <div class="slot-legend"><span class="free">متاح</span><span class="busy">محجوز</span></div>
           <button type="button" class="btn btn-primary" id="bookBtn" style="display:block;width:100%;margin-top:0.9em;">احجز الوقت المحدد</button>
-          <p class="muted" id="bookHint" style="font-size:0.78em;text-align:center;margin-top:0.5em;">اختر وقت متاح من فوق</p>
+          <p class="muted" id="bookHint" style="font-size:0.78em;text-align:center;margin-top:0.5em;" role="status" aria-live="polite">اختر التاريخ، بعدين وقتاً متاحاً، واكتب رقم جوالك.</p>
         </div>
 
         <div class="detail-panel">
@@ -267,39 +279,242 @@
     imgCount.textContent = `${Number(t.dataset.i) + 1} / 5`;
   });
 
-  // اختيار فترة الحجز - المحجوزة معطّلة أصلاً بالـHTML
+  // ---------- حجز الملعب: تاريخ حقيقي + توفر من Supabase + جوال ----------
   const slotGrid = root.querySelector("#slotGrid");
   const bookHint = root.querySelector("#bookHint");
+  const availMsg = root.querySelector("#availMsg");
+  const bookBtn = root.querySelector("#bookBtn");
+  const dateInput = root.querySelector("#bookDate");
+  const phoneInput = root.querySelector("#bookPhone");
+  const REQ_TIMEOUT_MS = 12000;
   let selected = null;
+  let availabilityKnown = false; // true فقط إذا رجع الـRPC بنجاح لهذا التاريخ
+  let availSeq = 0;              // يمنع ردّاً قديماً من الكتابة فوق تاريخ أحدث
+
+  // "اليوم" بتوقيت سوريا (مكان الملعب) لا بتوقيت جهاز الزائر إن كان بالخارج.
+  function syriaNowParts() {
+    try {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Damascus", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", hourCycle: "h23",
+      }).formatToParts(new Date());
+      const get = (t) => parts.find((x) => x.type === t)?.value;
+      return { date: `${get("year")}-${get("month")}-${get("day")}`, hour: Number(get("hour")) || 0 };
+    } catch (_) {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return { date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, hour: d.getHours() };
+    }
+  }
+  function fmtDateAr(iso) {
+    try {
+      return new Date(iso + "T12:00:00").toLocaleDateString("ar-SY-u-nu-latn",
+        { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    } catch (_) { return iso; }
+  }
+  // نهاية الفترة بساعة 24: التسمية "5:00 - 4:00" تعني 4–5 مساءً، نهايتها 17.
+  function slotEndHour(label) {
+    const start12 = Number((label.split("-")[1] || "").trim().split(":")[0]);
+    return Number.isFinite(start12) ? start12 + 13 : 24;
+  }
+  function normalizePhone(raw) {
+    const latin = String(raw || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+    return latin.replace(/[\s\-()]/g, "");
+  }
+  function validPhone(raw) { return /^\+?\d{9,15}$/.test(normalizePhone(raw)); }
+
+  // مهلة زمنية لأي طلب: نلغي الطلب فعلياً (abort) بدل الانتظار بلا نهاية.
+  async function withTimeout(makeQuery, ms = REQ_TIMEOUT_MS) {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    let timer = null;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        try { ctrl?.abort(); } catch (_) {}
+        const e = new Error("timeout"); e.code = "CLIENT_TIMEOUT"; reject(e);
+      }, ms);
+    });
+    try {
+      const q = makeQuery(ctrl);
+      const query = (ctrl && q && typeof q.abortSignal === "function") ? q.abortSignal(ctrl.signal) : q;
+      return await Promise.race([Promise.resolve(query), timeout]);
+    } finally { clearTimeout(timer); }
+  }
+  async function getUserWithTimeout() {
+    const { data, error } = await withTimeout(() => sb.auth.getUser());
+    if (error) throw error;
+    return data?.user || null;
+  }
+
+  // تصنيف الأخطاء لرسائل عربية واضحة — لا نعرض أي نص خطأ خام بالإنجليزية.
+  function bookingErrorAr(err) {
+    const code = String(err?.code || "");
+    const msg = String(err?.message || err || "");
+    if (code === "23505" || /duplicate|unique/i.test(msg)) {
+      if (/venue_slot|booking_time/i.test(msg))
+        return "هالوقت انحجز قبل لحظات من شخص تاني. اختر وقتاً تانياً أو تاريخاً تانياً.";
+      return "عندك طلب حجز سابق لهالملعب، وما منقدر نضيف وقتاً تانياً قبل تفعيل الحجز بالتاريخ من إدارة الموقع.";
+    }
+    if (code === "CLIENT_TIMEOUT" || /abort|timed? ?out/i.test(msg))
+      return "انتهت مهلة الاتصال. تأكد من الشبكة وحاول مرة تانية.";
+    if (/failed to fetch|network|load failed/i.test(msg))
+      return "ما في اتصال بالإنترنت. تأكد من الشبكة وحاول مرة تانية.";
+    if (code === "42501" || /row-level security|permission denied|jwt|not authenticated|invalid.*token/i.test(msg))
+      return "انتهت جلستك أو ما عندك صلاحية. سجّل دخول من جديد وحاول مرة تانية.";
+    if (code === "PGRST204" || code === "42703" || /column .* does not exist|schema cache/i.test(msg))
+      return "الحجز بالتاريخ لسا ما تفعّل من إدارة الموقع. جرّب بعد شوي أو تواصل مع الملعب مباشرة.";
+    if (code === "23514" || code === "22P02")
+      return "في معلومة مو صحيحة بالحجز. تأكد من التاريخ ورقم الجوال وحاول مرة تانية.";
+    return "تعذّر إتمام الحجز هلق. حاول مرة تانية بعد شوي.";
+  }
+  function isMissingSchema(err) {
+    const code = String(err?.code || "");
+    const msg = String(err?.message || "");
+    return ["PGRST202", "PGRST204", "42883", "42703"].includes(code)
+      || /could not find the function|function .* does not exist|column .* does not exist|schema cache/i.test(msg);
+  }
+
+  function renderSlots(bookedSet, opts = {}) {
+    const now = syriaNowParts();
+    const date = dateInput.value;
+    slotGrid.querySelectorAll(".slot").forEach((btn) => {
+      const label = btn.dataset.slot;
+      const past = date === now.date && now.hour >= slotEndHour(label);
+      const booked = bookedSet.has(label);
+      btn.classList.toggle("booked", booked || past);
+      btn.classList.remove("selected");
+      btn.disabled = booked || past || !!opts.disabled;
+      btn.querySelector(".slot-state").textContent =
+        past ? "انتهى" : booked ? "محجوز" : (opts.unknown ? "غير مؤكد" : "متاح");
+    });
+    if (selected && bookedSet.has(selected)) selected = null;
+  }
+
+  async function loadAvailability() {
+    const date = dateInput.value;
+    const seq = ++availSeq;
+    selected = null;
+    availabilityKnown = false;
+    if (!date) { availMsg.textContent = "اختر تاريخ الحجز أولاً."; renderSlots(new Set(), { disabled: true }); return false; }
+    if (date < syriaNowParts().date) {
+      availMsg.textContent = "ما بينحجز بتاريخ ماضي. اختر اليوم أو تاريخاً بعده.";
+      renderSlots(new Set(), { disabled: true });
+      return false;
+    }
+    availMsg.textContent = `جاري التحقق من أوقات ${fmtDateAr(date)}…`;
+    renderSlots(new Set(), { disabled: true });
+    try {
+      const { data, error } = await withTimeout(() =>
+        sb.rpc("venue_booked_slots", { p_venue_id: v.id, p_booking_date: date }));
+      if (error) throw error;
+      if (seq !== availSeq) return false; // المستخدم غيّر التاريخ أثناء الجلب
+      const booked = new Set((data || []).map((r) => (typeof r === "string" ? r : r.booking_time)).filter(Boolean));
+      availabilityKnown = true;
+      renderSlots(booked);
+      availMsg.textContent = booked.size
+        ? `أوقات ${fmtDateAr(date)}: المحجوز مبيّن تحت، والباقي متاح.`
+        : `كل أوقات ${fmtDateAr(date)} متاحة حالياً.`;
+      return true;
+    } catch (err) {
+      if (seq !== availSeq) return false;
+      console.error("venue availability:", err);
+      if (isMissingSchema(err)) {
+        // SQL التوفر لسا ما انشغّل بقاعدة البيانات: ما منكذب ونقول "متاح"،
+        // منخلي الحجز ممكناً كطلب يُؤكَّد من الملعب، والحالة "غير مؤكد".
+        renderSlots(new Set(), { unknown: true });
+        availMsg.textContent = "التوفر المباشر لسا ما تفعّل، فالأوقات غير مؤكدة. اختر وقتاً وسيؤكّده الملعب معك على جوالك.";
+      } else {
+        renderSlots(new Set(), { disabled: true });
+        availMsg.innerHTML = 'تعذّر التحقق من الأوقات المتاحة (مشكلة اتصال). <button type="button" class="btn btn-outline" id="availRetry" style="padding:2px 10px;font-size:0.9em;">حاول مرة تانية</button>';
+        availMsg.querySelector("#availRetry")?.addEventListener("click", loadAvailability);
+      }
+      return false;
+    }
+  }
+
+  // استرجاع حجز كان المستخدم عم يعبّيه قبل تحويله لتسجيل الدخول.
+  const today = syriaNowParts().date;
+  dateInput.min = today;
+  dateInput.value = today;
+  try {
+    const pending = JSON.parse(sessionStorage.getItem("saaha:pending-venue-booking") || "null");
+    if (pending && pending.venueId === v.id) {
+      if (pending.date && pending.date >= today) dateInput.value = pending.date;
+      if (pending.phone) phoneInput.value = pending.phone;
+      sessionStorage.removeItem("saaha:pending-venue-booking");
+    }
+  } catch (_) {}
+  dateInput.addEventListener("change", () => {
+    bookHint.textContent = "اختر وقتاً متاحاً واكتب رقم جوالك.";
+    loadAvailability();
+  });
   slotGrid.addEventListener("click", (e) => {
     const s = e.target.closest(".slot");
-    if (!s || s.classList.contains("booked")) return;
+    if (!s || s.disabled || s.classList.contains("booked")) return;
     slotGrid.querySelectorAll(".slot").forEach((x) => x.classList.remove("selected"));
     s.classList.add("selected");
     selected = s.dataset.slot;
-    bookHint.textContent = `الوقت المختار: ${selected}`;
+    bookHint.textContent = `اخترت ${fmtDateAr(dateInput.value)}، الساعة ${selected}. اكتب رقم جوالك واضغط حجز.`;
   });
-  const bookBtn = root.querySelector("#bookBtn");
+  loadAvailability();
+
   bookBtn.addEventListener("click", async () => {
-    if (!selected) { bookHint.textContent = "اختر وقت متاح أول."; return; }
-    const { data: { user } } = await sb.auth.getUser();
-    if (!user) {
-      bookHint.textContent = "لازم تسجّل دخول أول. عم نحوّلك...";
-      setTimeout(() => { location.href = "login.html?redirect=" + encodeURIComponent(location.pathname + location.search); }, 1000);
-      return;
+    const date = dateInput.value;
+    const phone = normalizePhone(phoneInput.value);
+    if (!date || date < syriaNowParts().date) {
+      bookHint.textContent = "اختر تاريخاً صحيحاً (اليوم أو بعده)."; dateInput.focus(); return;
+    }
+    if (!selected) { bookHint.textContent = "اختر وقتاً متاحاً أولاً."; return; }
+    if (!validPhone(phone)) {
+      bookHint.textContent = "اكتب رقم جوال صحيح للتواصل (مثال: 09xxxxxxxx)."; phoneInput.focus(); return;
     }
     bookBtn.disabled = true; bookBtn.textContent = "جاري الحجز...";
     try {
-      await MalaabakAPI.book("venue", v.id, `الوقت المطلوب: ${selected}`);
-      bookBtn.textContent = "✓ تم إرسال طلب الحجز";
-      bookHint.textContent = `تم تسجيل طلب حجز ${selected}. رح يتواصل معك الملعب للتأكيد.`;
-    } catch (err) {
-      if (err.code === "23505" || (err.message || "").includes("duplicate")) {
-        bookBtn.textContent = "✓ عندك طلب سابق"; bookHint.textContent = "عندك طلب حجز لهذا الملعب مسبقاً.";
-      } else {
-        bookBtn.disabled = false; bookBtn.textContent = "احجز الوقت المحدد";
-        bookHint.textContent = "تعذّر الحجز: " + err.message;
+      const user = await getUserWithTimeout();
+      if (!user) {
+        try { sessionStorage.setItem("saaha:pending-venue-booking",
+          JSON.stringify({ venueId: v.id, date, phone })); } catch (_) {}
+        bookHint.textContent = "لازم تسجّل دخول أولاً. حفظنا اختيارك، وعم نحوّلك لتسجيل الدخول...";
+        setTimeout(() => { location.href = "login.html?redirect=" + encodeURIComponent(location.pathname + location.search); }, 1000);
+        return;
       }
+      // إعادة تحقق أخيرة قبل الإرسال إذا التوفر معروف، حتى لا نرسل وقتاً انحجز للتو.
+      if (availabilityKnown) {
+        const keepSelected = selected;
+        const rechecked = await loadAvailability();
+        selected = keepSelected;
+        const stillFree = [...slotGrid.querySelectorAll(".slot")]
+          .some((b) => b.dataset.slot === keepSelected && !b.disabled);
+        if (rechecked && !stillFree) {
+          bookHint.textContent = "هالوقت انحجز قبل لحظات. اختر وقتاً تانياً.";
+          bookBtn.disabled = false; bookBtn.textContent = "احجز الوقت المحدد";
+          return;
+        }
+        slotGrid.querySelectorAll(".slot").forEach((b) =>
+          b.classList.toggle("selected", b.dataset.slot === selected));
+      }
+      const note = `حجز ملعب بتاريخ ${date} الساعة ${selected} — جوال التواصل: ${phone}`;
+      let { error } = await withTimeout(() => sb.from("malaabak_bookings").insert({
+        user_id: user.id, target_type: "venue", target_id: v.id,
+        booking_date: date, booking_time: selected, phone, note,
+      }));
+      if (error && isMissingSchema(error)) {
+        // أعمدة التاريخ/الوقت/الجوال لسا ما انضافت: نحفظ الطلب بالشكل القديم
+        // (الملاحظة فيها التاريخ والوقت والجوال) بدل ما يضيع الحجز كلياً.
+        ({ error } = await withTimeout(() => sb.from("malaabak_bookings").insert({
+          user_id: user.id, target_type: "venue", target_id: v.id, note,
+        })));
+      }
+      if (error) throw error;
+      const bookedLabel = selected;
+      selected = null;
+      bookBtn.disabled = false; bookBtn.textContent = "احجز وقتاً آخر";
+      bookHint.textContent = `✓ تم إرسال طلب حجز ${fmtDateAr(date)} الساعة ${bookedLabel}. رح يتواصل معك الملعب على ${phone} للتأكيد. فيك تحجز وقتاً آخر من نفس الملعب إذا بدك.`;
+      await loadAvailability(); // حدّث المحجوز/المتاح من القاعدة بعد الحجز
+    } catch (err) {
+      console.error("venue booking:", err);
+      bookBtn.disabled = false; bookBtn.textContent = "احجز الوقت المحدد";
+      bookHint.textContent = bookingErrorAr(err);
+      if (String(err?.code || "") === "23505") loadAvailability();
     }
   });
 

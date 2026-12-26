@@ -89,7 +89,7 @@
         <p class="detail-sport">${m.level} · الفئة ${m.ageGroup || "مفتوحة"}</p>
         <p class="detail-address">📍 ${m.venueName} - ${m.governorate} · ${m.city}<br>🗓️ ${m.day}<br>🕐 ${m.time}</p>
         <div class="detail-actions">
-          <a href="#join" class="btn btn-primary">${isFull ? "المباراة مكتملة" : "انضم الآن"}</a>
+          <a href="#join" class="btn btn-primary" id="heroJoinBtn">${isFull ? "المباراة مكتملة" : "انضم الآن"}</a>
           <button type="button" class="btn btn-outline" id="shareBtn">مشاركة</button>
         </div>
       </div>
@@ -111,16 +111,16 @@
         <div class="detail-panel" id="join">
           <h3>الانضمام للمباراة</h3>
           <div class="review-bar-row" style="margin-bottom:0.6em;">
-            <span>${m.participants}/${m.maxParticipants} لاعب</span>
-            <span class="review-bar"><span class="review-bar-fill" style="width:${pct}%"></span></span>
-            <span>${isFull ? "مكتملة" : `باقي ${spots}`}</span>
+            <span id="joinCount">${m.participants}/${m.maxParticipants} لاعب</span>
+            <span class="review-bar"><span class="review-bar-fill" id="joinBar" style="width:${pct}%"></span></span>
+            <span id="joinSpots">${isFull ? "مكتملة" : `باقي ${spots}`}</span>
           </div>
           <p class="muted" style="font-size:0.85em;line-height:1.8;">
             مباراة ${m.sport} بمستوى ${m.level} على ${m.venueName}، يوم ${m.day} (${m.time}).
             رسوم المشاركة ${m.fee.toLocaleString("en-US")} ل.س للاعب.
           </p>
           <button type="button" class="btn btn-primary" id="joinBtn"${isFull ? " disabled" : ""} style="display:block;width:100%;margin-top:0.9em;">${isFull ? "المباراة مكتملة" : "انضم للمباراة"}</button>
-          <p class="muted" id="joinHint" style="font-size:0.78em;text-align:center;margin-top:0.5em;">${isFull ? "ما في أماكن متاحة حالياً." : "الانضمام الفعلي بده تسجيل دخول وربط بالباك إند."}</p>
+          <p class="muted" id="joinHint" style="font-size:0.78em;text-align:center;margin-top:0.5em;" role="status" aria-live="polite">${isFull ? "ما في أماكن متاحة حالياً." : "اضغط انضم لحجز مكانك بالمباراة."}</p>
         </div>
       </div>
       <div class="detail-col-side">
@@ -134,27 +134,113 @@
   DetailCore.wireShare(root.querySelector("#shareBtn"), m.title);
   const joinBtn = root.querySelector("#joinBtn");
   const joinHint = root.querySelector("#joinHint");
+  const heroJoinBtn = root.querySelector("#heroJoinBtn");
+  // بطاقة "اللاعبين" ضمن المواصفات هي ثالث بطاقة — نعطيها معرّفاً لتحديثها مع العدد.
+  const specParticipants = root.querySelectorAll(".detail-spec-value")[2];
+  let participants = Number(m.participants) || 0;
+  const maxParticipants = Number(m.maxParticipants) || 0;
+
+  function renderJoinState() {
+    const full = maxParticipants > 0 && participants >= maxParticipants;
+    const left = Math.max(0, maxParticipants - participants);
+    const pctNow = maxParticipants > 0 ? Math.min(100, Math.round((participants / maxParticipants) * 100)) : 0;
+    root.querySelector("#joinCount").textContent = `${participants}/${maxParticipants} لاعب`;
+    root.querySelector("#joinBar").style.width = pctNow + "%";
+    root.querySelector("#joinSpots").textContent = full ? "مكتملة" : `باقي ${left}`;
+    if (specParticipants) specParticipants.textContent = `${participants}/${maxParticipants}`;
+    if (heroJoinBtn) heroJoinBtn.textContent = full ? "المباراة مكتملة" : "انضم الآن";
+    return full;
+  }
+
+  // مهلة زمنية للطلبات حتى لا يعلّق الزر بلا نهاية عند ضعف الشبكة.
+  async function withTimeout(makeQuery, ms = 12000) {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    let timer = null;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        try { ctrl?.abort(); } catch (_) {}
+        const e = new Error("timeout"); e.code = "CLIENT_TIMEOUT"; reject(e);
+      }, ms);
+    });
+    try {
+      const q = makeQuery(ctrl);
+      const query = (ctrl && q && typeof q.abortSignal === "function") ? q.abortSignal(ctrl.signal) : q;
+      return await Promise.race([Promise.resolve(query), timeout]);
+    } finally { clearTimeout(timer); }
+  }
+
+  // رسائل عربية مصنّفة — لا نعرض نص خطأ خاماً بالإنجليزية أبداً.
+  function joinErrorAr(err) {
+    const code = String(err?.code || "");
+    const msg = String(err?.message || err || "");
+    if (/match_full|المباراة مكتملة/i.test(msg)) return "المباراة اكتملت للتو، ما عاد في أماكن متاحة.";
+    if (code === "CLIENT_TIMEOUT" || /abort|timed? ?out/i.test(msg))
+      return "انتهت مهلة الاتصال. تأكد من الشبكة وحاول مرة تانية.";
+    if (/failed to fetch|network|load failed/i.test(msg))
+      return "ما في اتصال بالإنترنت. تأكد من الشبكة وحاول مرة تانية.";
+    if (code === "42501" || /row-level security|permission denied|jwt|not authenticated|invalid.*token/i.test(msg))
+      return "انتهت جلستك. سجّل دخول من جديد وحاول مرة تانية.";
+    return "تعذّر إتمام الانضمام هلق. حاول مرة تانية بعد شوي.";
+  }
+  function isDuplicate(err) {
+    return String(err?.code || "") === "23505" || /duplicate|unique/i.test(String(err?.message || ""));
+  }
+
+  // إعادة جلب المباراة من Supabase بعد الانضمام لعرض العدد الحقيقي.
+  // إذا لم يكن مشغّل تحديث العدّاد (trigger) مفعّلاً بعد في قاعدة البيانات،
+  // فالعدد المعاد قد لا يشمل انضمامنا — عندها نعرض على الأقل العدد السابق +1
+  // لأن انضمامنا نجح فعلاً، ولا ننقص العدد أبداً.
+  async function refreshParticipants(minimum) {
+    try {
+      const row = await withTimeout(() => MalaabakAPI.getById("matches", m.id));
+      const fresh = Number(row?.participants);
+      if (Number.isFinite(fresh)) participants = Math.max(fresh, minimum || 0);
+      else if (minimum) participants = Math.max(participants, minimum);
+    } catch (err) {
+      console.error("match refresh:", err);
+      if (minimum) participants = Math.max(participants, minimum);
+    }
+    if (maxParticipants > 0) participants = Math.min(participants, maxParticipants);
+    return renderJoinState();
+  }
+
   if (joinBtn && !isFull) {
     joinBtn.addEventListener("click", async () => {
-      const { data: { user } } = await sb.auth.getUser();
-      if (!user) {
-        joinHint.textContent = "لازم تسجّل دخول أول. عم نحوّلك...";
-        setTimeout(() => { location.href = "login.html?redirect=" + encodeURIComponent(location.pathname + location.search); }, 1000);
-        return;
-      }
       joinBtn.disabled = true; joinBtn.textContent = "جاري التسجيل...";
       try {
-        await MalaabakAPI.book("match", m.id);
-        joinBtn.textContent = "✓ تم انضمامك";
-        joinHint.textContent = "تم تسجيل انضمامك بنجاح. رح يتواصل معك المنظّم.";
+        const { data, error: authError } = await withTimeout(() => sb.auth.getUser());
+        if (authError) throw authError;
+        const user = data?.user;
+        if (!user) {
+          joinHint.textContent = "لازم تسجّل دخول أولاً. عم نحوّلك لتسجيل الدخول...";
+          setTimeout(() => { location.href = "login.html?redirect=" + encodeURIComponent(location.pathname + location.search); }, 1000);
+          return;
+        }
+        const before = participants;
+        const { error } = await withTimeout(() => sb.from("malaabak_bookings").insert({
+          user_id: user.id, target_type: "match", target_id: m.id,
+        }));
+        if (error) throw error;
+        const full = await refreshParticipants(before + 1);
+        joinBtn.disabled = true;
+        joinBtn.textContent = full ? "✓ تم انضمامك — المباراة اكتملت" : "✓ تم انضمامك";
+        joinHint.textContent = full
+          ? "تم تسجيل انضمامك، وبانضمامك اكتمل عدد اللاعبين. رح يتواصل معك المنظّم."
+          : "تم تسجيل انضمامك بنجاح. رح يتواصل معك المنظّم.";
       } catch (err) {
-        // خطأ شائع: مكرّر (unique constraint) — يعني سبق أن انضم
-        const msg = err.message || "";
-        if (msg.includes("duplicate") || err.code === "23505") {
-          joinBtn.textContent = "✓ منضم بالفعل"; joinHint.textContent = "أنت منضم لهذه المباراة سابقاً.";
+        console.error("match join:", err);
+        if (isDuplicate(err)) {
+          await refreshParticipants(0);
+          joinBtn.disabled = true; joinBtn.textContent = "✓ منضم بالفعل";
+          joinHint.textContent = "أنت منضم لهذه المباراة من قبل، ومكانك محجوز.";
+        } else if (/match_full|المباراة مكتملة/i.test(String(err?.message || ""))) {
+          participants = maxParticipants || participants;
+          renderJoinState();
+          joinBtn.disabled = true; joinBtn.textContent = "المباراة مكتملة";
+          joinHint.textContent = joinErrorAr(err);
         } else {
           joinBtn.disabled = false; joinBtn.textContent = "انضم للمباراة";
-          joinHint.textContent = "تعذّر التسجيل: " + msg;
+          joinHint.textContent = joinErrorAr(err);
         }
       }
     });
