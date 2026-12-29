@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <link rel="canonical" id="canonicalLink" href="">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تفاصيل الموهبة - ملعبك</title>
-<meta name="description" content="ملف الموهبة: الرياضة، المركز، الفيديوهات المعتمدة على ملعبك.">
+<title>تفاصيل الموهبة - ملاعب</title>
+<meta name="description" content="ملف الموهبة: الرياضة، المركز، الفيديوهات المعتمدة على ملاعب.">
 <link rel="preconnect" href="https://uijijqkbctemcfdzoxlg.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,7 +40,7 @@
   const t = DetailCore.fromQuery(SITE_DATA.talents.filter((x) => x.status === "approved"));
   if (!t) { document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex">'); root.innerHTML = DetailCore.notFoundHTML("talents.html", "رجوع للمواهب"); return; }
 
-  document.title = `${t.name} - ملعبك`;
+  document.title = `${t.name} - ملاعب`;
   document.getElementById('canonicalLink').href = location.origin + location.pathname + '?id=' + encodeURIComponent(t.id);
 
   /* Meta Pixel — ViewContent + أزرار التواصل. wireContactLinks شغّالة بالـdelegation
@@ -60,7 +60,7 @@
     ? `<div class="talent-videos">${t.videos.map((v) => `
         <div>
           <div class="video-thumb" data-src="${v.videoUrl || ""}" role="button" tabindex="0" aria-label="شغّل ${v.title}">
-            <span class="video-logo">ملعبك</span>
+            <span class="video-logo">ملاعب</span>
           </div>
           <p class="video-title">${v.title}</p>
         </div>`).join("")}</div>`
