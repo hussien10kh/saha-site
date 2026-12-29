@@ -25,7 +25,7 @@ const TYPES = {
     badge: (r) => `${(Number(r.rating_avg) || 0).toFixed(1)} ★`,
     sport: (r) => `ملعب ${r.sport || ''}`,
     address: (r) => `📍 ${r.address || (r.governorate + ' - ' + r.city)}`,
-    desc: (r) => `${r.name} — ملعب ${r.sport || ''} في ${r.governorate}، ${r.city}. احجز ساعتك على ملعبك.`,
+    desc: (r) => `${r.name} — ملعب ${r.sport || ''} في ${r.governorate}، ${r.city}. احجز ساعتك على ملاعب.`,
     price: (r) => r.price,
   },
   coach: {
@@ -35,7 +35,7 @@ const TYPES = {
     badge: (r) => `${(Number(r.rating_avg) || 0).toFixed(1)} ★`,
     sport: (r) => `مدرب ${r.specialty || ''}`,
     address: (r) => `📍 ${r.governorate} - ${r.city}<br>🎓 خبرة ${r.experience || 0} سنوات<br>⭐ ${r.review_count || 0} تقييم`,
-    desc: (r) => `${r.name} — مدرب ${r.specialty || ''} في ${r.governorate}، خبرة ${r.experience || 0} سنوات. احجز حصتك على ملعبك.`,
+    desc: (r) => `${r.name} — مدرب ${r.specialty || ''} في ${r.governorate}، خبرة ${r.experience || 0} سنوات. احجز حصتك على ملاعب.`,
     price: (r) => r.price_per_session,
   },
   academy: {
@@ -45,7 +45,7 @@ const TYPES = {
     badge: (r) => `${(Number(r.rating_avg) || 0).toFixed(1)} ★`,
     sport: (r) => (r.sports || []).join(' · '),
     address: (r) => `📍 ${r.governorate} - ${r.city}<br>👦 الفئات: ${(r.age_groups || []).join('، ')} سنة<br>👥 ${r.players || 0} لاعب مسجّل`,
-    desc: (r) => `${r.name} — أكاديمية ${(r.sports || []).join('، ')} في ${r.governorate}، ${r.city}. سجّل على ملعبك.`,
+    desc: (r) => `${r.name} — أكاديمية ${(r.sports || []).join('، ')} في ${r.governorate}، ${r.city}. سجّل على ملاعب.`,
     price: (r) => r.monthly_fee,
   },
   talent: {
@@ -55,7 +55,7 @@ const TYPES = {
     badge: (r) => `${r.age || ''} سنة`,
     sport: (r) => `${r.sport || ''} · ${r.position || ''}`,
     address: (r) => `📍 ${r.governorate} - ${r.city}<br>🦶 القدم المفضلة: ${r.foot || ''}<br>🎬 ${(r.videos || []).length} فيديو`,
-    desc: (r) => `${r.name} — موهبة ${r.sport || ''} (${r.position || ''}) من ${r.governorate}، ${r.age || ''} سنة. شاهد الفيديوهات على ملعبك.`,
+    desc: (r) => `${r.name} — موهبة ${r.sport || ''} (${r.position || ''}) من ${r.governorate}، ${r.age || ''} سنة. شاهد الفيديوهات على ملاعب.`,
   },
   match: {
     table: 'malaabak_matches', page: 'match-detail.html', listKey: 'matches',
@@ -64,7 +64,7 @@ const TYPES = {
     badge: (r) => r.sport || '',
     sport: (r) => `${r.level || ''} · الفئة ${r.age_group || 'مفتوحة'}`,
     address: (r) => `📍 ${r.venue_name || ''} - ${r.governorate} · ${r.city}<br>🗓️ ${r.day || ''}<br>🕐 ${r.time || ''}`,
-    desc: (r) => `${r.title} — مباراة ${r.sport || ''} في ${r.governorate}، ${r.city}. انضم على ملعبك.`,
+    desc: (r) => `${r.title} — مباراة ${r.sport || ''} في ${r.governorate}، ${r.city}. انضم على ملاعب.`,
     price: (r) => r.fee,
   },
   training: {
@@ -74,7 +74,7 @@ const TYPES = {
     badge: (r) => r.type || '',
     sport: (r) => `مع المدرب ${r.coach || ''}`,
     address: (r) => `📍 ${r.venue_name || ''} - ${r.governorate} · ${r.city}<br>🗓️ ${r.day || ''} · ${r.date_label || ''}<br>🕐 ${r.time || ''} (${r.period || ''})`,
-    desc: (r) => `${r.title} — تمرين ${r.type || ''} في ${r.governorate}، ${r.city}. سجّل على ملعبك.`,
+    desc: (r) => `${r.title} — تمرين ${r.type || ''} في ${r.governorate}، ${r.city}. سجّل على ملاعب.`,
     price: (r) => r.fee,
   },
   event: {
@@ -84,7 +84,7 @@ const TYPES = {
     badge: (r) => r.type || '',
     sport: (r) => (Number(r.fee) === 0 ? 'دخول مجاني' : `رسوم المشاركة ${Number(r.fee || 0).toLocaleString('en-US')} ل.س`),
     address: (r) => `📍 ${r.venue_name || ''} - ${r.governorate} · ${r.city}<br>🗓️ ${r.day || ''} · ${r.date_label || ''}<br>🕐 ${r.time || ''}`,
-    desc: (r) => `${r.title} — ${r.type || 'فعالية'} رياضية في ${r.governorate}، ${r.city}. شارك على ملعبك.`,
+    desc: (r) => `${r.title} — ${r.type || 'فعالية'} رياضية في ${r.governorate}، ${r.city}. شارك على ملاعب.`,
     price: (r) => r.fee,
   },
 };
@@ -156,7 +156,7 @@ exports.handler = async (event) => {
   const mark = (h) => h.replace('</head>', '<!-- ssr-malaab type=' + type + ' id=' + esc(id).replace(/-{2,}/g, '-') + ' -->\n</head>');
 
   const notFound = () => {
-    html = R.injectHead(html, { title: 'غير موجود - ملعبك', desc: 'هذا العنصر غير موجود أو تم حذفه.', noindex: true });
+    html = R.injectHead(html, { title: 'غير موجود - ملاعب', desc: 'هذا العنصر غير موجود أو تم حذفه.', noindex: true });
     html = R.replaceInner(html, 'detailRoot', notFoundHTML(T));
     // بلا window.__SSR__ هون: صفحة "غير موجود" بيعيد المتصفّح فيها استعلامه العادي — لو كانت النسخة
     // المخزّنة بالحافة قديمة (عنصر انعتمد قبل شوي) بيلاقيه، وما منقفل عليه بنتيجة السيرفر.
@@ -176,7 +176,7 @@ exports.handler = async (event) => {
   if (!r) return notFound();
 
   const pageUrl = `${SITE}/malaab/${T.page}?id=${encodeURIComponent(id)}`;
-  const title = `${T.title(r)} - ملعبك`;
+  const title = `${T.title(r)} - ملاعب`;
   const desc = T.desc(r);
   const picked = pickImage(r);
   const image = /^https?:\/\//.test(String(picked)) ? picked : `${SITE}/icon-512.png`;
