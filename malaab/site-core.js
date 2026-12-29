@@ -68,7 +68,7 @@ const SiteCore = {
     const addVenue = hideAddVenue ? "" : `<a class="btn btn-outline" href="add-venue.html">+ أضف ملعب</a>\n    `;
     // ملاحظة مهمة: header.nav لازم يضل بدون position (static) - راجع تحذير clipping بـDESIGN-SYSTEM
     return `<header class="nav">
-  <a class="logo" href="index.html" style="text-decoration:none;color:inherit;"><span class="ball"><img src="player-silhouette.svg" alt="ملعبك"></span> ملعبك</a>
+  <a class="logo" href="index.html" style="text-decoration:none;color:inherit;"><span class="ball"><img src="player-silhouette.svg" alt="ملاعب"></span> ملاعب</a>
   <nav class="nav-links">
     ${links}
   </nav>
@@ -80,7 +80,7 @@ const SiteCore = {
   },
 
   // ---------- شريط أقسام ساحة (فوق الفوتر) ----------
-  // مكوّن موحّد يُعرّف بمنصات ساحة الثلاث. هون القسم الحالي = ملعبك، فالجانبان: اعلانات + سياحة.
+  // مكوّن موحّد يُعرّف بمنصات ساحة الثلاث. هون القسم الحالي = ملاعب، فالجانبان: اعلانات + سياحة.
   // الروابط # مؤقتة لحد توحيد الدومين (تصير /، /tourism لاحقاً).
   portalStripHTML() {
     return `<div class="saaha-portal"><div class="orbit"><div class="orbit-row"><a class="oside k-ads" href="../ads.html"><span class="oic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9.5A1.5 1.5 0 0 1 5.5 8H8l6-3.6a1 1 0 0 1 1.5.86v13.5A1 1 0 0 1 14 19.6L8 16H5.5A1.5 1.5 0 0 1 4 14.5z"/><path d="M17 9.2a4 4 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div class="otxt"><div class="onm">اعلانات</div><div class="ods">كل شيء جميل يبدأ من عنا</div></div><span class="ochev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></a><span class="oconn"><i class="cdot" style="background:#2540d0"></i></span><div class="ocenter"><div class="odisc">ساحة</div></div><span class="oconn"><i class="cdot" style="background:#0d9488"></i></span><a class="oside k-tour" href="../tourism/index.html"><span class="ochev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span><div class="otxt"><div class="onm">سياحة</div><div class="ods">اكتشف كل الجمال في سوريا</div></div><span class="oic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.1 7 13 7 13s7-7.9 7-13a7 7 0 0 0-7-7Z"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg></span></a></div></div></div>`;
@@ -92,7 +92,7 @@ const SiteCore = {
   <div class="footer-top">
     <div class="footer-brand">
       <div class="footer-brand-top">
-        <a class="logo" href="index.html" style="text-decoration:none;color:inherit;"><span class="ball"><img src="player-silhouette.svg" alt="ملعبك"></span> ملعبك</a>
+        <a class="logo" href="index.html" style="text-decoration:none;color:inherit;"><span class="ball"><img src="player-silhouette.svg" alt="ملاعب"></span> ملاعب</a>
         <p>منصة رياضية سورية لحجز الملاعب، الانضمام للمباريات والتمارين، والتواصل مع أفضل المدربين.</p>
       </div>
       <div class="footer-social">
