@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <link rel="canonical" href="https://saaha.net/malaab/add-academy.html">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سجّل أكاديميتك | ملعبك</title>
-<meta name="description" content="اعرض أكاديميتك الرياضية على منصة ملعبك ووصّل لأهالي بيدوّروا على تدريب محترف لولادهم.">
-<meta name="keywords" content="تسجيل أكاديمية, أكاديمية رياضية سوريا, ملعبك">
+<title>سجّل أكاديميتك | ملاعب</title>
+<meta name="description" content="اعرض أكاديميتك الرياضية على منصة ملاعب ووصّل لأهالي بيدوّروا على تدريب محترف لولادهم.">
+<meta name="keywords" content="تسجيل أكاديمية, أكاديمية رياضية سوريا, ملاعب">
 <link rel="preconnect" href="https://uijijqkbctemcfdzoxlg.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,11 +64,11 @@
     <div class="venue-image-uploader">
       <div class="venue-image-preview" id="acadImagePreview">
         <span class="venue-image-placeholder">اضغط لاختيار صورة</span>
-        <span class="media-watermark" id="acadWatermark" style="display:none;">ملعبك</span>
+        <span class="media-watermark" id="acadWatermark" style="display:none;">ملاعب</span>
       </div>
       <input type="file" accept="image/*" id="acadImageInput" hidden>
     </div>
-    <p class="muted" style="font-size:12px;margin-top:6px;text-align:center;">علامة "ملعبك" المائية رح تنطبع تلقائياً على الصورة عند النشر.</p>
+    <p class="muted" style="font-size:12px;margin-top:6px;text-align:center;">علامة "ملاعب" المائية رح تنطبع تلقائياً على الصورة عند النشر.</p>
   </div>
 
   <div class="field">
@@ -169,7 +169,7 @@
     try {
       let imageUrl = null;
       if (imageFile) {
-        imageUrl = await MalaabakAPI.uploadImage(imageFile, `academies/${MalaabakAPI.slugify(name)}-${Date.now()}`, "ملعبك");
+        imageUrl = await MalaabakAPI.uploadImage(imageFile, `academies/${MalaabakAPI.slugify(name)}-${Date.now()}`, "ملاعب");
       }
       await MalaabakAPI.create("academies", {
         name, sports, governorate, city,

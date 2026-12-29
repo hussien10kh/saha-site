@@ -18,16 +18,13 @@ const CATEGORIES = ['realestate', 'cars', 'mobiles', 'furniture', 'electronics',
    ads, and listing thin/empty pages risks Google treating them as low-quality. */
 const MAJOR_CITIES = ['دمشق', 'حلب', 'حمص', 'حماة', 'اللاذقية', 'طرطوس', 'درعا', 'السويداء', 'دير الزور', 'الحسكة', 'الرقة', 'إدلب', 'القنيطرة'];
 
-const CITY_PAGES = MAJOR_CITIES.flatMap(city => [
-  { loc: `/ads.html?city=${encodeURIComponent(city)}`, changefreq: 'daily', priority: '0.7' },
-  ...CATEGORIES.map(cat => ({ loc: `/ads.html?cat=${cat}&city=${encodeURIComponent(city)}`, changefreq: 'daily', priority: '0.75' })),
-]);
+/* نسخ الفئة×المدينة لا تدخل الخريطة إلا إذا فيها إعلان نشط حقيقي واحد على
+   الأقل (تُبنى من بيانات الإعلانات الفعلية بالأسفل) — الصفحة الفارغة بالخريطة
+   بتعلّم جوجل إنو الموقع رقيق. */
 
 const STATIC_PAGES = [
   { loc: '/', changefreq: 'hourly', priority: '1.0' },
   { loc: '/ads.html', changefreq: 'hourly', priority: '0.95' },
-  ...CATEGORIES.map(cat => ({ loc: `/ads.html?cat=${cat}`, changefreq: 'hourly', priority: '0.9' })),
-  ...CITY_PAGES,
   { loc: '/add-ad.html', changefreq: 'monthly', priority: '0.6' },
   { loc: '/about.html', changefreq: 'monthly', priority: '0.4' },
   { loc: '/faq.html', changefreq: 'monthly', priority: '0.4' },
@@ -51,6 +48,9 @@ const STATIC_PAGES = [
 // ومبذورة بـtourism_places (uuid). بالـsitemap منحط نسخة الـslug بس حتى ما نعطي جوجل عنوانين لنفس المكان.
 const STATIC_LANDMARK_NAMES = new Set(['الجامع الأموي', 'قلعة حلب', 'قلعة الحصن', 'أفاميا', 'كورنيش اللاذقية']);
 const APPROVED_SOURCES = [
+  // قرار حسين 2026-12-29: كل مكان معتمد/منشور يدخل الخريطة حتى لو ناقص
+  // الوصف أو الصور، لا شرط اكتمال. الاستثناء الوحيد نسخ المعالم الخمسة
+  // المكررة (تدخل بنسخة الـslug الثابتة أعلاه).
   { table: 'tourism_places', page: '/tourism/place.html', select: 'id,name,created_at', skip: (r) => STATIC_LANDMARK_NAMES.has((r.name || '').trim()) },
   { table: 'malaabak_venues', page: '/malaab/venue-detail.html' },
   { table: 'malaabak_coaches', page: '/malaab/coach-detail.html' },
@@ -73,30 +73,52 @@ function escapeXml(s){
   return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&apos;' }[c]));
 }
 
-async function fetchActiveAdUrls(){
+async function fetchActiveAds(){
   const cutoff = new Date(Date.now() - AD_EXPIRY_DAYS*24*60*60*1000).toISOString();
-  const url = `${SUPABASE_URL}/rest/v1/ads?select=id,created_at&order=created_at.desc&created_at=gte.${cutoff}`;
+  const url = `${SUPABASE_URL}/rest/v1/ads?select=id,category,city,created_at&order=created_at.desc&created_at=gte.${cutoff}&limit=2000`;
   const res = await fetch(url, {
     headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
   });
   if(!res.ok) throw new Error('supabase fetch failed: ' + res.status);
-  const rows = await res.json();
-  return rows.map(r => ({ loc: `/listing.html?id=${r.id}`, lastmod: r.created_at.slice(0,10) }));
+  return res.json();
+}
+
+// صفحات فئة/مدينة/فئة×مدينة ذات محتوى حقيقي فقط: نسخة بلا إعلان نشط واحد
+// على الأقل ما بتدخل الخريطة، وبتدخل لحالها أول ما يننشر فيها إعلان.
+function adIndexPages(rows){
+  const cats = new Set(), cities = new Set(), pairs = new Set();
+  for (const r of rows) {
+    if (CATEGORIES.includes(r.category)) cats.add(r.category);
+    if (MAJOR_CITIES.includes(r.city)) {
+      cities.add(r.city);
+      if (CATEGORIES.includes(r.category)) pairs.add(r.category + '|' + r.city);
+    }
+  }
+  return [
+    ...[...cats].map(cat => ({ loc: `/ads.html?cat=${cat}`, changefreq: 'hourly', priority: '0.9' })),
+    ...[...cities].map(city => ({ loc: `/ads.html?city=${encodeURIComponent(city)}`, changefreq: 'daily', priority: '0.7' })),
+    ...[...pairs].map(pair => {
+      const [cat, city] = pair.split('|');
+      return { loc: `/ads.html?cat=${cat}&city=${encodeURIComponent(city)}`, changefreq: 'daily', priority: '0.75' };
+    }),
+  ];
 }
 
 exports.handler = async function(){
-  let adUrls = [];
+  let adUrls = [], indexPages = [];
   try{
-    adUrls = await fetchActiveAdUrls();
+    const rows = await fetchActiveAds();
+    adUrls = rows.map(r => ({ loc: `/listing.html?id=${r.id}`, lastmod: r.created_at.slice(0,10) }));
+    indexPages = adIndexPages(rows);
   }catch(e){
     // Supabase unreachable — still return a valid sitemap with just the static pages
-    adUrls = [];
+    adUrls = []; indexPages = [];
   }
   // كل مصدر لحاله: فشل جدول واحد ما بيسقط الباقي
   const approved = await Promise.all(APPROVED_SOURCES.map(src => fetchApprovedUrls(src).catch(() => [])));
   adUrls = adUrls.concat(...approved);
 
-  const staticEntries = STATIC_PAGES.map(p => `
+  const staticEntries = [...STATIC_PAGES, ...indexPages].map(p => `
   <url>
     <loc>${SITE_URL}${escapeXml(p.loc)}</loc>
     <changefreq>${p.changefreq}</changefreq>

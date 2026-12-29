@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <link rel="canonical" href="https://saaha.net/malaab/add-coach.html">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سجّل كمدرب | ملعبك</title>
-<meta name="description" content="انضم لدليل المدربين على ملعبك ووصل خبرتك لآلاف اللاعبين بسوريا.">
-<meta name="keywords" content="تسجيل مدرب, مدرب رياضي سوريا, ملعبك">
+<title>سجّل كمدرب | ملاعب</title>
+<meta name="description" content="انضم لدليل المدربين على ملاعب ووصل خبرتك لآلاف اللاعبين بسوريا.">
+<meta name="keywords" content="تسجيل مدرب, مدرب رياضي سوريا, ملاعب">
 <link rel="preconnect" href="https://uijijqkbctemcfdzoxlg.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -68,11 +68,11 @@
     <div class="venue-image-uploader">
       <div class="venue-image-preview" id="coachImagePreview">
         <span class="venue-image-placeholder">اضغط لاختيار صورة</span>
-        <span class="media-watermark" id="coachWatermark" style="display:none;">ملعبك</span>
+        <span class="media-watermark" id="coachWatermark" style="display:none;">ملاعب</span>
       </div>
       <input type="file" accept="image/*" id="coachImageInput" hidden>
     </div>
-    <p class="muted" style="font-size:12px;margin-top:6px;text-align:center;">علامة "ملعبك" المائية رح تنطبع تلقائياً على الصورة عند النشر.</p>
+    <p class="muted" style="font-size:12px;margin-top:6px;text-align:center;">علامة "ملاعب" المائية رح تنطبع تلقائياً على الصورة عند النشر.</p>
   </div>
 
   <div class="field">
@@ -180,7 +180,7 @@
     try {
       let imageUrl = null;
       if (imageFile) {
-        imageUrl = await MalaabakAPI.uploadImage(imageFile, `coaches/${MalaabakAPI.slugify(name)}-${Date.now()}`, "ملعبك");
+        imageUrl = await MalaabakAPI.uploadImage(imageFile, `coaches/${MalaabakAPI.slugify(name)}-${Date.now()}`, "ملاعب");
       }
       await MalaabakAPI.create("coaches", {
         name, specialty, governorate, city,

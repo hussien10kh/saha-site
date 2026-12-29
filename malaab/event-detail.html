@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <link rel="canonical" id="canonicalLink" href="">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تفاصيل الفعالية - ملعبك</title>
-<meta name="description" content="تفاصيل الفعالية: النوع، المكان، والتسجيل على ملعبك.">
+<title>تفاصيل الفعالية - ملاعب</title>
+<meta name="description" content="تفاصيل الفعالية: النوع، المكان، والتسجيل على ملاعب.">
 <link rel="preconnect" href="https://uijijqkbctemcfdzoxlg.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,7 +42,7 @@
   const ev = DetailCore.fromQuery(approved);
   if (!ev) { document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex">'); root.innerHTML = DetailCore.notFoundHTML("events.html", "رجوع للفعاليات"); return; }
 
-  document.title = `${ev.title} - ملعبك`;
+  document.title = `${ev.title} - ملاعب`;
   document.getElementById('canonicalLink').href = location.origin + location.pathname + '?id=' + encodeURIComponent(ev.id);
 
   /* Meta Pixel — ViewContent + أزرار التواصل. wireContactLinks شغّالة بالـdelegation
