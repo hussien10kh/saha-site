@@ -29,7 +29,7 @@ let currentTab = 'overview';
 let editingAdId = null;
 let adminUser = null;
 
-// عدّادات المحتوى الخاضع للإشراف (السياحة + أنواع ملعبك السبعة): لكل نوع
+// عدّادات المحتوى الخاضع للإشراف (السياحة + أنواع ملاعب السبعة): لكل نوع
 // {pending, approved, rejected}. المعلّق بيظهر كـbadge أحمر بجانب التبويب،
 // والباقي بيستعمله ملخّص "نظرة عامة".
 let contentCounts = {};
@@ -183,7 +183,7 @@ async function refreshCountsAndSidebar(){
 
 function renderSidebar(){
   const mount = document.getElementById('adminSidebar');
-  // أربعة أقسام: الإعلانات · السياحة · ملعبك · الحسابات. كل بند محتوى بيفتح عرض
+  // أربعة أقسام: الإعلانات · السياحة · ملاعب · الحسابات. كل بند محتوى بيفتح عرض
   // كامل (بانتظار المراجعة / منشور / مرفوض) — الرقم الأحمر = بانتظار المراجعة.
   const sections = [
     { title:'الإعلانات', items:[
@@ -201,7 +201,7 @@ function renderSidebar(){
       {id:'tourism-places',  label:'الأماكن السياحية', icon:ADMIN_ICONS.overview, badge: pendingOf('tourism')},
       {id:'tourism-reviews', label:'تعليقات السياحة',  icon:ADMIN_ICONS.comments},
     ]},
-    { title:'الرياضة (ملعبك)', items:[
+    { title:'الرياضة (ملاعب)', items:[
       {id:'malaab-venues',    label:'الملاعب',      icon:ADMIN_ICONS.overview, badge: pendingOf('venues')},
       {id:'malaab-coaches',   label:'المدربون',     icon:ADMIN_ICONS.overview, badge: pendingOf('coaches')},
       {id:'malaab-academies', label:'الأكاديميات',  icon:ADMIN_ICONS.overview, badge: pendingOf('academies')},
@@ -209,8 +209,8 @@ function renderSidebar(){
       {id:'malaab-matches',   label:'المباريات',    icon:ADMIN_ICONS.overview, badge: pendingOf('matches')},
       {id:'malaab-trainings', label:'التمارين',     icon:ADMIN_ICONS.overview, badge: pendingOf('trainings')},
       {id:'malaab-events',    label:'الفعاليات',    icon:ADMIN_ICONS.overview, badge: pendingOf('events')},
-      {id:'malaab-reviews',   label:'تقييمات ملعبك', icon:ADMIN_ICONS.comments},
-      {id:'malaab-bookings',  label:'حجوزات ملعبك',  icon:ADMIN_ICONS.ads},
+      {id:'malaab-reviews',   label:'تقييمات ملاعب', icon:ADMIN_ICONS.comments},
+      {id:'malaab-bookings',  label:'حجوزات ملاعب',  icon:ADMIN_ICONS.ads},
     ]},
     { title:'الحسابات', items:[
       {id:'users-all',    label:'كل الحسابات',   icon:ADMIN_ICONS.visitors},
@@ -254,15 +254,15 @@ function renderTopbar(){
     comments:'الإعلانات — التعليقات', settings:'الإعدادات',
     'tourism-places':'السياحة — الأماكن السياحية',
     'tourism-reviews':'السياحة — التعليقات',
-    'malaab-venues':'ملعبك — الملاعب',
-    'malaab-coaches':'ملعبك — المدربون',
-    'malaab-academies':'ملعبك — الأكاديميات',
-    'malaab-talents':'ملعبك — المواهب',
-    'malaab-matches':'ملعبك — المباريات',
-    'malaab-trainings':'ملعبك — التمارين',
-    'malaab-events':'ملعبك — الفعاليات',
-    'malaab-reviews':'ملعبك — التقييمات',
-    'malaab-bookings':'ملعبك — الحجوزات',
+    'malaab-venues':'ملاعب — الملاعب',
+    'malaab-coaches':'ملاعب — المدربون',
+    'malaab-academies':'ملاعب — الأكاديميات',
+    'malaab-talents':'ملاعب — المواهب',
+    'malaab-matches':'ملاعب — المباريات',
+    'malaab-trainings':'ملاعب — التمارين',
+    'malaab-events':'ملاعب — الفعاليات',
+    'malaab-reviews':'ملاعب — التقييمات',
+    'malaab-bookings':'ملاعب — الحجوزات',
     'users-all':'الحسابات — كل المستخدمين',
     'users-admins':'الحسابات — المشرفون',
   };
@@ -574,7 +574,7 @@ async function saveAdFromModal(){
    error (أخطاء الزوار). الزيارة = session_id واحد (بيموت مع التبويب).
    ثلاث شاشات: الزوار (من وين وكيف) · مسار التحويل (وين بيوقفوا) · أخطاء وأداء (شو بيكسر). */
 const STATS_COLS = 'type,session_id,visitor_id,view_id,user_id,section,path,title,referrer,utm_source,utm_medium,utm_campaign,device,duration_sec,meta,created_at';
-const SECTION_LABEL = { ads:'الإعلانات', tourism:'السياحة', malaab:'ملعبك' };
+const SECTION_LABEL = { ads:'الإعلانات', tourism:'السياحة', malaab:'ملاعب' };
 const METHOD_LABEL = { email:'بريد', google:'جوجل', guest:'ضيف' };
 const CONTACT_LABEL = { phone:'اتصال', whatsapp:'واتساب', directions:'اتجاهات' };
 const OS_LABEL = { android:'أندرويد', ios:'آيفون', windows:'ويندوز', mac:'ماك', linux:'لينكس', other:'أخرى' };
@@ -885,7 +885,7 @@ async function renderFunnelTab(mount){
   const STEPS = {
     ads:     [['visits','زار قسم الإعلانات'], ['detail','فتح إعلان'], ['add','فتح صفحة "أضف إعلانك"'], ['formStart','بدأ يكتب بالنموذج'], ['formSubmit','ضغط "نشر الإعلان"'], ['loginView','وصل لصفحة الدخول'], ['account','سجّل حساب / دخل'], ['post','نشر إعلان']],
     tourism: [['visits','زار قسم السياحة'], ['detail','فتح صفحة مكان'], ['add','فتح "أضف مكان"'], ['formStart','بدأ يكتب بالنموذج'], ['formSubmit','ضغط إرسال'], ['loginView','وصل لصفحة الدخول'], ['account','سجّل حساب / دخل'], ['post','أضاف مكاناً']],
-    malaab:  [['visits','زار ملعبك'], ['detail','فتح صفحة تفاصيل'], ['add','فتح صفحة إضافة'], ['formStart','بدأ يكتب بالنموذج'], ['formSubmit','ضغط إرسال'], ['loginView','وصل لصفحة الدخول/التسجيل'], ['account','سجّل حساب / دخل'], ['post','أضاف محتوى']],
+    malaab:  [['visits','زار ملاعب'], ['detail','فتح صفحة تفاصيل'], ['add','فتح صفحة إضافة'], ['formStart','بدأ يكتب بالنموذج'], ['formSubmit','ضغط إرسال'], ['loginView','وصل لصفحة الدخول/التسجيل'], ['account','سجّل حساب / دخل'], ['post','أضاف محتوى']],
   }[funnelSection];
   let prev = null;
   const stepsHTML = STEPS.map(([k, label]) => {
@@ -1027,7 +1027,7 @@ function renderSettingsTab(mount){
 document.addEventListener('DOMContentLoaded', initAdmin);
 
 /* =========================================================
-   المحتوى الخاضع للإشراف — السياحة + أنواع ملعبك السبعة
+   المحتوى الخاضع للإشراف — السياحة + أنواع ملاعب السبعة
    عرض واحد لكل نوع بثلاث حالات: بانتظار المراجعة / منشور على الموقع / مرفوض،
    ونفس الأزرار بكل مكان: موافقة ونشر · رفض · إخفاء وإرجاع للمراجعة · حذف نهائي.
    كل قرار بيمرّ بـRLS (المشرف بس)، ومنتحقق إن الصف تغيّر فعلاً — تحديث بلا
@@ -1386,7 +1386,7 @@ async function renderTourismReviews(mount){
 }
 
 /* =========================================================
-   ملعبك — التقييمات (malaabak_reviews)
+   ملاعب — التقييمات (malaabak_reviews)
    ========================================================= */
 async function renderMalaabReviews(mount){
   mount.innerHTML = '<div class="admin-empty">جاري التحميل...</div>';
@@ -1426,7 +1426,7 @@ async function renderMalaabReviews(mount){
 }
 
 /* =========================================================
-   ملعبك — الحجوزات (malaabak_bookings)
+   ملاعب — الحجوزات (malaabak_bookings)
    ========================================================= */
 async function renderMalaabBookings(mount){
   mount.innerHTML = '<div class="admin-empty">جاري التحميل...</div>';
