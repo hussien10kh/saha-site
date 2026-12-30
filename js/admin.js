@@ -155,6 +155,8 @@ async function refreshContentCounts(){
       (results[i].data || []).forEach(r => { if (c[r.status] !== undefined) c[r.status]++; });
       contentCounts[k] = c;
     });
+    const fb = await sb.from('feedback').select('id', { count:'exact', head:true }).eq('status','new');
+    feedbackNewCount = fb.error ? 0 : (fb.count || 0);
   } catch(e){ console.error('refreshContentCounts failed:', e); }
 }
 const pendingOf = (k) => (contentCounts[k] && contentCounts[k].pending) || 0;
@@ -176,70 +178,147 @@ async function initAdmin(){
 }
 
 // تحديث العدّادات بعد أي قرار إشرافي (موافقة/رفض/إخفاء/حذف) بلا ما نعيد رسم التبويب الحالي
+
+/* =========================================================
+   هيكل التنقّل (اعتماد حسين 2026-12-29): القائمة الجانبية للأقسام
+   الرئيسية فقط، وكل قسم إله قائمة علوية ثابتة (sticky) بتبويباته
+   جنب بعضها فوق المحتوى. الشارة الحمراء (بانتظار المراجعة) بتظهر
+   على تبويبها وعلى قسمها الرئيسي مجموعًا.
+   ========================================================= */
+const NAV_GROUPS = [
+  { id:'overview', label:'نظرة عامة', icon:ADMIN_ICONS.overview, tabs:[
+    { id:'overview', label:'نظرة عامة' },
+  ]},
+  { id:'ads-group', label:'الإعلانات', icon:ADMIN_ICONS.ads, tabs:[
+    { id:'ads',      label:'الإعلانات' },
+    { id:'comments', label:'تعليقات الإعلانات' },
+  ]},
+  { id:'analytics', label:'التحليلات', icon:ADMIN_ICONS.visitors, tabs:[
+    { id:'visitors', label:'الزوار' },
+    { id:'funnel',   label:'مسار التحويل' },
+    { id:'quality',  label:'أخطاء وأداء' },
+  ]},
+  { id:'tourism-group', label:'السياحة', icon:ADMIN_ICONS.overview, tabs:[
+    { id:'tourism-places',  label:'الأماكن السياحية', badgeKey:'tourism' },
+    { id:'tourism-reviews', label:'تعليقات السياحة' },
+  ]},
+  { id:'sports', label:'الرياضة (ساحة ملاعب)', icon:ADMIN_ICONS.overview, tabs:[
+    { id:'malaab-venues',    label:'الملاعب',     badgeKey:'venues' },
+    { id:'malaab-coaches',   label:'المدربون',    badgeKey:'coaches' },
+    { id:'malaab-academies', label:'الأكاديميات', badgeKey:'academies' },
+    { id:'malaab-talents',   label:'المواهب',     badgeKey:'talents' },
+    { id:'malaab-matches',   label:'المباريات',   badgeKey:'matches' },
+    { id:'malaab-trainings', label:'التمارين',    badgeKey:'trainings' },
+    { id:'malaab-events',    label:'الفعاليات',   badgeKey:'events' },
+    { id:'malaab-reviews',   label:'التقييمات' },
+    { id:'malaab-bookings',  label:'الحجوزات' },
+  ]},
+  { id:'accounts', label:'الحسابات', icon:ADMIN_ICONS.visitors, tabs:[
+    { id:'users-all',    label:'كل الحسابات' },
+    { id:'users-admins', label:'المشرفون' },
+  ]},
+  { id:'feedback-group', label:'الاقتراحات والشكاوى', icon:ADMIN_ICONS.comments, tabs:[
+    { id:'feedback', label:'الاقتراحات والشكاوى', badgeKey:'feedback' },
+  ]},
+  { id:'settings', label:'الإعدادات', icon:ADMIN_ICONS.settings, tabs:[
+    { id:'settings', label:'الإعدادات' },
+  ]},
+];
+let feedbackNewCount = 0;
+const tabBadge = (t) => t.badgeKey === 'feedback' ? feedbackNewCount : (t.badgeKey ? pendingOf(t.badgeKey) : 0);
+const groupBadge = (g) => g.tabs.reduce((s,t)=> s + tabBadge(t), 0);
+const currentGroup = () => NAV_GROUPS.find(g => g.tabs.some(t => t.id === currentTab)) || NAV_GROUPS[0];
+// آخر تبويب انفتح بكل قسم — الرجوع للقسم بيرجعك لمكانك فيه
+const lastTabByGroup = {};
+
+function renderSubtabs(){
+  const mount = document.getElementById('adminSubtabs');
+  if(!mount) return;
+  const group = currentGroup();
+  if(group.tabs.length < 2){ mount.innerHTML = ''; return; }
+  // لو الشريط العلوي نفسه ثابت، التبويبات بتثبت تحته مباشرة مو فوقه
+  const topbar = document.getElementById('adminTopbar');
+  if(topbar){
+    const pos = getComputedStyle(topbar).position;
+    mount.style.top = (pos === 'sticky' || pos === 'fixed') ? topbar.offsetHeight + 'px' : '0px';
+  }
+  mount.innerHTML = group.tabs.map(t=>{
+    const badge = tabBadge(t) ? `<span class="admin-nav-badge">${tabBadge(t)}</span>` : '';
+    return `<button type="button" class="admin-subtab ${currentTab===t.id?'active':''}" data-tab="${t.id}">${t.label}${badge}</button>`;
+  }).join('');
+  mount.querySelectorAll('.admin-subtab[data-tab]').forEach(btn=>{
+    btn.addEventListener('click', ()=> gotoTab(btn.dataset.tab));
+  });
+}
+
+/* ترقيم صفحات للقوائم الطويلة: السابق 1 2 3 التالي — 20 بالصفحة */
+const ADMIN_PAGE_SIZE = 20;
+function paginationHTML(page, totalPages){
+  if(totalPages < 2) return '';
+  const nums = [];
+  for(let n=1; n<=totalPages; n++){
+    if(n===1 || n===totalPages || Math.abs(n-page)<=1) nums.push(n);
+    else if(nums[nums.length-1] !== '…') nums.push('…');
+  }
+  return `<nav class="admin-pagination" aria-label="ترقيم الصفحات">
+    <button type="button" class="admin-page-btn" data-page="${page-1}" ${page<=1?'disabled':''}>السابق</button>
+    ${nums.map(n => n==='…'
+      ? '<span class="admin-page-ellipsis">…</span>'
+      : `<button type="button" class="admin-page-btn ${n===page?'active':''}" data-page="${n}" ${n===page?'aria-current="page"':''}>${n}</button>`).join('')}
+    <button type="button" class="admin-page-btn" data-page="${page+1}" ${page>=totalPages?'disabled':''}>التالي</button>
+  </nav>`;
+}
+function wirePagination(scope, onPage){
+  scope.querySelectorAll('.admin-page-btn[data-page]:not(:disabled)').forEach(btn=>{
+    btn.addEventListener('click', ()=> onPage(Number(btn.dataset.page)));
+  });
+}
+/* تقطيع قائمة لصفحة صالحة دائماً: لو فرغت الصفحة الحالية بعد حذف/إجراء
+   بيرجع لآخر صفحة فيها محتوى بدل صفحة فاضية. */
+function pageSlice(list, page){
+  const totalPages = Math.max(1, Math.ceil(list.length / ADMIN_PAGE_SIZE));
+  const p = Math.min(Math.max(1, page || 1), totalPages);
+  return { page:p, totalPages, items:list.slice((p-1)*ADMIN_PAGE_SIZE, p*ADMIN_PAGE_SIZE) };
+}
+/* جدول تحليلات مرقّم: rows مصفوفة HTML لكل سطر، وكل جدول إله صفحته المستقلة */
+function mountPagedTable(container, head, rows, empty){
+  if(!container) return;
+  let page = 1;
+  const draw = () => {
+    const s = pageSlice(rows, page); page = s.page;
+    container.innerHTML = table(head, s.items.join(''), empty) + paginationHTML(page, s.totalPages);
+    wirePagination(container, (p)=>{ page = p; draw(); });
+  };
+  draw();
+}
+
 async function refreshCountsAndSidebar(){
   await refreshContentCounts();
   renderSidebar();
+  renderSubtabs();
 }
 
 function renderSidebar(){
   const mount = document.getElementById('adminSidebar');
-  // أربعة أقسام: الإعلانات · السياحة · ملعبك · الحسابات. كل بند محتوى بيفتح عرض
-  // كامل (بانتظار المراجعة / منشور / مرفوض) — الرقم الأحمر = بانتظار المراجعة.
-  const sections = [
-    { title:'الإعلانات', items:[
-      {id:'overview', label:'نظرة عامة', icon:ADMIN_ICONS.overview},
-      {id:'ads',      label:'الإعلانات', icon:ADMIN_ICONS.ads},
-      {id:'comments', label:'تعليقات الإعلانات', icon:ADMIN_ICONS.comments},
-      {id:'settings', label:'الإعدادات', icon:ADMIN_ICONS.settings},
-    ]},
-    { title:'التحليلات', items:[
-      {id:'visitors', label:'الزوار',        icon:ADMIN_ICONS.visitors},
-      {id:'funnel',   label:'مسار التحويل',  icon:ADMIN_ICONS.overview},
-      {id:'quality',  label:'أخطاء وأداء',   icon:ADMIN_ICONS.errors},
-    ]},
-    { title:'السياحة', items:[
-      {id:'tourism-places',  label:'الأماكن السياحية', icon:ADMIN_ICONS.overview, badge: pendingOf('tourism')},
-      {id:'tourism-reviews', label:'تعليقات السياحة',  icon:ADMIN_ICONS.comments},
-    ]},
-    { title:'الرياضة (ملعبك)', items:[
-      {id:'malaab-venues',    label:'الملاعب',      icon:ADMIN_ICONS.overview, badge: pendingOf('venues')},
-      {id:'malaab-coaches',   label:'المدربون',     icon:ADMIN_ICONS.overview, badge: pendingOf('coaches')},
-      {id:'malaab-academies', label:'الأكاديميات',  icon:ADMIN_ICONS.overview, badge: pendingOf('academies')},
-      {id:'malaab-talents',   label:'المواهب',      icon:ADMIN_ICONS.overview, badge: pendingOf('talents')},
-      {id:'malaab-matches',   label:'المباريات',    icon:ADMIN_ICONS.overview, badge: pendingOf('matches')},
-      {id:'malaab-trainings', label:'التمارين',     icon:ADMIN_ICONS.overview, badge: pendingOf('trainings')},
-      {id:'malaab-events',    label:'الفعاليات',    icon:ADMIN_ICONS.overview, badge: pendingOf('events')},
-      {id:'malaab-reviews',   label:'تقييمات ملعبك', icon:ADMIN_ICONS.comments},
-      {id:'malaab-bookings',  label:'حجوزات ملعبك',  icon:ADMIN_ICONS.ads},
-    ]},
-    { title:'الحسابات', items:[
-      {id:'users-all',    label:'كل الحسابات',   icon:ADMIN_ICONS.visitors},
-      {id:'users-admins', label:'المشرفون',       icon:ADMIN_ICONS.settings},
-    ]},
-  ];
-  const renderItem = (i) => {
-    const badge = i.badge ? `<span class="admin-nav-badge">${i.badge}</span>` : '';
-    return `<button class="admin-nav-item ${currentTab===i.id?'active':''}" data-tab="${i.id}">${i.icon}<span>${i.label}</span>${badge}</button>`;
-  };
+  // القائمة الجانبية للأقسام الرئيسية فقط — تبويبات كل قسم بالقائمة
+  // العلوية الثابتة فوق المحتوى (renderSubtabs). الرقم الأحمر على القسم
+  // = مجموع بانتظار المراجعة بكل تبويباته.
+  const activeGroup = currentGroup();
   mount.innerHTML = `
     <div class="admin-logo">ساحة<span>.</span> إدارة</div>
-    ${sections.map((s,idx)=>`
-      <div class="admin-nav-heading" style="font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;padding:${idx===0?'0':'14px 12px 6px'};margin-top:${idx===0?'0':'6px'};border-top:${idx===0?'none':'1px solid var(--border)'};">${s.title}</div>
-      ${s.items.map(renderItem).join('')}
-    `).join('')}
+    ${NAV_GROUPS.map(g=>{
+      const badge = groupBadge(g) ? `<span class="admin-nav-badge">${groupBadge(g)}</span>` : '';
+      return `<button class="admin-nav-item ${activeGroup.id===g.id?'active':''}" data-group="${g.id}">${g.icon}<span>${g.label}</span>${badge}</button>`;
+    }).join('')}
     <div class="admin-nav-spacer"></div>
     <a class="admin-nav-item" href="ads.html" target="_blank">${ICONS.home}<span>عرض الموقع</span></a>
     <button class="admin-nav-item" id="adminLogoutBtn">${ADMIN_ICONS.logout}<span>تسجيل خروج</span></button>
   `;
-  mount.querySelectorAll('.admin-nav-item[data-tab]').forEach(btn=>{
+  mount.querySelectorAll('.admin-nav-item[data-group]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
-      currentTab = btn.dataset.tab;
-      renderSidebar();
-      renderTopbar();
-      renderTab();
+      const group = NAV_GROUPS.find(g => g.id === btn.dataset.group);
+      gotoTab(lastTabByGroup[group.id] || group.tabs[0].id);
       document.getElementById('adminSidebar').classList.remove('open');
-      // ارجع لأعلى الصفحة عند تبديل تبويب — كنا نبقى مكاننا من التبويب السابق
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   });
   document.getElementById('adminLogoutBtn').addEventListener('click', async ()=>{
@@ -251,7 +330,7 @@ function renderSidebar(){
 function renderTopbar(){
   const titles = {
     overview:'نظرة عامة', ads:'الإعلانات — كل الإعلانات', visitors:'التحليلات — الزوار', funnel:'التحليلات — مسار التحويل', quality:'التحليلات — أخطاء وأداء',
-    comments:'الإعلانات — التعليقات', settings:'الإعدادات',
+    comments:'الإعلانات — التعليقات', settings:'الإعدادات', feedback:'الاقتراحات والشكاوى',
     'tourism-places':'السياحة — الأماكن السياحية',
     'tourism-reviews':'السياحة — التعليقات',
     'malaab-venues':'ملعبك — الملاعب',
@@ -273,6 +352,7 @@ function renderTopbar(){
   `;
   const toggle = document.getElementById('sidebarToggle');
   toggle.addEventListener('click', ()=> document.getElementById('adminSidebar').classList.toggle('open'));
+  renderSubtabs();
 }
 
 function renderTab(){
@@ -284,6 +364,7 @@ function renderTab(){
   if(currentTab==='quality') return renderQualityTab(mount);
   if(currentTab==='comments') return renderCommentsTab(mount);
   if(currentTab==='settings') return renderSettingsTab(mount);
+  if(currentTab==='feedback') return renderFeedbackTab(mount);
   if(currentTab==='tourism-places') return renderModeration(mount, 'tourism');
   if(currentTab==='tourism-reviews') return renderTourismReviews(mount);
   if(currentTab==='malaab-reviews') return renderMalaabReviews(mount);
@@ -344,14 +425,23 @@ async function renderOverview(mount){
       }).join('')}
     </div>
     <h3 class="section-heading" style="margin-top:8px;">أحدث الإعلانات</h3>
-    ${adsTableHTML(ads.slice(0,5), false)}
+    <div id="overviewAdsWrap"></div>
   `;
-  wireAdsTableActions(mount);
+  // نفس معاملة كل القوائم: 20 بالصفحة وترقيم، بلا قصّ
+  let overviewAdsPage = 1;
+  const drawOverviewAds = () => {
+    const wrap = mount.querySelector('#overviewAdsWrap');
+    const s = pageSlice(ads, overviewAdsPage); overviewAdsPage = s.page;
+    wrap.innerHTML = adsTableHTML(s.items, false) + paginationHTML(overviewAdsPage, s.totalPages);
+    wirePagination(wrap, (p)=>{ overviewAdsPage = p; drawOverviewAds(); });
+  };
+  drawOverviewAds();
   mount.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => gotoTab(b.dataset.goto)));
 }
 
 function gotoTab(id){
   currentTab = id;
+  lastTabByGroup[currentGroup().id] = id;
   renderSidebar(); renderTopbar(); renderTab();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -361,6 +451,7 @@ function gotoTab(id){
    الأدوات هون: بحث + فلترة بالقسم والحالة، ولكل إعلان: فتح / تعديل / نقل لقسم
    أو مدينة تانية / تجديد النشر (لو منتهي) / حذف نهائي. */
 const adIsExpired = (ad) => (Date.now() - new Date(ad.createdAt).getTime()) > AD_EXPIRY_DAYS * 24 * 60 * 60 * 1000;
+let _adsPage = 1;
 
 async function renderAdsTab(mount){
   const catOptions = Object.entries(CATEGORY_LABELS).map(([k,v])=>`<option value="${k}">${escapeHTML(v)}</option>`).join('');
@@ -378,6 +469,8 @@ async function renderAdsTab(mount){
     <div id="adsTableWrap"></div>
   `;
   const allAds = await getAllAdsAdmin();
+  // الصفحة محفوظة برا التبويب: بعد حذف/تجديد/نقل بترجع لنفس الصفحة
+  let adsPage = _adsPage || 1;
   const renderList = ()=>{
     const q = document.getElementById('adSearch').value.trim().toLowerCase();
     const cat = document.getElementById('adCatFilter').value;
@@ -388,10 +481,15 @@ async function renderAdsTab(mount){
     if(state === 'active') ads = ads.filter(a => !adIsExpired(a));
     if(state === 'expired') ads = ads.filter(a => adIsExpired(a));
     const wrap = document.getElementById('adsTableWrap');
-    wrap.innerHTML = `<p class="admin-count">${ads.length} إعلان${ads.length !== allAds.length ? ` من أصل ${allAds.length}` : ''}</p>` + adsTableHTML(ads, true);
+    const s = pageSlice(ads, adsPage); adsPage = s.page; _adsPage = adsPage;
+    const totalPages = s.totalPages;
+    const pageAds = s.items;
+    wrap.innerHTML = `<p class="admin-count">${ads.length} إعلان${ads.length !== allAds.length ? ` من أصل ${allAds.length}` : ''}${totalPages>1 ? ` — صفحة ${adsPage} من ${totalPages}` : ''}</p>`
+      + adsTableHTML(pageAds, true) + paginationHTML(adsPage, totalPages);
     wireAdsTableActions(wrap);
+    wirePagination(wrap, (p)=>{ adsPage = p; renderList(); });
   };
-  ['adSearch','adCatFilter','adStateFilter'].forEach(id => document.getElementById(id).addEventListener('input', renderList));
+  ['adSearch','adCatFilter','adStateFilter'].forEach(id => document.getElementById(id).addEventListener('input', ()=>{ adsPage = 1; renderList(); }));
   document.getElementById('addAdBtn').addEventListener('click', ()=> openAdModal(null));
   renderList();
 }
@@ -808,7 +906,7 @@ async function renderVisitorsTab(mount){
   for(let i = n - 1; i >= 0; i--){ const d = new Date(Date.now() - i * 864e5).toLocaleDateString('en-CA'); dayList.push([d.slice(5), st.days[d] || 0]); }
   const hourList = st.hours.map((v, h) => [h, v]);
   const weekList = st.weekdays.map((v, d) => [WEEKDAY[d], v]);
-  const kv = (entries, total, labelFn) => entries.map(([k, v]) => `<tr><td class="cell-title">${labelFn ? labelFn(k) : escapeHTML(k)}</td><td>${v}</td><td>${pct(v, total)}</td></tr>`).join('');
+  const kv = (entries, total, labelFn) => entries.map(([k, v]) => `<tr><td class="cell-title">${labelFn ? labelFn(k) : escapeHTML(k)}</td><td>${v}</td><td>${pct(v, total)}</td></tr>`);
 
   body.innerHTML = `
     <div class="stat-grid">
@@ -830,37 +928,50 @@ async function renderVisitorsTab(mount){
       <div><h3 class="section-heading">حسب يوم الأسبوع</h3>${barsHTML(weekList)}</div>
     </div>
     <div class="stats-cols">
-      <div><h3 class="section-heading">حسب القسم</h3>${table(['القسم','صفحات','النسبة'], kv(Object.entries(st.sections).sort((a,b)=>b[1]-a[1]), st.pageviews, k => SECTION_LABEL[k] || k), 'لا بيانات')}</div>
-      <div><h3 class="section-heading">الأجهزة</h3>${table(['الجهاز','زيارات','النسبة'], kv(Object.entries(st.devices).sort((a,b)=>b[1]-a[1]), st.visits, k => k === 'mobile' ? 'جوال' : k === 'desktop' ? 'حاسوب' : k), 'لا بيانات')}</div>
-      <div><h3 class="section-heading">نظام التشغيل</h3>${table(['النظام','زيارات','النسبة'], kv(Object.entries(st.os).sort((a,b)=>b[1]-a[1]), st.visits, k => OS_LABEL[k] || k), 'لا بيانات')}</div>
+      <div><h3 class="section-heading">حسب القسم</h3><div data-paged="v-sections"></div></div>
+      <div><h3 class="section-heading">الأجهزة</h3><div data-paged="v-devices"></div></div>
+      <div><h3 class="section-heading">نظام التشغيل</h3><div data-paged="v-os"></div></div>
     </div>
     <h3 class="section-heading">المصادر والحملات — شو جاب فعلاً</h3>
-    ${table(['المصدر (utm / المُحيل)','زيارات','متوسط المدة','غادروا فوراً','بدؤوا نموذج','تواصل','حساب جديد','نشر'],
-      st.campaigns.slice(0, 15).map(c => `<tr><td class="cell-title">${escapeHTML(c.name)}</td><td>${c.visits}</td><td>${c.avgDur ? formatDuration(c.avgDur) : '—'}</td><td>${c.bouncePct}%</td><td>${c.formStart}</td><td>${c.contacts}</td><td>${c.signups}</td><td>${c.posts}</td></tr>`).join(''), 'لا بيانات')}
+    <div data-paged="v-campaigns"></div>
     <div class="stats-cols">
-      <div><h3 class="section-heading">صفحات الهبوط (أول صفحة)</h3>${table(['الصفحة','زيارات'], st.landing.slice(0, 10).map(([p, v]) => `<tr><td class="cell-title ltr">${pageLabel(p)}</td><td>${v}</td></tr>`).join(''), 'لا بيانات')}</div>
-      <div><h3 class="section-heading">صفحات الخروج (آخر صفحة)</h3>${table(['الصفحة','زيارات'], st.exit.slice(0, 10).map(([p, v]) => `<tr><td class="cell-title ltr">${pageLabel(p)}</td><td>${v}</td></tr>`).join(''), 'لا بيانات')}</div>
+      <div><h3 class="section-heading">صفحات الهبوط (أول صفحة)</h3><div data-paged="v-landing"></div></div>
+      <div><h3 class="section-heading">صفحات الخروج (آخر صفحة)</h3><div data-paged="v-exit"></div></div>
     </div>
     <h3 class="section-heading">أكثر الصفحات فتحاً</h3>
-    ${table(['الصفحة','مرات الفتح','متوسط البقاء'], st.pages.slice(0, 15).map(p => `<tr><td class="cell-title ltr">${pageLabel(p.path)}</td><td>${p.n}</td><td>${p.avg != null ? formatDuration(p.avg) : '—'}</td></tr>`).join(''), 'لا بيانات')}
+    <div data-paged="v-pages"></div>
     <div class="stats-cols">
-      <div><h3 class="section-heading">شو بيبحثوا (الإعلانات)</h3>${table(['البحث','مرات'], st.searches.slice(0, 12).map(([k, v]) => `<tr><td class="cell-title">${escapeHTML(k)}</td><td>${v}</td></tr>`).join(''), 'ما في عمليات بحث')}</div>
-      <div><h3 class="section-heading">أقسام الإعلانات المطلوبة</h3>${table(['القسم','مرات'], st.cats.slice(0, 8).map(([k, v]) => `<tr><td class="cell-title">${escapeHTML(CATEGORY_LABELS[k] || k)}</td><td>${v}</td></tr>`).join(''), 'لا بيانات')}</div>
-      <div><h3 class="section-heading">المدن المطلوبة</h3>${table(['المدينة','مرات'], st.cities.slice(0, 8).map(([k, v]) => `<tr><td class="cell-title">${escapeHTML(k)}</td><td>${v}</td></tr>`).join(''), 'لا بيانات')}</div>
+      <div><h3 class="section-heading">شو بيبحثوا (الإعلانات)</h3><div data-paged="v-searches"></div></div>
+      <div><h3 class="section-heading">أقسام الإعلانات المطلوبة</h3><div data-paged="v-cats"></div></div>
+      <div><h3 class="section-heading">المدن المطلوبة</h3><div data-paged="v-cities"></div></div>
     </div>
     <h3 class="section-heading">آخر الزيارات</h3>
-    ${table(['البداية','صفحات','المدة','القسم','المصدر','الجهاز','المستخدم','المسار'], st.sessions.slice(0, 40).map(s => `<tr>
+    <div data-paged="v-sessions"></div>
+    <div class="admin-toolbar" style="margin-top:18px;">
+      <p class="admin-hint" style="margin:0;">من جدول site_events (بلا IP ولا بيانات شخصية). مدة الزيارة = الوقت اللي كانت فيه الصفحة ظاهرة فعلاً.</p>
+      <button class="btn btn-outline" id="statsPurge">حذف السجلات الأقدم من 90 يوم</button>
+    </div>`;
+  // كل جداول الزوار مرقّمة 20 بالصفحة، كل جدول صفحته لحاله، بلا قصّ
+  const paged = (key, head, rows, empty) => mountPagedTable(body.querySelector(`[data-paged="${key}"]`), head, rows, empty);
+  paged('v-sections', ['القسم','صفحات','النسبة'], kv(Object.entries(st.sections).sort((a,b)=>b[1]-a[1]), st.pageviews, k => SECTION_LABEL[k] || k), 'لا بيانات');
+  paged('v-devices', ['الجهاز','زيارات','النسبة'], kv(Object.entries(st.devices).sort((a,b)=>b[1]-a[1]), st.visits, k => k === 'mobile' ? 'جوال' : k === 'desktop' ? 'حاسوب' : k), 'لا بيانات');
+  paged('v-os', ['النظام','زيارات','النسبة'], kv(Object.entries(st.os).sort((a,b)=>b[1]-a[1]), st.visits, k => OS_LABEL[k] || k), 'لا بيانات');
+  paged('v-campaigns', ['المصدر (utm / المُحيل)','زيارات','متوسط المدة','غادروا فوراً','بدؤوا نموذج','تواصل','حساب جديد','نشر'],
+    st.campaigns.map(c => `<tr><td class="cell-title">${escapeHTML(c.name)}</td><td>${c.visits}</td><td>${c.avgDur ? formatDuration(c.avgDur) : '—'}</td><td>${c.bouncePct}%</td><td>${c.formStart}</td><td>${c.contacts}</td><td>${c.signups}</td><td>${c.posts}</td></tr>`), 'لا بيانات');
+  paged('v-landing', ['الصفحة','زيارات'], st.landing.map(([p, v]) => `<tr><td class="cell-title ltr">${pageLabel(p)}</td><td>${v}</td></tr>`), 'لا بيانات');
+  paged('v-exit', ['الصفحة','زيارات'], st.exit.map(([p, v]) => `<tr><td class="cell-title ltr">${pageLabel(p)}</td><td>${v}</td></tr>`), 'لا بيانات');
+  paged('v-pages', ['الصفحة','مرات الفتح','متوسط البقاء'], st.pages.map(p => `<tr><td class="cell-title ltr">${pageLabel(p.path)}</td><td>${p.n}</td><td>${p.avg != null ? formatDuration(p.avg) : '—'}</td></tr>`), 'لا بيانات');
+  paged('v-searches', ['البحث','مرات'], st.searches.map(([k, v]) => `<tr><td class="cell-title">${escapeHTML(k)}</td><td>${v}</td></tr>`), 'ما في عمليات بحث');
+  paged('v-cats', ['القسم','مرات'], st.cats.map(([k, v]) => `<tr><td class="cell-title">${escapeHTML(CATEGORY_LABELS[k] || k)}</td><td>${v}</td></tr>`), 'لا بيانات');
+  paged('v-cities', ['المدينة','مرات'], st.cities.map(([k, v]) => `<tr><td class="cell-title">${escapeHTML(k)}</td><td>${v}</td></tr>`), 'لا بيانات');
+  paged('v-sessions', ['البداية','صفحات','المدة','القسم','المصدر','الجهاز','المستخدم','المسار'], st.sessions.map(s => `<tr>
       <td>${fmtWhen(s.start)}</td><td>${s.views}</td><td>${s.duration ? formatDuration(s.duration) : '—'}</td>
       <td>${[...s.sections].map(x => SECTION_LABEL[x] || x).join('، ') || '—'}</td>
       <td class="cell-title" style="max-width:200px;">${escapeHTML(s.source || '—')}</td>
       <td>${s.device === 'mobile' ? 'جوال' : s.device === 'desktop' ? 'حاسوب' : '—'}${s.os ? ' · ' + (OS_LABEL[s.os] || s.os) : ''}</td>
       <td>${s.user_id ? userName(s.user_id) : '<span style="color:var(--muted);">زائر</span>'}</td>
       <td class="cell-title ltr" style="max-width:260px;font-size:12px;">${s.paths.slice(0, 4).map(pageLabel).join(' → ')}${s.paths.length > 4 ? ' …' : ''}${s.contacts ? ` <b>☎${s.contacts}</b>` : ''}</td>
-    </tr>`).join(''), 'لا زيارات')}
-    <div class="admin-toolbar" style="margin-top:18px;">
-      <p class="admin-hint" style="margin:0;">من جدول site_events (بلا IP ولا بيانات شخصية). مدة الزيارة = الوقت اللي كانت فيه الصفحة ظاهرة فعلاً.</p>
-      <button class="btn btn-outline" id="statsPurge">حذف السجلات الأقدم من 90 يوم</button>
-    </div>`;
+    </tr>`), 'لا زيارات');
   body.querySelector('#statsPurge').addEventListener('click', async () => {
     if(!confirm('حذف كل سجلات الزيارات الأقدم من 90 يوم؟ ما بتنرجع.')) return;
     const { error } = await sb.from('site_events').delete().lt('created_at', new Date(Date.now() - 90 * 864e5).toISOString());
@@ -911,11 +1022,17 @@ async function renderFunnelTab(mount){
     <p class="admin-hint">كل خطوة = عدد الزيارات (الجلسات) اللي وصلتها. "بدأ يكتب" و"ضغط نشر" بتنسجّل تلقائياً من نماذج الإضافة.</p>
     <h3 class="section-heading">نية التواصل — ضغطات اتصال / واتساب / اتجاهات</h3>
     <div class="stats-cols">
-      <div>${table(['القسم','ضغطات'], Object.entries(contactBySec).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `<tr><td class="cell-title">${SECTION_LABEL[k] || k}</td><td>${v}</td></tr>`).join(''), 'ما في ضغطات تواصل بهالفترة')}</div>
-      <div>${table(['الطريقة','ضغطات'], Object.entries(contactByMethod).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `<tr><td class="cell-title">${CONTACT_LABEL[k] || k}</td><td>${v}</td></tr>`).join(''), 'ما في ضغطات تواصل بهالفترة')}</div>
+      <div><div data-paged="f-bysec"></div></div>
+      <div><div data-paged="f-bymethod"></div></div>
     </div>
     <h3 class="section-heading">أكثر المحتوى اللي جاب تواصل</h3>
-    ${table(['المحتوى','القسم','التصنيف','المدينة','ضغطات','الطرق'], st.contactItems.slice(0, 15).map(c => `<tr><td class="cell-title">${itemLink(c)}</td><td>${SECTION_LABEL[c.section] || c.section || '—'}</td><td>${escapeHTML(c.category || '—')}</td><td>${escapeHTML(c.city || '—')}</td><td>${c.n}</td><td>${Object.entries(c.methods).map(([m, n]) => `${CONTACT_LABEL[m] || m} ${n}`).join('، ')}</td></tr>`).join(''), 'ما في بيانات بعد')}`;
+    <div data-paged="f-items"></div>`;
+  mountPagedTable(body.querySelector('[data-paged="f-bysec"]'), ['القسم','ضغطات'],
+    Object.entries(contactBySec).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `<tr><td class="cell-title">${SECTION_LABEL[k] || k}</td><td>${v}</td></tr>`), 'ما في ضغطات تواصل بهالفترة');
+  mountPagedTable(body.querySelector('[data-paged="f-bymethod"]'), ['الطريقة','ضغطات'],
+    Object.entries(contactByMethod).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `<tr><td class="cell-title">${CONTACT_LABEL[k] || k}</td><td>${v}</td></tr>`), 'ما في ضغطات تواصل بهالفترة');
+  mountPagedTable(body.querySelector('[data-paged="f-items"]'), ['المحتوى','القسم','التصنيف','المدينة','ضغطات','الطرق'],
+    st.contactItems.map(c => `<tr><td class="cell-title">${itemLink(c)}</td><td>${SECTION_LABEL[c.section] || c.section || '—'}</td><td>${escapeHTML(c.category || '—')}</td><td>${escapeHTML(c.city || '—')}</td><td>${c.n}</td><td>${Object.entries(c.methods).map(([m, n]) => `${CONTACT_LABEL[m] || m} ${n}`).join('، ')}</td></tr>`), 'ما في بيانات بعد');
   body.querySelectorAll('[data-sec]').forEach(b => b.addEventListener('click', () => { funnelSection = b.dataset.sec; renderFunnelTab(mount); }));
 }
 
@@ -923,7 +1040,6 @@ async function renderFunnelTab(mount){
 async function renderQualityTab(mount){
   const r = await statsBoot(mount, () => renderQualityTab(mount));
   if(!r) return; const { body, st } = r;
-  const slowest = st.perf.slice(0, 15);
   const allLoads = st.perf.reduce((a, p) => a + p.avg * p.n, 0), allN = st.perf.reduce((a, p) => a + p.n, 0);
   body.innerHTML = `
     <div class="stat-grid">
@@ -934,39 +1050,48 @@ async function renderQualityTab(mount){
     </div>
     ${insightsHTML(buildInsights(st).filter(i => /خطأ|بطيئة/.test(i.text)))}
     <h3 class="section-heading">أخطاء برمجية صارت عند الزوار فعلاً</h3>
-    ${table(['الخطأ','الصفحة','المصدر','مرات','زوار','آخر مرة','الأجهزة'], st.errors.slice(0, 30).map(e => `<tr>
+    <div data-paged="q-errors"></div>
+    <h3 class="section-heading">سرعة الصفحات (كما حمّلت عند الزوار)</h3>
+    <div data-paged="q-perf"></div>
+    <p class="admin-hint">التحميل = من طلب الصفحة لاكتمالها بمتصفّح الزائر (شبكته وجهازه محسوبين) — الأرقام الحقيقية اللي بيحسّها الناس، مو قياس مخبري.</p>`;
+  mountPagedTable(body.querySelector('[data-paged="q-errors"]'), ['الخطأ','الصفحة','المصدر','مرات','زوار','آخر مرة','الأجهزة'],
+    st.errors.map(e => `<tr>
       <td class="cell-title" style="max-width:360px;white-space:normal;direction:ltr;text-align:end;font-size:12px;">${escapeHTML(e.message)}</td>
       <td class="ltr">${pageLabel(e.page)}</td><td class="ltr" style="font-size:12px;">${escapeHTML((e.source || '') + (e.line ? ':' + e.line : ''))}</td>
-      <td>${e.count}</td><td>${e.sessions.size}</td><td>${fmtWhen(e.last)}</td><td>${[...e.devices].map(d => d === 'mobile' ? 'جوال' : 'حاسوب').join('، ')}</td></tr>`).join(''), '✅ ما في أخطاء مسجّلة عند الزوار بهالفترة')}
-    <h3 class="section-heading">سرعة الصفحات (كما حمّلت عند الزوار)</h3>
-    ${table(['الصفحة','قياسات','متوسط التحميل','75% من الزوار خلال'], slowest.map(p => `<tr><td class="cell-title ltr">${pageLabel(p.path)}</td><td>${p.n}</td><td ${p.avg > 3000 ? 'style="color:var(--danger);font-weight:700;"' : ''}>${(p.avg / 1000).toFixed(1)} ث</td><td>${(p.p75 / 1000).toFixed(1)} ث</td></tr>`).join(''), 'ما في قياسات بعد')}
-    <p class="admin-hint">التحميل = من طلب الصفحة لاكتمالها بمتصفّح الزائر (شبكته وجهازه محسوبين) — الأرقام الحقيقية اللي بيحسّها الناس، مو قياس مخبري.</p>`;
+      <td>${e.count}</td><td>${e.sessions.size}</td><td>${fmtWhen(e.last)}</td><td>${[...e.devices].map(d => d === 'mobile' ? 'جوال' : 'حاسوب').join('، ')}</td></tr>`),
+    '✅ ما في أخطاء مسجّلة عند الزوار بهالفترة');
+  mountPagedTable(body.querySelector('[data-paged="q-perf"]'), ['الصفحة','قياسات','متوسط التحميل','75% من الزوار خلال'],
+    st.perf.map(p => `<tr><td class="cell-title ltr">${pageLabel(p.path)}</td><td>${p.n}</td><td ${p.avg > 3000 ? 'style="color:var(--danger);font-weight:700;"' : ''}>${(p.avg / 1000).toFixed(1)} ث</td><td>${(p.p75 / 1000).toFixed(1)} ث</td></tr>`),
+    'ما في قياسات بعد');
 }
 
 /* ---------------- Comments tab ---------------- */
 function renderCommentsTab(mount){
   _commentsCache = null;   // قراءة جديدة كل ما ينفتح التبويب؛ البحث بيفلتر بالذاكرة
+  _commentsPage = 1;
   mount.innerHTML = `
     <div class="admin-toolbar">
       <input type="search" class="admin-search" id="commentSearch" placeholder="ابحث في نص التعليق أو الاسم أو عنوان الإعلان...">
     </div>
     <div id="commentsTableWrap"></div>`;
-  document.getElementById('commentSearch').addEventListener('input', () => renderCommentsTable());
+  document.getElementById('commentSearch').addEventListener('input', () => { _commentsPage = 1; renderCommentsTable(); });
   renderCommentsTable();
 }
 let _commentsCache = null;
+let _commentsPage = 1;
 async function renderCommentsTable(){
   if(!_commentsCache) _commentsCache = await getAllCommentsFlat();
   const q = (document.getElementById('commentSearch')?.value || '').trim().toLowerCase();
   const list = q ? _commentsCache.filter(c => [c.text, c.name, c.adTitle].some(v => (v||'').toLowerCase().includes(q))) : _commentsCache;
   const wrap = document.getElementById('commentsTableWrap');
   if(!list.length){ wrap.innerHTML = `<div class="admin-empty">${q ? 'لا نتائج مطابقة' : 'لا توجد تعليقات بعد'}</div>`; return; }
+  const s = pageSlice(list, _commentsPage); _commentsPage = s.page;
   wrap.innerHTML = `
-  <p class="admin-count">${list.length} تعليق</p>
+  <p class="admin-count">${list.length} تعليق${s.totalPages>1 ? ` — صفحة ${_commentsPage} من ${s.totalPages}` : ''}</p>
   <table class="admin-table">
     <thead><tr><th>الإعلان</th><th>الاسم</th><th>التعليق</th><th>الوقت</th><th></th></tr></thead>
     <tbody>
-      ${list.map(c=>`
+      ${s.items.map(c=>`
         <tr data-id="${c.id}">
           <td class="cell-title"><a href="listing.html?id=${c.adId}" target="_blank" rel="noopener" title="فتح الإعلان على الموقع">${escapeHTML(c.adTitle || '(إعلان محذوف)')}</a></td>
           <td>${escapeHTML(c.name)}</td>
@@ -976,7 +1101,8 @@ async function renderCommentsTable(){
         </tr>
       `).join('')}
     </tbody>
-  </table>`;
+  </table>` + paginationHTML(_commentsPage, s.totalPages);
+  wirePagination(wrap, (p)=>{ _commentsPage = p; renderCommentsTable(); });
   wrap.querySelectorAll('.delete-comment-btn').forEach(btn=>{
     btn.addEventListener('click', async ()=>{
       const tr = btn.closest('tr');
@@ -1195,16 +1321,21 @@ async function renderModeration(mount, key){
     </div>
     <div id="modList"></div>`;
   const list = mount.querySelector('#modList');
+  let modPage = 1;
 
   const draw = () => {
     const q = mount.querySelector('#modSearch').value.trim().toLowerCase();
     const filtered = q ? rows.filter(r => [C.title(r), C.meta(r), r.description].some(v => String(v||'').toLowerCase().includes(q))) : rows;
+    const s = pageSlice(filtered, modPage); modPage = s.page;
     list.innerHTML = filtered.length
-      ? `<p class="admin-count">${filtered.length} من ${C.label}</p>` + filtered.map(r => modCardHTML(C, r, status)).join('')
+      ? `<p class="admin-count">${filtered.length} من ${C.label}${s.totalPages>1 ? ` — صفحة ${modPage} من ${s.totalPages}` : ''}</p>`
+        + s.items.map(r => modCardHTML(C, r, status)).join('')
+        + paginationHTML(modPage, s.totalPages)
       : `<div class="admin-empty">${q ? 'لا نتائج مطابقة.' : EMPTY[status]}</div>`;
+    wirePagination(list, (p)=>{ modPage = p; draw(); });
   };
   draw();
-  mount.querySelector('#modSearch').addEventListener('input', draw);
+  mount.querySelector('#modSearch').addEventListener('input', ()=>{ modPage = 1; draw(); });
   mount.querySelectorAll('.admin-tab').forEach(b => b.addEventListener('click', () => { modState[key] = b.dataset.status; renderModeration(mount, key); }));
 
   // بعد أي قرار: شيل البطاقة من القائمة الحالية وحدّث العدّادات (بلا إعادة تحميل كاملة)
@@ -1353,9 +1484,12 @@ async function renderTourismReviews(mount){
     .select('*, tourism_places(name)').order('created_at',{ascending:false}).limit(300);
   if(error){ mount.innerHTML = `<div class="admin-empty">تعذّر التحميل: ${escapeHTML(error.message)}</div>`; return; }
   if(!rows.length){ mount.innerHTML = `<div class="admin-empty">لا توجد تعليقات بعد.</div>`; return; }
-  mount.innerHTML = `<p class="admin-count">${rows.length} تعليق</p><div id="trList"></div>`;
+  mount.innerHTML = `<div id="trList"></div>`;
   const list = mount.querySelector('#trList');
-  list.innerHTML = rows.map(r=>{
+  let trPage = 1;
+  const draw = () => {
+  const pg = pageSlice(rows, trPage); trPage = pg.page;
+  list.innerHTML = `<p class="admin-count">${rows.length} تعليق${pg.totalPages>1 ? ` — صفحة ${trPage} من ${pg.totalPages}` : ''}</p>` + pg.items.map(r=>{
     const place = r.tourism_places?.name;
     const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
     const when = new Date(r.created_at).toLocaleDateString('ar');
@@ -1371,7 +1505,10 @@ async function renderTourismReviews(mount){
           <button class="btn btn-danger tr-del" data-id="${r.id}" style="font-size:.85em;padding:6px 12px;flex-shrink:0;">حذف نهائي</button>
         </div>
       </div>`;
-  }).join('');
+  }).join('') + paginationHTML(trPage, pg.totalPages);
+  wirePagination(list, (p)=>{ trPage = p; draw(); });
+  };
+  draw();
   list.addEventListener('click', async (e)=>{
     const del = e.target.closest('.tr-del'); if(!del) return;
     if(!confirm('حذف هذا التعليق نهائياً؟')) return;
@@ -1380,8 +1517,8 @@ async function renderTourismReviews(mount){
     const { data, error } = await sb.from('tourism_reviews').delete().eq('id', id).select('id');
     if(error || !data || !data.length){ alert('تعذّر الحذف: ' + (error ? error.message : 'الصلاحيات ناقصة')); del.disabled = false; return; }
     toast('تم حذف التعليق');
-    list.querySelector(`.admin-card[data-id="${id}"]`)?.remove();
-    if(!list.querySelector('.admin-card')) mount.innerHTML = `<div class="admin-empty">لا توجد تعليقات بعد.</div>`;
+    const i = rows.findIndex(r => r.id === id); if(i !== -1) rows.splice(i, 1);
+    if(!rows.length) mount.innerHTML = `<div class="admin-empty">لا توجد تعليقات بعد.</div>`; else draw();
   });
 }
 
@@ -1395,9 +1532,12 @@ async function renderMalaabReviews(mount){
   if(error){ mount.innerHTML = `<div class="admin-empty">تعذّر التحميل: ${escapeHTML(error.message)}</div>`; return; }
   if(!rows.length){ mount.innerHTML = `<div class="admin-empty">لا توجد تقييمات بعد.</div>`; return; }
   const names = await fetchTargetNames(rows);
-  mount.innerHTML = `<p class="admin-count">${rows.length} تقييم</p><div id="mrList"></div>`;
+  mount.innerHTML = `<div id="mrList"></div>`;
   const list = mount.querySelector('#mrList');
-  list.innerHTML = rows.map(r=>{
+  let mrPage = 1;
+  const draw = () => {
+  const pg = pageSlice(rows, mrPage); mrPage = pg.page;
+  list.innerHTML = `<p class="admin-count">${rows.length} تقييم${pg.totalPages>1 ? ` — صفحة ${mrPage} من ${pg.totalPages}` : ''}</p>` + pg.items.map(r=>{
     const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
     const when = new Date(r.created_at).toLocaleDateString('ar');
     return `
@@ -1411,7 +1551,10 @@ async function renderMalaabReviews(mount){
           <button class="btn btn-danger mr-del" data-id="${r.id}" style="font-size:.85em;padding:6px 12px;flex-shrink:0;">حذف نهائي</button>
         </div>
       </div>`;
-  }).join('');
+  }).join('') + paginationHTML(mrPage, pg.totalPages);
+  wirePagination(list, (p)=>{ mrPage = p; draw(); });
+  };
+  draw();
   list.addEventListener('click', async (e)=>{
     const del = e.target.closest('.mr-del'); if(!del) return;
     if(!confirm('حذف هذا التقييم نهائياً؟')) return;
@@ -1420,15 +1563,15 @@ async function renderMalaabReviews(mount){
     const { data, error } = await sb.from('malaabak_reviews').delete().eq('id', id).select('id');
     if(error || !data || !data.length){ alert('تعذّر الحذف: ' + (error ? error.message : 'الصلاحيات ناقصة')); del.disabled = false; return; }
     toast('تم حذف التقييم');
-    list.querySelector(`.admin-card[data-id="${id}"]`)?.remove();
-    if(!list.querySelector('.admin-card')) mount.innerHTML = `<div class="admin-empty">لا توجد تقييمات بعد.</div>`;
+    const i = rows.findIndex(r => r.id === id); if(i !== -1) rows.splice(i, 1);
+    if(!rows.length) mount.innerHTML = `<div class="admin-empty">لا توجد تقييمات بعد.</div>`; else draw();
   });
 }
 
 /* =========================================================
    ملعبك — الحجوزات (malaabak_bookings)
    ========================================================= */
-async function renderMalaabBookings(mount){
+async function renderMalaabBookings(mount, keepPage){
   mount.innerHTML = '<div class="admin-empty">جاري التحميل...</div>';
   const { data:rows, error } = await sb.from('malaabak_bookings')
     .select('*, profiles!malaabak_bookings_user_id_fkey(name)').order('created_at',{ascending:false}).limit(300);
@@ -1442,9 +1585,12 @@ async function renderMalaabBookings(mount){
   if(!list.length){ mount.innerHTML = `<div class="admin-empty">لا توجد حجوزات بعد.</div>`; return; }
   const names = await fetchTargetNames(list);
   const STATUS_LABEL = { requested:'قيد الطلب', confirmed:'مؤكّد', cancelled:'ملغى' };
-  mount.innerHTML = `<p class="admin-count">${list.length} حجز</p><div id="mbList"></div>`;
+  mount.innerHTML = `<div id="mbList"></div>`;
   const wrap = mount.querySelector('#mbList');
-  wrap.innerHTML = list.map(r=>{
+  let mbPage = keepPage || 1;
+  const draw = () => {
+  const pg = pageSlice(list, mbPage); mbPage = pg.page;
+  wrap.innerHTML = `<p class="admin-count">${list.length} حجز${pg.totalPages>1 ? ` — صفحة ${mbPage} من ${pg.totalPages}` : ''}</p>` + pg.items.map(r=>{
     const userName = r.profiles?.name || '—';
     const when = new Date(r.created_at).toLocaleString('ar');
     const statusColor = r.status==='confirmed'?'#1a9c5e': r.status==='cancelled'?'#94a0b2':'#0d9488';
@@ -1463,7 +1609,10 @@ async function renderMalaabBookings(mount){
           </div>
         </div>
       </div>`;
-  }).join('');
+  }).join('') + paginationHTML(mbPage, pg.totalPages);
+  wirePagination(wrap, (p)=>{ mbPage = p; draw(); });
+  };
+  draw();
   async function setBookingStatus(id, status){
     const { data, error } = await sb.from('malaabak_bookings').update({ status }).eq('id', id).select('id');
     if(error){ alert('تعذّر الحفظ: '+error.message); return false; }
@@ -1478,7 +1627,7 @@ async function renderMalaabBookings(mount){
     const id = btn.dataset.id;
     btn.disabled = true; btn.textContent = '...';
     const ok = await setBookingStatus(id, confirmBtn ? 'confirmed' : 'cancelled');
-    if(ok) renderMalaabBookings(mount); else { btn.disabled=false; btn.textContent = confirmBtn?'تأكيد':'إلغاء'; }
+    if(ok) renderMalaabBookings(mount, mbPage); else { btn.disabled=false; btn.textContent = confirmBtn?'تأكيد':'إلغاء'; }
   });
 }
 
@@ -1498,9 +1647,13 @@ async function renderUsers(mount, adminsOnly){
   mount.innerHTML = searchBar + `<div id="${listId}"></div>
     <p class="admin-empty" style="font-size:.85em;color:var(--muted);margin-top:10px;">إجمالي: ${data.length}</p>`;
 
+  let usersPage = 1;
   function render(filter){
     const filtered = filter ? data.filter(u => (u.name||'').includes(filter) || (u.phone||'').includes(filter) || (u.id||'').includes(filter)) : data;
-    document.getElementById(listId).innerHTML = filtered.map(u=>{
+    const totalPages = Math.max(1, Math.ceil(filtered.length / ADMIN_PAGE_SIZE));
+    if(usersPage > totalPages) usersPage = totalPages;
+    const pageUsers = filtered.slice((usersPage-1)*ADMIN_PAGE_SIZE, usersPage*ADMIN_PAGE_SIZE);
+    document.getElementById(listId).innerHTML = pageUsers.map(u=>{
       const name = u.name || '<span style="color:var(--muted);">(بلا اسم)</span>';
       const when = new Date(u.created_at).toLocaleDateString('ar');
       const badge = u.is_admin ? '<span style="font-size:.75em;padding:2px 8px;border-radius:999px;background:#0412ad22;color:#0412ad;font-weight:700;margin-inline-start:6px;">مشرف</span>' : '';
@@ -1517,11 +1670,14 @@ async function renderUsers(mount, adminsOnly){
           <button class="btn btn-outline usr-delete" data-id="${u.id}" data-name="${escapeHTML(u.name||'')}" title="حذف الحساب نهائياً" style="font-size:.8em;padding:6px 12px;flex-shrink:0;border-color:#e0453d;color:#e0453d;">حذف</button>`}
         </div>`;
     }).join('') || `<div class="admin-empty">لا نتائج مطابقة.</div>`;
+    if(filtered.length) document.getElementById(listId).innerHTML += paginationHTML(usersPage, totalPages);
   }
   render('');
-  document.getElementById('usrSearch').addEventListener('input', (e)=> render(e.target.value.trim()));
+  document.getElementById('usrSearch').addEventListener('input', (e)=>{ usersPage = 1; render(e.target.value.trim()); });
 
   mount.addEventListener('click', async (e)=>{
+    const pg = e.target.closest('.admin-page-btn[data-page]:not(:disabled)');
+    if(pg){ usersPage = Number(pg.dataset.page); render(document.getElementById('usrSearch').value.trim()); return; }
     const del = e.target.closest('.usr-delete');
     if(del){ await deleteUserFlow(del, data, ()=> render(document.getElementById('usrSearch').value.trim())); return; }
 
@@ -1590,4 +1746,184 @@ async function deleteUserFlow(btn, cache, rerender){
   if(idx !== -1) cache.splice(idx, 1);
   rerender();
   alert(`تم حذف الحساب.\n\n${countsSummary(result.deleted)}`);
+}
+
+/* ---------------- Feedback tab ---------------- */
+/* اقتراحات وشكاوى الزوار من زر «اقتراح أو شكوى» (feedback.js).
+   قائمة مرقّمة 20 بالصفحة، فلاتر نوع/حالة، فتح الرسالة،
+   تغيير الحالة، ورد محفوظ بـ admin_reply. */
+const FEEDBACK_TYPES = { suggestion:'اقتراح', complaint:'شكوى', bug:'خطأ بالموقع' };
+const FEEDBACK_STATUS = { new:'جديد', read:'مقروء', replied:'تم الرد', closed:'مغلق' };
+const FEEDBACK_SECTIONS = { home:'الرئيسية', ads:'إعلانات', tourism:'سياحة', malaab:'ملاعب' };
+let _feedbackPage = 1;
+
+async function renderFeedbackTab(mount){
+  mount.innerHTML = `
+    <div id="fbSettingsWrap"><div class="admin-empty">جارٍ تحميل إعدادات التنبيهات...</div></div>
+    <div class="admin-toolbar">
+      <select id="fbTypeFilter" class="admin-select">
+        <option value="">كل الأنواع</option>
+        ${Object.entries(FEEDBACK_TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}
+      </select>
+      <select id="fbStatusFilter" class="admin-select">
+        <option value="">كل الحالات</option>
+        ${Object.entries(FEEDBACK_STATUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}
+      </select>
+    </div>
+    <div id="feedbackWrap"><div class="admin-empty">جارٍ التحميل...</div></div>
+  `;
+
+  /* إعدادات تنبيهات الاقتراحات: بريد ورقم، تفعيل مستقل لكل واحد،
+     محفوظة بجدول feedback_settings (صف ثابت id=1).
+     ملاحظة صريحة: الحفظ هنا لا يرسل تنبيهات بحد ذاته؛ الإرسال
+     الفعلي يحتاج خدمة إرسال (Edge Function + مزود بريد/رسائل)
+     غير مربوطة بعد، فلا ندّعي أن التنبيهات تُرسل. */
+  const settingsWrap = mount.querySelector('#fbSettingsWrap');
+  const drawSettings = (cfg, missing) => {
+    cfg = cfg || {};
+    settingsWrap.innerHTML = `
+    <div class="admin-card" style="margin-bottom:14px;padding:14px;background:var(--card,#fff);border:1px solid var(--border,#d7def0);border-radius:12px;">
+      <b>تنبيهات الاقتراحات والشكاوى</b>
+      <div style="color:var(--muted);font-size:13px;line-height:1.8;margin:6px 0 10px;">
+        أضف بريدًا أو رقمًا أو الاثنين، وفعّل كل واحد لحاله، لتصلك التنبيهات بالتوازي مع لوحة الإدارة.
+        ${missing ? '<br>جدول الإعدادات غير موجود بعد — شغّل ملف <b>feedback.sql</b> بـSQL Editor مرة وحدة.' : ''}
+        <br>تنبيه: الإعدادات تُحفظ هنا، لكن إرسال البريد/الرسائل فعليًا يحتاج ربط خدمة إرسال (Edge Function ومزود بريد/رسائل) وهي غير مربوطة بعد، فالتنبيهات لا تُرسل حاليًا.
+      </div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:end;">
+        <label style="flex:1;min-width:220px;">البريد
+          <input id="fbNotifyEmail" type="email" dir="ltr" maxlength="160"
+            value="${escapeHTML(cfg.notify_email || '')}" placeholder="name@example.com"
+            style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1px solid var(--border,#d7def0);border-radius:9px;">
+        </label>
+        <label style="display:flex;gap:6px;align-items:center;padding-bottom:10px;">
+          <input id="fbEmailEnabled" type="checkbox" ${cfg.email_enabled ? 'checked' : ''}> تفعيل البريد
+        </label>
+        <label style="flex:1;min-width:220px;">الرقم
+          <input id="fbNotifyPhone" type="tel" dir="ltr" maxlength="40"
+            value="${escapeHTML(cfg.notify_phone || '')}" placeholder="+9665xxxxxxxx"
+            style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1px solid var(--border,#d7def0);border-radius:9px;">
+        </label>
+        <label style="display:flex;gap:6px;align-items:center;padding-bottom:10px;">
+          <input id="fbPhoneEnabled" type="checkbox" ${cfg.phone_enabled ? 'checked' : ''}> تفعيل الرقم
+        </label>
+      </div>
+      <button type="button" class="btn btn-primary" id="fbSettingsSave" style="margin-top:12px;" ${missing ? 'disabled' : ''}>حفظ إعدادات التنبيهات</button>
+      <span id="fbSettingsSaved" style="color:#177245;font-size:13px;margin-inline-start:8px;"></span>
+    </div>`;
+    const saveBtn = settingsWrap.querySelector('#fbSettingsSave');
+    if(saveBtn) saveBtn.addEventListener('click', async () => {
+      const email = settingsWrap.querySelector('#fbNotifyEmail').value.trim();
+      const phone = settingsWrap.querySelector('#fbNotifyPhone').value.trim();
+      const emailEnabled = settingsWrap.querySelector('#fbEmailEnabled').checked;
+      const phoneEnabled = settingsWrap.querySelector('#fbPhoneEnabled').checked;
+      if(emailEnabled && !email){ alert('فعّلت البريد بدون ما تكتب بريدًا.'); return; }
+      if(email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ alert('صيغة البريد غير صحيحة.'); return; }
+      if(phoneEnabled && !phone){ alert('فعّلت الرقم بدون ما تكتب رقمًا.'); return; }
+      saveBtn.disabled = true;
+      const { error: saveError } = await sb.from('feedback_settings').upsert({
+        id: 1,
+        notify_email: email || null,
+        notify_phone: phone || null,
+        email_enabled: emailEnabled,
+        phone_enabled: phoneEnabled,
+        updated_at: new Date().toISOString()
+      });
+      saveBtn.disabled = false;
+      if(saveError){ alert('تعذّر حفظ إعدادات التنبيهات.'); return; }
+      const saved = settingsWrap.querySelector('#fbSettingsSaved');
+      if(saved) saved.textContent = 'انحفظت الإعدادات ✓';
+    });
+  };
+  sb.from('feedback_settings').select('*').eq('id', 1).maybeSingle()
+    .then(({ data: cfg, error: cfgError }) => drawSettings(cfg, !!cfgError));
+
+  const { data, error } = await sb.from('feedback')
+    .select('*').order('created_at', { ascending:false }).limit(500);
+  const wrap = mount.querySelector('#feedbackWrap');
+  if(error){
+    wrap.innerHTML = '<div class="admin-empty">جدول الاقتراحات غير موجود بعد — شغّل ملف <b>feedback.sql</b> بـSQL Editor مرة وحدة.</div>';
+    return;
+  }
+  const all = data || [];
+  let page = _feedbackPage || 1;
+  let openId = null;
+
+  const draw = () => {
+    const type = mount.querySelector('#fbTypeFilter').value;
+    const status = mount.querySelector('#fbStatusFilter').value;
+    const list = all.filter(r => (!type || r.type === type) && (!status || r.status === status));
+    const s = pageSlice(list, page); page = s.page; _feedbackPage = page;
+    if(!list.length){
+      wrap.innerHTML = '<div class="admin-empty">لا رسائل مطابقة.</div>';
+      return;
+    }
+    wrap.innerHTML = s.items.map(r => {
+      const when = new Date(r.created_at).toLocaleString('ar-SY');
+      const isOpen = openId === r.id;
+      return `
+      <div class="admin-card" style="margin-bottom:10px;padding:14px;background:var(--card,#fff);border:1px solid var(--border,#d7def0);border-radius:12px;">
+        <button type="button" class="fb-open" data-id="${r.id}"
+          style="all:unset;cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%;">
+          <b>${FEEDBACK_TYPES[r.type] || r.type}</b>
+          <span class="cs-pill ${r.status==='new'?'is-pending':''}">${FEEDBACK_STATUS[r.status] || r.status}</span>
+          <span style="color:var(--muted);font-size:12.5px;">${FEEDBACK_SECTIONS[r.section] || ''} · ${when}</span>
+          <span style="flex:1;min-width:160px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(r.message)}</span>
+        </button>
+        ${isOpen ? `
+        <div style="margin-top:12px;line-height:1.9;">
+          <div style="white-space:pre-wrap;">${escapeHTML(r.message)}</div>
+          ${r.contact ? `<div>للرد: <b dir="auto">${escapeHTML(r.contact)}</b></div>` : '<div style="color:var(--muted);">بدون وسيلة تواصل</div>'}
+          ${r.page_url ? `<div>الصفحة: <a href="${escapeHTML(r.page_url)}" target="_blank" rel="noopener" dir="ltr">${escapeHTML(r.page_url)}</a></div>` : ''}
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;">
+            <label>الحالة
+              <select class="admin-select fb-status" data-id="${r.id}">
+                ${Object.entries(FEEDBACK_STATUS).map(([k,v])=>`<option value="${k}" ${r.status===k?'selected':''}>${v}</option>`).join('')}
+              </select>
+            </label>
+          </div>
+          <textarea class="fb-reply" data-id="${r.id}" rows="3"
+            style="width:100%;box-sizing:border-box;margin-top:10px;"
+            placeholder="اكتب الرد هون (بينحفظ مع الرسالة)...">${escapeHTML(r.admin_reply || '')}</textarea>
+          <button type="button" class="btn btn-primary fb-save-reply" data-id="${r.id}" style="margin-top:8px;">حفظ الرد</button>
+          <span class="fb-saved" data-id="${r.id}" style="color:#177245;font-size:13px;"></span>
+        </div>` : ''}
+      </div>`;
+    }).join('') + paginationHTML(page, s.totalPages);
+    wirePagination(wrap, (p)=>{ page = p; draw(); });
+
+    wrap.querySelectorAll('.fb-open').forEach(b => b.addEventListener('click', async () => {
+      const row = all.find(r => r.id === b.dataset.id);
+      openId = openId === b.dataset.id ? null : b.dataset.id;
+      if(row && row.status === 'new' && openId){
+        row.status = 'read';
+        await sb.from('feedback').update({ status:'read' }).eq('id', row.id);
+        await refreshCountsAndSidebar();
+      }
+      draw();
+    }));
+    wrap.querySelectorAll('.fb-status').forEach(sel => sel.addEventListener('change', async () => {
+      const row = all.find(r => r.id === sel.dataset.id);
+      const { error } = await sb.from('feedback').update({ status: sel.value }).eq('id', sel.dataset.id);
+      if(error){ alert('تعذّر تغيير الحالة.'); return; }
+      if(row) row.status = sel.value;
+      await refreshCountsAndSidebar();
+      draw();
+    }));
+    wrap.querySelectorAll('.fb-save-reply').forEach(b => b.addEventListener('click', async () => {
+      const row = all.find(r => r.id === b.dataset.id);
+      const reply = wrap.querySelector(`.fb-reply[data-id="${b.dataset.id}"]`).value.trim();
+      const patch = { admin_reply: reply || null };
+      if(reply && row && row.status !== 'closed') patch.status = 'replied';
+      const { error } = await sb.from('feedback').update(patch).eq('id', b.dataset.id);
+      if(error){ alert('تعذّر حفظ الرد.'); return; }
+      if(row){ row.admin_reply = patch.admin_reply; if(patch.status) row.status = patch.status; }
+      await refreshCountsAndSidebar();
+      draw();
+      const saved = wrap.querySelector(`.fb-saved[data-id="${b.dataset.id}"]`);
+      if(saved) saved.textContent = 'انحفظ ✓';
+    }));
+  };
+  mount.querySelector('#fbTypeFilter').addEventListener('change', ()=>{ page = 1; draw(); });
+  mount.querySelector('#fbStatusFilter').addEventListener('change', ()=>{ page = 1; draw(); });
+  draw();
 }
