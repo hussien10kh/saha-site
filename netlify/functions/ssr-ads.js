@@ -4,7 +4,7 @@
    Supabase وبيرسمها. جوجل بيقدر يرسم JS بس أبطأ وأقل موثوقية — وصفحات
    "سيارات للبيع في دمشق" كانت بتوصله بلا ولا إعلان جوّاتها.
 
-   بعد: هالدالة بتقرا ads.html كقالب، بتجيب نفس الإعلانات بنفس الاستعلام،
+   بعد: هالدالة بتقرا ads/ads.html كقالب، بتجيب نفس الإعلانات بنفس الاستعلام،
    بتحقن العنوان والوصف والبطاقات جاهزين، وبتمرّر البيانات للمتصفّح بـ
    window.__SSR__ حتى ما يعيد الاستعلام. نفس الـHTML لجوجل وللزوّار — ما في
    نسختين.
@@ -22,7 +22,7 @@ exports.handler = async (event) => {
   const q = (qs.q || '').trim();
 
   let html;
-  try { html = R.readTemplate('ads.html'); }
+  try { html = R.readTemplate('ads/ads.html'); }
   catch (err) {
     console.error('ssr-ads: template', err);
     return { statusCode: 500, body: 'template error' };

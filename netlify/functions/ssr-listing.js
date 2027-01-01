@@ -1,6 +1,6 @@
 /* رسم صفحة الإعلان على السيرفر — /listing.html?id=…
 
-   بيقرا listing.html كقالب، بيجيب الإعلان، وبيحقن العنوان والوصف وOG وJSON-LD
+   بيقرا ads/listing.html كقالب، بيجيب الإعلان، وبيحقن العنوان والوصف وOG وJSON-LD
    والمحتوى الأساسي (البائع، التواصل، العنوان، الوصف، السعر، الصور) جاهزين.
    المتصفّح بعدين بيرسم فوقهم النسخة الكاملة (مفضّلة، مشاركة، مشابهة، تعليقات)
    من نفس البيانات عبر window.__SSR__.ad — بلا استعلام تاني وبلا قفزة.
@@ -84,14 +84,14 @@ const NOT_FOUND_HTML = `
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 8v5M12 16h.01"/><circle cx="12" cy="12" r="9"/></svg>
         <h3>هذا الإعلان غير موجود</h3>
         <p>ربما تم حذفه أو أن الرابط غير صحيح.</p>
-        <a class="btn btn-primary" href="ads.html" style="margin-top:12px;">العودة للرئيسية</a>
+        <a class="btn btn-primary" href="/ads.html" style="margin-top:12px;">العودة للرئيسية</a>
       </div>`;
 
 exports.handler = async (event) => {
   const id = ((event.queryStringParameters || {}).id || '').trim();
 
   let html;
-  try { html = R.readTemplate('listing.html'); }
+  try { html = R.readTemplate('ads/listing.html'); }
   catch (err) {
     console.error('ssr-listing: template', err);
     return { statusCode: 500, body: 'template error' };
