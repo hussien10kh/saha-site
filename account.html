@@ -20,8 +20,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ساحة">
+<link rel="stylesheet" href="css/bottom-bar.css?v=20261231-full">
 </head>
-<body>
+<body class="saaha-ads saaha-sec-home">
 
 <div id="site-header"></div>
 
@@ -216,7 +217,7 @@
   document.getElementById('logoutBtn').addEventListener('click', async ()=>{
     try{ await logout(); }
     catch(e){ console.error('logout failed:', e); }
-    location.href = 'ads.html';
+    location.href = 'ads/ads.html';
   });
 
   document.getElementById('avatarBtn').addEventListener('click', ()=> document.getElementById('avatarInput').click());
@@ -259,7 +260,7 @@
       ${adCardHTML(ad)}
       <div class="owner-actions" style="display:flex;gap:8px;margin-top:8px;">
         ${expired ? `<button class="btn btn-primary" type="button" data-renew="${ad.id}">تجديد النشر</button>` : ''}
-        <a class="btn btn-primary" href="add-ad.html?edit=${ad.id}">تعديل</a>
+        <a class="btn btn-primary" href="ads/add-ad.html?edit=${ad.id}">تعديل</a>
         <button class="btn btn-outline" type="button" data-delete="${ad.id}" style="color:var(--danger);border-color:var(--danger);">حذف</button>
       </div>
     </div>`;
@@ -285,7 +286,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
           <h3>لم تنشر أي إعلان بعد</h3>
           <p>ابدأ الآن وأضف أول إعلان لك.</p>
-          <a class="btn btn-primary" href="add-ad.html" style="margin-top:12px;">أضف إعلانك</a>
+          <a class="btn btn-primary" href="ads/add-ad.html" style="margin-top:12px;">أضف إعلانك</a>
         </div>`;
   }
   await renderMyAds();
@@ -347,5 +348,6 @@
   });
 })();
 </script>
+<script src="js/feedback.js?v=20261231-full"></script>
 </body>
 </html>

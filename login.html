@@ -21,8 +21,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ساحة">
+<link rel="stylesheet" href="css/bottom-bar.css?v=20261231-full">
 </head>
-<body>
+<body class="saaha-ads saaha-sec-home">
 
 <div id="site-header"></div>
 
@@ -157,7 +158,7 @@
   function isValidSyrianPhone(v){ return /^0?9\d{8}$/.test(normalizePhone(v)); }
 
   function goToRedirect(){
-    const redirect = new URLSearchParams(location.search).get('redirect') || 'ads.html';
+    const redirect = new URLSearchParams(location.search).get('redirect') || 'ads/ads.html';
     setTimeout(()=> location.href = redirect, 600);
   }
 
@@ -321,5 +322,6 @@
 <script src="js/consent-banner.js"></script>
 <script src="js/site-stats.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="window.__onGsiLoad && window.__onGsiLoad()"></script>
+<script src="js/feedback.js?v=20261231-full"></script>
 </body>
 </html>

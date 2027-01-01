@@ -5,10 +5,10 @@
    untouched so auth/data calls behave normally.
    ========================================================= */
 
-const CACHE_NAME = 'saaha-v5';
+const CACHE_NAME = 'saaha-v6';
 const PRECACHE_URLS = [
   '/',
-  '/index.html',
+  '/home/index.html',
   '/css/style.css',
   '/js/app.js',
   '/js/supabase-client.js',
@@ -51,7 +51,7 @@ self.addEventListener('fetch', (event) => {
         const copy = res.clone();
         event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {}));
         return res;
-      }).catch(() => caches.match(req).then((cached) => cached || caches.match('/index.html')))
+      }).catch(() => caches.match(req).then((cached) => cached || caches.match('/home/index.html')))
     );
     return;
   }
