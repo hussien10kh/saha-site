@@ -4,17 +4,20 @@
 <meta charset="UTF-8">
 <link rel="canonical" href="https://saaha.net/malaab/add-talent.html">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>اعرض موهبتك | ملعبك</title>
+<title>اعرض موهبتك | ملاعب</title>
 <meta name="description" content="ارفع فيديوهاتك ووصل موهبتك لأندية ومدربين ومهتمين. عرض احترافي مجاني للاعبين الشباب بسوريا.">
-<meta name="keywords" content="عرض موهبة, لاعب موهوب سوريا, مواهب كرة قدم, ملعبك">
+<meta name="keywords" content="عرض موهبة, لاعب موهوب سوريا, مواهب كرة قدم, ملاعب">
 <link rel="preconnect" href="https://uijijqkbctemcfdzoxlg.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20270101-logo-clamp">
 <link rel="stylesheet" href="../css/form-ux.css">
+<link rel="stylesheet" href="../css/bottom-bar.css">
+<link rel="icon" href="favicon-192.png?v=20270101" type="image/png">
+<link rel="apple-touch-icon" href="favicon-192.png?v=20270101">
 </head>
-<body>
+<body class="saaha-malaab saaha-sec-malaab">
 
 <div id="siteHeader"></div>
 
@@ -92,10 +95,10 @@
     <input type="file" accept="video/*" id="videoInput" hidden>
     <div id="videoPreviewWrap" style="display:none;margin-top:0.7em;">
       <div class="video-thumb playing" id="videoPreview">
-        <span class="video-logo">ملعبك</span>
+        <span class="video-logo">ملاعب</span>
       </div>
       <p class="muted" style="font-size:0.75em;margin-top:0.4em;">
-        بعد الموافقة سيظهر الفيديو كما رفعته، مع بطاقة عرض تحمل هوية ملعبك.
+        بعد الموافقة سيظهر الفيديو كما رفعته، مع بطاقة عرض تحمل هوية ملاعب.
       </p>
       <!-- بلوك حجم الملف مع تنبيه ملوّن حسب الخطورة -->
       <div id="vSizeInfo" style="display:none;margin-top:8px;padding:8px 12px;border-radius:8px;font-size:.85em;font-weight:700;"></div>
@@ -145,13 +148,13 @@
 <div id="siteFooter"></div>
 
 
-<script src="site-core.js"></script>
-<script src="data.js"></script>
-<script src="terms.js"></script>
+<script src="site-core.js?v=20261231-full"></script>
+<script src="data.js?v=20261231-full"></script>
+<script src="terms.js?v=20261231-full"></script>
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/supabase-client.js"></script>
 <script src="../js/form-ux.js"></script>
-<script src="malaabak-api.js"></script>
+<script src="malaabak-api.js?v=20261231-full"></script>
 <script src="../js/meta-pixel.js"></script>
 <script src="../js/consent-banner.js"></script>
 <script src="../js/site-stats.js"></script>
@@ -372,5 +375,6 @@
   });
 })();
 </script>
+<script src="../js/feedback.js"></script>
 </body>
 </html>

@@ -1268,16 +1268,18 @@ a {
   width:clamp(56px,16.5cqi,112px); height:clamp(56px,16.5cqi,112px); border-radius:50%; border:2px dotted var(--sp-ring); opacity:.28; }
 /* ============ نهاية شريط أقسام ساحة ============ */
 /* ===== حقوق ساحة الموحّدة (خط بعرض الفوتر + سطر الحقوق) ===== */
-.saaha-copy-wrap{ border-top:1px solid rgba(150,160,180,.28); margin:5px 0 0; padding-bottom:10px; }
-.saaha-copy{ max-width:1100px; margin:0 auto; padding:13px 16px 2px; direction:rtl;
+/* فوتر السياحة معزول بالاسم والكلاس: tourism-copy + saaha-sec-tourism فقط،
+   قيمه (margin:1px وpadding:13px 0 10px) لا تظهر بالإعلانات/الملاعب/الرئيسية */
+body.saaha-sec-tourism .tourism-copy-wrap{ border-top:1px solid rgba(150,160,180,.28); margin:1px 0 0; padding-bottom:10px; }
+body.saaha-sec-tourism .tourism-copy{ max-width:1100px; margin:0 auto; padding:13px 16px 2px; direction:rtl;
   display:flex; flex-wrap:wrap; justify-content:flex-start; align-items:center; gap:4px 18px;
   font-size:clamp(10px,2.6vw,13px); line-height:1.7; }
-.saaha-copy-name{ font-weight:700; }
-.saaha-copy-slogan{ opacity:.82; }
-@media (max-width:520px){ .saaha-copy{ justify-content:flex-start; } }
+body.saaha-sec-tourism .tourism-copy-name{ font-weight:700; }
+body.saaha-sec-tourism .tourism-copy-slogan{ opacity:.82; }
+@media (max-width:520px){ body.saaha-sec-tourism .tourism-copy{ justify-content:flex-start; } }
 
-/* saaha-copy alignment override — يحاذي بداية محتوى الفوتر */
-.saaha-copy{ max-width:none; width:90%; padding:13px 0 2px; }
+/* tourism-copy alignment override — يحاذي بداية محتوى فوتر السياحة فقط */
+body.saaha-sec-tourism .tourism-copy{ max-width:none; width:90%; padding:13px 0 10px; }
 
 /* حصر z-index الداخلي لخرائط Leaflet داخل حاويتها حتى ما تطلع فوق الهيدر الثابت (z-index:20) */
 .leaflet-container { position: relative; z-index: 0; }
@@ -1289,3 +1291,87 @@ a {
 @media (max-width:430px){ .t-auth-chip a{ max-width:64px; } }
 /* زر خروج بالهيدر مخفي — تسجيل الخروج من صفحة الملف الشخصي */
 .t-auth-chip button{ display:none !important; }
+
+/* ===== إخفاء غير الشغال (2026-12-31): hidden يغلب أي display:flex/grid،
+   والعنصر بيظهر تلقائيًا بس تتوفر بياناته الحقيقية ===== */
+[hidden]{ display:none !important; }
+/* تأكيد نسخ رابط المشاركة على الزر نفسه */
+.share-btn.is-copied{ color:var(--t-primary) !important; }
+/* خلفية محايدة خلف صورة البطاقة/المكان عند غياب صورة حقيقية */
+.c-card-media, .t-card-media, .pr-card-media{ background:#e8eef2; }
+
+/* لوغو هيدر السياحة — حسين 2027-01-01: ساحة سياحة، كلمة سياحة
+   بدل أيقونة الموقع، وتبقى سوريا اكتشف كل الجمال كما هي،
+   وضمن ارتفاع اللوغو الأصلي حتى لا تتغير مقاسات الهيدر/الفوتر. */
+.t-logo .pin{ width:auto; height:32px; }
+.t-logo .pin svg{ display:none; }
+.t-logo .pin::after{
+  content:"سياحة";
+  font-family:'ElgharibAlwiSahafa','Cairo','Tajawal',system-ui,sans-serif;
+  font-size:32px; font-weight:900; line-height:1; white-space:nowrap;
+}
+@media (max-width:820px){
+  .t-logo{ width:38%; }
+  .t-brand-main{ font-size:3.6vw; }
+  .t-logo .pin{ height:5.8vw; }
+  .t-logo .pin::after{ font-size:5.8vw; }
+  .t-logo-text b{ font-size:2.9vw; }
+  .t-logo-text span{ font-size:1.8vw; white-space:nowrap; }
+  .t-nav{ width:48%; }
+}
+
+/* لوغو ساحة سياحة صورة شفافة — حسين 2027-01-01: نفس الأحجام
+   والمسافات، والنص الأصلي مخفي بصريًا ليحفظ أبعاد الهيدر. */
+.t-logo{ position:relative; }
+.t-logo > *{ visibility:hidden; }
+.t-logo::after{
+  content:""; position:absolute; inset:0;
+  background:url(logo-tourism.png?v=20270101) center/contain no-repeat;
+}
+/* على الجوال تختفي عبارة سوريا اكتشف كل الجمال وتبقى ساحة سياحة فقط،
+   وعلى الشاشات الكبيرة تبقى العبارة، بلا تغيير مقاسات الهيدر. */
+@media (max-width:820px){
+  .t-logo::after{ background-image:url(logo-tourism-mobile.png?v=20270101); }
+}
+
+/* أحجام لوغو السياحة تفاعلية clamp/vw — حسين 2027-01-01:
+   نفس الحجم المعتمد عند 1280، والجوال كما كان بـvw. */
+.t-brand-main{ font-size:clamp(15px,1.56vw,20px); }
+.t-logo .pin{ height:clamp(24px,2.5vw,32px); }
+.t-logo .pin::after{ font-size:clamp(24px,2.5vw,32px); }
+.t-logo-text b{ font-size:clamp(18px,1.88vw,24px); }
+.t-logo-text span{ font-size:clamp(9px,.78vw,10px); }
+@media (max-width:820px){
+  .t-brand-main{ font-size:clamp(12px,3.6vw,20px); }
+  .t-logo .pin{ height:clamp(18px,5.8vw,32px); }
+  .t-logo .pin::after{ font-size:clamp(18px,5.8vw,32px); }
+  .t-logo-text b{ font-size:clamp(11px,2.9vw,24px); }
+  .t-logo-text span{ font-size:clamp(7px,1.8vw,10px); }
+}
+
+/* إصلاح فراغ يمين لوغو السياحة — حسين 2027-01-01: الحيز على قد الصورة
+   والصورة ملتصقة باليمين بلا مربع فاضي قبل ساحة، بأحجام clamp. */
+.t-logo{ width:clamp(170px,15.5vw,210px); height:clamp(36px,3.44vw,44px); flex:0 0 auto; overflow:hidden; }
+.t-logo::after{ background-position:right center; background-size:contain; }
+@media (max-width:820px){
+  .t-logo{ width:clamp(96px,29.5vw,148px); height:clamp(34px,11.3vw,44px); }
+  .t-nav{ flex:1 1 auto; }
+}
+.t-header-inner{ justify-content:flex-start; gap:clamp(18px,2.4vw,36px); }
+/* مسافات لوغو السياحة كمبيوتر — حسين 2027-01-01: سوريا اكتشف كل الجمال
+   مزاحة لليسار داخل الصورة، وحيز اللوغو أوسع بنفس الارتفاع، ومسافة
+   واضحة بين اللوغو والتبويبات، بأحجام clamp وبلا تغيير مقاسات الهيدر. */
+.t-logo{ width:clamp(188px,17.1vw,232px); }
+.t-logo::after{ background-image:url(logo-tourism.png?v=20270101-spacing2); }
+/* إبعاد قوائم السياحة عن اللوغو مرة ونصف — حسين 2027-01-01:
+   مسافة clamp تفاعلية متناسقة من الشاشات الصغيرة حتى الكبيرة،
+   وكلمة سوريا أصغر داخل صورة اللوغو حتى تبين اكتشف كل الجمال. */
+.t-header-inner{ gap:clamp(27px,3.6vw,96px); }
+@media (max-width:820px){ .t-logo{ width:clamp(96px,29.5vw,148px); } .t-logo::after{ background-image:url(logo-tourism-mobile.png?v=20270101); } }
+.t-nav{ width:auto; flex:0 1 auto; justify-content:flex-start; gap:clamp(10px,1.8vw,26px); }
+.t-header-right{ margin-inline-start:auto; }
+@media (max-width:820px){
+  .t-header-inner{ gap:clamp(6px,2vw,14px); }
+  .t-nav{ flex:1 1 auto; justify-content:space-between; gap:clamp(4px,1.5vw,12px); padding:0; }
+  .t-header-right{ margin-inline-start:0; }
+}

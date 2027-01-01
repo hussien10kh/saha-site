@@ -41,12 +41,12 @@ const STATIC_PAGES = [
   ...['landmarks', 'restaurants', 'cafes', 'gardens', 'shops'].map(p => ({ loc: `/tourism/${p}.html`, changefreq: 'weekly', priority: '0.6' })),
   // المعالم الخمسة المدمجة (tourism/places-data.js) — معرّفاتها slug ثابتة
   ...['umayyad-mosque', 'aleppo-citadel', 'krak-des-chevaliers', 'apamea', 'latakia-corniche'].map(id => ({ loc: `/tourism/place.html?id=${id}`, changefreq: 'monthly', priority: '0.7' })),
-  // ملعبك
+  // ملاعب
   { loc: '/malaab/index.html', changefreq: 'daily', priority: '0.8' },
   ...['venues', 'coaches', 'academies', 'talents', 'matches', 'training', 'events'].map(p => ({ loc: `/malaab/${p}.html`, changefreq: 'daily', priority: '0.6' })),
 ];
 
-// المحتوى المعتمد بالسياحة وملعبك — نفس شرط العرض العام (status = approved)
+// المحتوى المعتمد بالسياحة وملاعب — نفس شرط العرض العام (status = approved)
 // المعالم الخمسة موجودة مرتين: ثابتة بـplaces-data.js (slug — وهي اللي بتربطها القوائم)
 // ومبذورة بـtourism_places (uuid). بالـsitemap منحط نسخة الـslug بس حتى ما نعطي جوجل عنوانين لنفس المكان.
 const STATIC_LANDMARK_NAMES = new Set(['الجامع الأموي', 'قلعة حلب', 'قلعة الحصن', 'أفاميا', 'كورنيش اللاذقية']);

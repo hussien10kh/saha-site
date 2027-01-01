@@ -4,22 +4,25 @@
 <meta charset="UTF-8">
 <link rel="canonical" href="https://saaha.net/malaab/academies.html">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الأكاديميات | ملعبك — أكاديميات رياضية للأطفال والشباب</title>
-<meta name="description" content="دليل الأكاديميات الرياضية في سوريا: كرة قدم، سلة، سباحة، تنس، وكرة طائرة لكل الفئات العمرية. سجّل ولادك بأفضل الأكاديميات.">
-<meta name="keywords" content="أكاديمية كرة قدم سوريا, أكاديمية أطفال, أكاديمية سباحة دمشق, ملعبك">
+<title>أكاديميات كرة قدم ورياضة في سوريا | ساحة ملاعب</title>
+<meta name="description" content="دليل الأكاديميات الرياضية في سوريا: كرة قدم، سلة، سباحة، تنس، وكرة طائرة لكل الفئات العمرية. شوف الأكاديميات المنشورة.">
+<meta name="keywords" content="أكاديمية كرة قدم سوريا, أكاديمية أطفال, أكاديمية سباحة دمشق, ملاعب">
 <link rel="preconnect" href="https://uijijqkbctemcfdzoxlg.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20270101-logo-clamp">
+<link rel="stylesheet" href="../css/bottom-bar.css">
+<link rel="icon" href="favicon-192.png?v=20270101" type="image/png">
+<link rel="apple-touch-icon" href="favicon-192.png?v=20270101">
 </head>
-<body>
+<body class="saaha-malaab saaha-sec-malaab">
 
 <div id="siteHeader"></div>
 
 <section class="hero">
-  <h1>الأكاديميات الرياضية</h1>
-  <p>سجّل ولادك بأفضل الأكاديميات وطوّر موهبتهم</p>
+  <h1>أكاديميات رياضية في سوريا</h1>
+  <p>شوف الأكاديميات المنشورة واختر المناسبة لولادك</p>
 
   <div class="search-box">
     <div class="field search-field">
@@ -27,7 +30,7 @@
     </div>
 
     <div class="search-filters-row">
-      <div class="field filter-field">
+      <div class="field filter-field" hidden data-date-filter="hidden-until-real-dates">
         <label><span class="icon">📅</span> التاريخ</label>
         <div class="date-select-group">
           <select id="filterDay" aria-label="اليوم"></select>
@@ -98,7 +101,7 @@
         </div>
       </div>
 
-      <div class="filter-group">
+      <div class="filter-group" hidden data-rating-filter>
         <label>التقييم</label>
         <div class="filter-radios" id="sbRating">
           <label><input type="radio" name="sbRating" value="" checked> الكل</label>
@@ -107,10 +110,10 @@
         </div>
       </div>
 
-      <div class="filter-group">
-        <label for="sbPrice" class="filter-price-label">الاشتراك الشهري <span class="filter-price-hint">(حتى <span id="sbPriceValue" class="filter-price-value">150000</span> ل.س)</span></label>
-        <input type="range" id="sbPrice" min="75000" max="150000" step="5000" value="150000">
-        <input type="number" id="sbPriceInput" class="filter-price-input" min="75000" max="150000" step="5000" value="150000" aria-label="أدخل الاشتراك بالضبط">
+      <div class="filter-group" hidden data-price-filter>
+        <label for="sbPrice" class="filter-price-label">الاشتراك الشهري <span class="filter-price-hint">(حتى <span id="sbPriceValue" class="filter-price-value"></span> ل.س)</span></label>
+        <input type="range" id="sbPrice" min="0" max="0" step="5000" value="0">
+        <input type="number" id="sbPriceInput" class="filter-price-input" min="0" max="0" step="5000" value="" aria-label="أدخل الاشتراك بالضبط">
       </div>
 
       <button type="button" id="sbClear" class="btn btn-outline filter-clear-btn">مسح جميع الفلاتر</button>
@@ -142,7 +145,7 @@
   <div class="cta-banner">
     <div class="cta-banner-text">
       <h3>عندك أكاديمية؟</h3>
-      <p>سجّل أكاديميتك ووصّل لأهالي بيدوّروا على تدريب محترف لولادهم</p>
+      <p>سجّل أكاديميتك ووصّل لأهالي بيدوّروا على تدريب لولادهم</p>
     </div>
     <a href="add-academy.html" class="btn">سجّل أكاديميتك</a>
   </div>
@@ -152,23 +155,23 @@
   <div class="features-strip">
     <div class="feature-item">
       <span class="feature-icon">🎓</span>
-      <div class="feature-title">مدربين معتمدين</div>
-      <div class="feature-sub">كوادر مؤهلة ومختصة</div>
+      <div class="feature-title">أكاديميات منشورة</div>
+      <div class="feature-sub">راجع تفاصيل كل أكاديمية قبل التسجيل</div>
     </div>
     <div class="feature-item">
       <span class="feature-icon">👦</span>
       <div class="feature-title">فئات عمرية</div>
-      <div class="feature-sub">برامج مناسبة لكل عمر</div>
+      <div class="feature-sub">حسب الفئات المعلنة من كل أكاديمية</div>
     </div>
     <div class="feature-item">
       <span class="feature-icon">🛡️</span>
-      <div class="feature-title">بيئة آمنة</div>
-      <div class="feature-sub">إشراف كامل على الأطفال</div>
+      <div class="feature-title">تواصل مباشر</div>
+      <div class="feature-sub">اسأل الأكاديمية عن الإشراف والبرنامج</div>
     </div>
     <div class="feature-item">
       <span class="feature-icon">🏆</span>
-      <div class="feature-title">بطولات دورية</div>
-      <div class="feature-sub">مشاركات ومنافسات مستمرة</div>
+      <div class="feature-title">أنشطة رياضية</div>
+      <div class="feature-sub">حسب ما تعلنه كل أكاديمية</div>
     </div>
   </div>
 </div>
@@ -176,13 +179,13 @@
 <div id="siteFooter"></div>
 
 
-<script src="site-core.js"></script>
-<script src="data.js"></script>
-<script src="list-page.js"></script>
+<script src="site-core.js?v=20261231-full"></script>
+<script src="data.js?v=20261231-full"></script>
+<script src="list-page.js?v=20261231-full"></script>
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/supabase-client.js"></script>
-<script src="malaabak-api.js"></script>
-<script src="data-bridge.js"></script>
+<script src="malaabak-api.js?v=20261231-full"></script>
+<script src="data-bridge.js?v=20261231-full"></script>
 <script src="../js/meta-pixel.js"></script>
 <script src="../js/consent-banner.js"></script>
 <script src="../js/site-stats.js"></script>
@@ -211,26 +214,38 @@ const { govSelect, cityInput, refreshCityOptions } = SiteCore.setupGovCity();
     sbCity.appendChild(new Option(city, city));
   });
 
-  const fees = approved().map((a) => a.monthlyFee);
-  const feeMin = Math.floor(Math.min(...fees) / 5000) * 5000;
-  const feeMax = Math.ceil(Math.max(...fees) / 10000) * 10000;
-  sbPrice.min = sbPriceInput.min = feeMin;
-  sbPrice.max = sbPriceInput.max = feeMax;
-  sbPrice.value = sbPriceInput.value = feeMax;
-  sbPriceValue.textContent = feeMax.toLocaleString("en-US");
+  const fees = approved().map((a) => Number(a.monthlyFee)).filter((n) => Number.isFinite(n) && n > 0);
+  if (new Set(fees).size > 1) {
+    const feeMin = Math.floor(Math.min(...fees) / 5000) * 5000;
+    const feeMax = Math.ceil(Math.max(...fees) / 10000) * 10000;
+    sbPrice.min = sbPriceInput.min = feeMin;
+    sbPrice.max = sbPriceInput.max = feeMax;
+    sbPrice.value = sbPriceInput.value = feeMax;
+    sbPriceValue.textContent = feeMax.toLocaleString("en-US");
+    sbPrice.dataset.on = "1";
+    sbPrice.closest("[data-price-filter]").hidden = false;
+  }
+  if (approved().some((a) => Number(a.reviews) > 0)) {
+    const g = document.getElementById("sbRating")?.closest(".filter-group"); if (g) g.hidden = false;
+  } else {
+    const opt = sbSort.querySelector('option[value="default"]'); if (opt) opt.textContent = "ترتيب حسب: الأحدث";
+  }
+  if (!approved().some((a) => Number(a.players) > 0)) {
+    const opt = sbSort.querySelector('option[value="players"]'); if (opt) opt.hidden = true;
+  }
 
   function academyCardHTML(a) {
     const sportTags = a.sports.map((s) => `<span class="tag">${s}</span>`).join("");
     const ageTags = a.ageGroups.map((g) => `<span class="tag">${g}</span>`).join("");
     return `
       <a href="academy-detail.html?id=${a.id}" class="venue-card">
-        <div class="venue-card-image"><span class="venue-card-emoji">${a.image}</span><span class="venue-card-badge">${a.players} لاعب</span></div>
+        <div class="venue-card-image"><span class="venue-card-emoji">${a.image}</span>${Number(a.players) > 0 ? `<span class="venue-card-badge">${a.players} لاعب</span>` : ""}</div>
         <div class="venue-card-body">
-          <div class="venue-card-title-row"><h3>${a.name}</h3><span class="badge">${a.rating.toFixed(1)} ★</span></div>
+          <div class="venue-card-title-row"><h3>${a.name}</h3>${Number(a.reviews) > 0 && Number(a.rating) > 0 ? `<span class="badge">${Number(a.rating).toFixed(1)} ★</span>` : ""}</div>
           <p class="muted">${a.governorate} - ${a.city}</p>
           <div class="venue-card-amenities">${sportTags}${ageTags}<button type="button" class="venue-card-amenities-toggle">»</button><div class="venue-card-amenities-panel"></div></div>
           <div class="venue-card-footer">
-            <span class="price">${a.monthlyFee.toLocaleString("en-US")} ل.س / شهرياً</span>
+            <span class="price">${Number(a.monthlyFee) > 0 ? Number(a.monthlyFee).toLocaleString("en-US") + " ل.س / شهرياً" : "الاشتراك عند التواصل"}</span>
             <span class="btn btn-primary">عرض التفاصيل</span>
           </div>
         </div>
@@ -258,8 +273,8 @@ const { govSelect, cityInput, refreshCityOptions } = SiteCore.setupGovCity();
       const ages = sbAgeBoxes.filter((b) => b.checked).map((b) => b.value);
       const heroSportVal = document.getElementById("filterSport").value;
       if (sbCity.value && a.city !== sbCity.value) return false;
-      if (a.monthlyFee > Number(sbPrice.value)) return false;
-      if (minRating && a.rating < Number(minRating)) return false;
+      if (sbPrice.dataset.on && Number(a.monthlyFee) > 0 && Number(a.monthlyFee) > Number(sbPrice.value)) return false;
+      if (minRating && !(Number(a.reviews) > 0 && a.rating >= Number(minRating))) return false;
       // مصفوفات: يكفي تطابق واحد (الأكاديمية بتقدّم رياضات وفئات متعددة)
       if (sports.length && !sports.some((s) => a.sports.includes(s))) return false;
       if (ages.length && !ages.some((g) => a.ageGroups.includes(g))) return false;
@@ -270,11 +285,11 @@ const { govSelect, cityInput, refreshCityOptions } = SiteCore.setupGovCity();
       if (sbSort.value === "price-asc") return [...list].sort((x, y) => x.monthlyFee - y.monthlyFee);
       if (sbSort.value === "price-desc") return [...list].sort((x, y) => y.monthlyFee - x.monthlyFee);
       if (sbSort.value === "players") return [...list].sort((x, y) => y.players - x.players);
-      return [...list].sort((x, y) => y.rating - x.rating);
+      return [...list].sort((x, y) => (Number(y.reviews) > 0 ? y.rating : 0) - (Number(x.reviews) > 0 ? x.rating : 0));
     },
     isFilterActive() {
       const minRating = document.querySelector('input[name="sbRating"]:checked').value;
-      return !!sbCity.value || Number(sbPrice.value) < Number(sbPrice.max) || !!minRating
+      return !!sbCity.value || (!!sbPrice.dataset.on && Number(sbPrice.value) < Number(sbPrice.max)) || !!minRating
         || sbSportBoxes.some((b) => b.checked) || sbAgeBoxes.some((b) => b.checked);
     },
     watch: [sbCity, sbSort, ...sbSportBoxes, ...sbAgeBoxes, ...sbRatingRadios],
@@ -306,5 +321,6 @@ const { govSelect, cityInput, refreshCityOptions } = SiteCore.setupGovCity();
   sbPriceInput.addEventListener("blur", () => { sbPriceInput.value = sbPrice.value; });
 })();
 </script>
+<script src="../js/feedback.js"></script>
 </body>
 </html>

@@ -4,21 +4,24 @@
 <meta charset="UTF-8">
 <link rel="canonical" href="https://saaha.net/malaab/matches.html">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>المباريات | ملعبك — انضم لمباريات ودية بمنطقتك</title>
+<title>مباريات مفتوحة في سوريا: انضم لفريق ناقصه لاعب | ساحة</title>
 <meta name="description" content="استعرض المباريات المفتوحة للانضمام في كل المحافظات السورية: كرة قدم، صالات، سلة، تنس، وطائرة. انضم بسهولة.">
-<meta name="keywords" content="مباريات ودية سوريا, مباراة كرة قدم دمشق, انضم لمباراة, ملعبك">
+<meta name="keywords" content="مباريات ودية سوريا, مباراة كرة قدم دمشق, انضم لمباراة, ملاعب">
 <link rel="preconnect" href="https://uijijqkbctemcfdzoxlg.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20270101-logo-clamp">
+<link rel="stylesheet" href="../css/bottom-bar.css">
+<link rel="icon" href="favicon-192.png?v=20270101" type="image/png">
+<link rel="apple-touch-icon" href="favicon-192.png?v=20270101">
 </head>
-<body>
+<body class="saaha-malaab saaha-sec-malaab">
 
 <div id="siteHeader"></div>
 
 <section class="hero">
-  <h1>العب اكثر</h1>
+  <h1>مباريات مفتوحة في سوريا</h1>
   <p>انضم الى احدى الفعاليات او انشئ فعاليتك الخاصة</p>
 
   <div class="search-box">
@@ -27,7 +30,7 @@
     </div>
 
     <div class="search-filters-row">
-      <div class="field filter-field">
+      <div class="field filter-field" hidden data-date-filter="hidden-until-real-dates">
         <label><span class="icon">📅</span> التاريخ</label>
         <div class="date-select-group">
           <select id="filterDay" aria-label="اليوم"></select>
@@ -111,10 +114,10 @@
         </div>
       </div>
 
-      <div class="filter-group">
-        <label for="sbFee" class="filter-price-label">رسوم المشاركة <span class="filter-price-hint">(حتى <span id="sbFeeValue" class="filter-price-value">8000</span> ل.س)</span></label>
-        <input type="range" id="sbFee" min="1000" max="8000" step="500" value="8000">
-        <input type="number" id="sbFeeInput" class="filter-price-input" min="1000" max="8000" step="500" value="8000" aria-label="أدخل رسوم المشاركة بالضبط">
+      <div class="filter-group" hidden data-price-filter>
+        <label for="sbFee" class="filter-price-label">رسوم المشاركة <span class="filter-price-hint">(حتى <span id="sbFeeValue" class="filter-price-value"></span> ل.س)</span></label>
+        <input type="range" id="sbFee" min="0" max="0" step="500" value="0">
+        <input type="number" id="sbFeeInput" class="filter-price-input" min="0" max="0" step="500" value="" aria-label="أدخل رسوم المشاركة بالضبط">
       </div>
 
       <button type="button" id="sbClear" class="btn btn-outline filter-clear-btn">مسح جميع الفلاتر</button>
@@ -151,17 +154,17 @@
     <div class="feature-item">
       <span class="feature-icon">👤</span>
       <div class="feature-title">ابحث عن لاعبين</div>
-      <div class="feature-sub">ابحث عن لاعبين حسب مركز اللعب</div>
+      <div class="feature-sub">شوف المباريات الناقصها لاعبين</div>
     </div>
     <div class="feature-item">
       <span class="feature-icon">🏆</span>
-      <div class="feature-title">تحديات ومكافآت</div>
-      <div class="feature-sub">شارك واكسب النقاط والجوائز</div>
+      <div class="feature-title">مباريات مفتوحة</div>
+      <div class="feature-sub">انضم لمباراة ناقصها لاعبين</div>
     </div>
     <div class="feature-item">
       <span class="feature-icon">🔔</span>
-      <div class="feature-title">إشعارات فورية</div>
-      <div class="feature-sub">لن تفوّتك أي مباراة مناسبة لك</div>
+      <div class="feature-title">تابع المباريات</div>
+      <div class="feature-sub">شوف المباريات المنشورة واختر المناسبة</div>
     </div>
   </div>
 </div>
@@ -169,13 +172,13 @@
 <div id="siteFooter"></div>
 
 
-<script src="site-core.js"></script>
-<script src="data.js"></script>
-<script src="list-page.js"></script>
+<script src="site-core.js?v=20261231-full"></script>
+<script src="data.js?v=20261231-full"></script>
+<script src="list-page.js?v=20261231-full"></script>
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/supabase-client.js"></script>
-<script src="malaabak-api.js"></script>
-<script src="data-bridge.js"></script>
+<script src="malaabak-api.js?v=20261231-full"></script>
+<script src="data-bridge.js?v=20261231-full"></script>
 <script src="../js/meta-pixel.js"></script>
 <script src="../js/consent-banner.js"></script>
 <script src="../js/site-stats.js"></script>
@@ -203,14 +206,32 @@ const { govSelect, cityInput, refreshCityOptions } = SiteCore.setupGovCity();
     sbSport.appendChild(new Option(sport, sport));
   });
 
-  // مدى الرسوم مبني على البيانات الفعلية (أدنى لأسفل لأقرب 500، أقصى لفوق لأقرب 1000)
-  const allFees = SITE_DATA.matches.map((m) => m.fee);
-  const feeMin = Math.floor(Math.min(...allFees) / 500) * 500;
-  const feeMax = Math.ceil(Math.max(...allFees) / 1000) * 1000;
-  sbFee.min = sbFeeInput.min = feeMin;
-  sbFee.max = sbFeeInput.max = feeMax;
-  sbFee.value = sbFeeInput.value = feeMax;
-  sbFeeValue.textContent = feeMax.toLocaleString("en-US");
+  // مدى الرسوم من البيانات فقط: بلا قيمتين مختلفتين يبقى مخفياً (لا -Infinity ولا ابتدائي وهمي).
+  const allFees = SITE_DATA.matches.map((m) => Number(m.fee)).filter((n) => Number.isFinite(n) && n >= 0);
+  if (new Set(allFees).size > 1) {
+    const feeMin = Math.floor(Math.min(...allFees) / 500) * 500;
+    const feeMax = Math.ceil(Math.max(...allFees) / 1000) * 1000;
+    sbFee.min = sbFeeInput.min = feeMin;
+    sbFee.max = sbFeeInput.max = feeMax;
+    sbFee.value = sbFeeInput.value = feeMax;
+    sbFeeValue.textContent = feeMax.toLocaleString("en-US");
+    sbFee.dataset.on = "1";
+    sbFee.closest("[data-price-filter]").hidden = false;
+  }
+  // فلتر التوقيت يظهر فقط إذا وسم اليوم موجود فعلاً بالبيانات (النموذج يكتب قريباً فقط).
+  const matchDays = new Set(SITE_DATA.matches.map((m) => m.day));
+  const timingGroup = document.querySelector('input[name="sbMatchTiming"]')?.closest(".filter-group");
+  if (timingGroup) {
+    const dayFor = { "اليوم": "اليوم", "بكرة": "غداً" };
+    sbTimingRadios.forEach((r) => {
+      if (!r.value) return;
+      const ok = r.value === "ضمن اسبوع"
+        ? ["الجمعة","السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"].some((d) => matchDays.has(d))
+        : matchDays.has(dayFor[r.value]);
+      r.closest("label").hidden = !ok;
+    });
+    timingGroup.hidden = !sbTimingRadios.some((r) => r.value && !r.closest("label").hidden);
+  }
 
   // "ضمن اسبوع" بتشمل أيام الأسبوع المسمّاة (مش "اليوم"/"غداً" - هدول إلهم خيارين مستقلين)
   const WEEK_DAY_NAMES = ["الجمعة", "السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس"];
@@ -223,19 +244,19 @@ const { govSelect, cityInput, refreshCityOptions } = SiteCore.setupGovCity();
   }
 
   function matchCardHTML(m) {
-    const isFull = m.participants >= m.maxParticipants;
+    const isFull = Number(m.maxParticipants) > 0 && Number(m.participants || 0) >= Number(m.maxParticipants);
     const badgeClass = isFull ? " unavailable" : "";
-    const badgeText = isFull ? "مكتملة" : m.day;
+    const badgeText = isFull ? "مكتملة" : (m.day || "");
     return `
       <a href="match-detail.html?id=${m.id}" class="venue-card">
-        <div class="venue-card-image"><span class="venue-card-emoji">${m.image}</span><span class="venue-card-badge${badgeClass}">${badgeText}</span></div>
+        <div class="venue-card-image"><span class="venue-card-emoji">${m.image}</span>${badgeText ? `<span class="venue-card-badge${badgeClass}">${badgeText}</span>` : ""}</div>
         <div class="venue-card-body">
           <div class="venue-card-title-row"><h3>${m.title}</h3><span class="badge">${m.sport}</span></div>
           <p class="muted">${m.venueName} - ${m.city}</p>
-          <p class="muted">${m.time}</p>
-          <div class="venue-card-amenities"><span class="tag">المستوى: ${m.level}</span><span class="tag">${m.participants}/${m.maxParticipants} لاعب</span><button type="button" class="venue-card-amenities-toggle">»</button><div class="venue-card-amenities-panel"></div></div>
+          ${m.time ? `<p class="muted">${m.time}</p>` : ""}
+          <div class="venue-card-amenities"><span class="tag">المستوى: ${m.level}</span>${Number(m.maxParticipants) > 0 ? `<span class="tag">${Number(m.participants || 0)}/${m.maxParticipants} لاعب</span>` : ""}<button type="button" class="venue-card-amenities-toggle">»</button><div class="venue-card-amenities-panel"></div></div>
           <div class="venue-card-footer">
-            <span class="price">${m.fee.toLocaleString("en-US")} ل.س / لاعب</span>
+            <span class="price">${Number(m.fee) > 0 ? Number(m.fee).toLocaleString("en-US") + " ل.س / لاعب" : "مجاني"}</span>
             <span class="btn btn-primary">${isFull ? "مكتملة" : "انضم الآن"}</span>
           </div>
         </div>
@@ -260,7 +281,7 @@ const { govSelect, cityInput, refreshCityOptions } = SiteCore.setupGovCity();
       const levels = sbLevelBoxes.filter((b) => b.checked).map((b) => b.value);
       const ageGroups = sbAgeGroupBoxes.filter((b) => b.checked).map((b) => b.value);
       if (sbSport.value && m.sport !== sbSport.value) return false;
-      if (m.fee > Number(sbFee.value)) return false;
+      if (sbFee.dataset.on && Number(m.fee) > Number(sbFee.value)) return false;
       if (levels.length && !levels.includes(m.level)) return false;
       if (ageGroups.length && !ageGroups.includes(m.ageGroup)) return false;
       if (!matchesTiming(m.day, timing)) return false;
@@ -273,7 +294,7 @@ const { govSelect, cityInput, refreshCityOptions } = SiteCore.setupGovCity();
     },
     isFilterActive() {
       const timing = document.querySelector('input[name="sbMatchTiming"]:checked').value;
-      return !!sbSport.value || Number(sbFee.value) < Number(sbFee.max) || !!timing
+      return !!sbSport.value || (!!sbFee.dataset.on && Number(sbFee.value) < Number(sbFee.max)) || !!timing
         || sbLevelBoxes.some((b) => b.checked) || sbAgeGroupBoxes.some((b) => b.checked);
     },
     watch: [sbSport, sbSort, ...sbLevelBoxes, ...sbAgeGroupBoxes, ...sbTimingRadios],
@@ -305,5 +326,6 @@ const { govSelect, cityInput, refreshCityOptions } = SiteCore.setupGovCity();
   sbFeeInput.addEventListener("blur", () => { sbFeeInput.value = sbFee.value; });
 })();
 </script>
+<script src="../js/feedback.js"></script>
 </body>
 </html>

@@ -4,22 +4,25 @@
 <meta charset="UTF-8">
 <link rel="canonical" href="https://saaha.net/malaab/coaches.html">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>المدربين | ملعبك — دليل المدربين الرياضيين بسوريا</title>
-<meta name="description" content="دليل المدربين الرياضيين في كل التخصصات: كرة قدم، لياقة، يوغا، كروس فت، تأهيل إصابات. اختر المدرب المناسب لهدفك.">
-<meta name="keywords" content="مدرب كرة قدم سوريا, مدرب لياقة دمشق, مدربة يوغا, كروس فت, ملعبك">
+<title>مدربون رياضيون في سوريا | ساحة ملاعب</title>
+<meta name="description" content="دليل المدربين الرياضيين في سوريا بكل التخصصات: كرة قدم، لياقة، يوغا، كروس فت، تأهيل إصابات. اختر المدرب المناسب لهدفك.">
+<meta name="keywords" content="مدرب كرة قدم سوريا, مدرب لياقة دمشق, مدربة يوغا, كروس فت, ملاعب">
 <link rel="preconnect" href="https://uijijqkbctemcfdzoxlg.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20270101-logo-clamp">
+<link rel="stylesheet" href="../css/bottom-bar.css">
+<link rel="icon" href="favicon-192.png?v=20270101" type="image/png">
+<link rel="apple-touch-icon" href="favicon-192.png?v=20270101">
 </head>
-<body>
+<body class="saaha-malaab saaha-sec-malaab">
 
 <div id="siteHeader"></div>
 
 <section class="hero">
-  <h1>المدربين المحترفين</h1>
-  <p>تعلّم من الأفضل وطوّر من مستواك</p>
+  <h1>مدربون رياضيون في سوريا</h1>
+  <p>شوف المدربين المنشورين واختر المناسب لهدفك</p>
 
   <div class="search-box">
     <div class="field search-field">
@@ -27,7 +30,7 @@
     </div>
 
     <div class="search-filters-row">
-      <div class="field filter-field">
+      <div class="field filter-field" hidden data-date-filter="hidden-until-real-dates">
         <label><span class="icon">📅</span> التاريخ</label>
         <div class="date-select-group">
           <select id="filterDay" aria-label="اليوم"></select>
@@ -89,7 +92,7 @@
         </div>
       </div>
 
-      <div class="filter-group">
+      <div class="filter-group" hidden data-rating-filter>
         <label>تقييم المدرب</label>
         <div class="filter-radios" id="sbRating">
           <label><input type="radio" name="sbRating" value="" checked> الكل</label>
@@ -108,10 +111,10 @@
         </div>
       </div>
 
-      <div class="filter-group">
-        <label for="sbPrice" class="filter-price-label">السعر للحصة <span class="filter-price-hint">(حتى <span id="sbPriceValue" class="filter-price-value">35000</span> ل.س)</span></label>
-        <input type="range" id="sbPrice" min="15000" max="35000" step="1000" value="35000">
-        <input type="number" id="sbPriceInput" class="filter-price-input" min="15000" max="35000" step="1000" value="35000" aria-label="أدخل السعر بالضبط">
+      <div class="filter-group" hidden data-price-filter>
+        <label for="sbPrice" class="filter-price-label">السعر للحصة <span class="filter-price-hint">(حتى <span id="sbPriceValue" class="filter-price-value"></span> ل.س)</span></label>
+        <input type="range" id="sbPrice" min="0" max="0" step="1000" value="0">
+        <input type="number" id="sbPriceInput" class="filter-price-input" min="0" max="0" step="1000" value="" aria-label="أدخل السعر بالضبط">
       </div>
 
       <button type="button" id="sbClear" class="btn btn-outline filter-clear-btn">مسح جميع الفلاتر</button>
@@ -143,7 +146,7 @@
   <div class="cta-banner">
     <div class="cta-banner-text">
       <h3>هل أنت مدرب؟</h3>
-      <p>انضم لمنصتنا ووصّل خبرتك لآلاف اللاعبين بسوريا</p>
+      <p>انضم لمنصتنا واعرض خبرتك للاعبين بسوريا</p>
     </div>
     <a href="add-coach.html" class="btn">سجّل كمدرب الآن</a>
   </div>
@@ -154,17 +157,17 @@
     <div class="feature-item">
       <span class="feature-icon">⭐</span>
       <div class="feature-title">ابنِ سمعتك</div>
-      <div class="feature-sub">تقييمات حقيقية من لاعبين</div>
+      <div class="feature-sub">تقييمات اللاعبين تظهر عند وجودها</div>
     </div>
     <div class="feature-item">
       <span class="feature-icon">💰</span>
-      <div class="feature-title">زيد دخلك</div>
-      <div class="feature-sub">احصل على دخل إضافي</div>
+      <div class="feature-title">استقبل طلبات حصص</div>
+      <div class="feature-sub">طلبات الحصص توصلك عبر المنصة</div>
     </div>
     <div class="feature-item">
       <span class="feature-icon">📅</span>
-      <div class="feature-title">حدد مواعيدك</div>
-      <div class="feature-sub">تحكّم بجدولك الخاص</div>
+      <div class="feature-title">رتّب مواعيدك مع اللاعبين</div>
+      <div class="feature-sub">اتفق على الموعد مباشرة مع اللاعب</div>
     </div>
     <div class="feature-item">
       <span class="feature-icon">🎯</span>
@@ -177,13 +180,13 @@
 <div id="siteFooter"></div>
 
 
-<script src="site-core.js"></script>
-<script src="data.js"></script>
-<script src="list-page.js"></script>
+<script src="site-core.js?v=20261231-full"></script>
+<script src="data.js?v=20261231-full"></script>
+<script src="list-page.js?v=20261231-full"></script>
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/supabase-client.js"></script>
-<script src="malaabak-api.js"></script>
-<script src="data-bridge.js"></script>
+<script src="malaabak-api.js?v=20261231-full"></script>
+<script src="data-bridge.js?v=20261231-full"></script>
 <script src="../js/meta-pixel.js"></script>
 <script src="../js/consent-banner.js"></script>
 <script src="../js/site-stats.js"></script>
@@ -213,26 +216,36 @@ const { govSelect, cityInput, refreshCityOptions } = SiteCore.setupGovCity();
     sbCity.appendChild(new Option(city, city));
   });
 
-  // مدى السعر مبني على البيانات الفعلية بتقريب لأرقام نظيفة
-  const prices = approved().map((c) => c.pricePerSession);
-  const priceMin = Math.floor(Math.min(...prices) / 1000) * 1000;
-  const priceMax = Math.ceil(Math.max(...prices) / 5000) * 5000;
-  sbPrice.min = sbPriceInput.min = priceMin;
-  sbPrice.max = sbPriceInput.max = priceMax;
-  sbPrice.value = sbPriceInput.value = priceMax;
-  sbPriceValue.textContent = priceMax.toLocaleString("en-US");
+  // مدى السعر من البيانات فقط: بلا سعرين مختلفين يبقى مخفياً (لا -Infinity ولا ابتدائي وهمي).
+  const prices = approved().map((c) => Number(c.pricePerSession)).filter((n) => Number.isFinite(n) && n > 0);
+  if (new Set(prices).size > 1) {
+    const priceMin = Math.floor(Math.min(...prices) / 1000) * 1000;
+    const priceMax = Math.ceil(Math.max(...prices) / 5000) * 5000;
+    sbPrice.min = sbPriceInput.min = priceMin;
+    sbPrice.max = sbPriceInput.max = priceMax;
+    sbPrice.value = sbPriceInput.value = priceMax;
+    sbPriceValue.textContent = priceMax.toLocaleString("en-US");
+    sbPrice.dataset.on = "1";
+    sbPrice.closest("[data-price-filter]").hidden = false;
+  }
+  if (approved().some((c) => Number(c.reviews) > 0)) {
+    const g = document.getElementById("sbRating")?.closest(".filter-group"); if (g) g.hidden = false;
+  } else {
+    const opt = sbSort.querySelector('option[value="default"]'); if (opt) opt.textContent = "ترتيب حسب: الأحدث";
+  }
 
   function coachCardHTML(c) {
-    const stars = "★".repeat(Math.round(c.rating)) + "☆".repeat(5 - Math.round(c.rating));
+    const hasRating = Number(c.reviews) > 0 && Number(c.rating) > 0;
+    const stars = hasRating ? "★".repeat(Math.round(c.rating)) + "☆".repeat(Math.max(0, 5 - Math.round(c.rating))) : "";
     return `
       <a href="coach-detail.html?id=${c.id}" class="coach-card">
         <div class="coach-avatar">${c.image}</div>
         <h3>${c.name}</h3>
         <p class="coach-specialty">${c.specialty}</p>
-        <p class="coach-rating">${c.rating.toFixed(1)} ${stars} (${c.reviews})</p>
-        <p class="coach-meta">📍 ${c.governorate} - ${c.city}<br>خبرة ${c.experience} سنوات</p>
+        ${hasRating ? `<p class="coach-rating">${Number(c.rating).toFixed(1)} ${stars} (${c.reviews})</p>` : ""}
+        <p class="coach-meta">📍 ${c.governorate} - ${c.city}${Number(c.experience) > 0 ? `<br>خبرة ${c.experience} سنوات` : ""}</p>
         <div class="coach-card-footer">
-          <span class="price">${c.pricePerSession.toLocaleString("en-US")} ل.س / الحصة</span>
+          <span class="price">${Number(c.pricePerSession) > 0 ? Number(c.pricePerSession).toLocaleString("en-US") + " ل.س / الحصة" : "السعر عند التواصل"}</span>
           <span class="btn btn-primary">عرض الملف</span>
         </div>
       </a>`;
@@ -258,8 +271,8 @@ const { govSelect, cityInput, refreshCityOptions } = SiteCore.setupGovCity();
       const gender = document.querySelector('input[name="sbGender"]:checked').value;
       const specialties = sbSpecialtyBoxes.filter((b) => b.checked).map((b) => b.value);
       if (sbCity.value && c.city !== sbCity.value) return false;
-      if (c.pricePerSession > Number(sbPrice.value)) return false;
-      if (minRating && c.rating < Number(minRating)) return false;
+      if (sbPrice.dataset.on && Number(c.pricePerSession) > 0 && Number(c.pricePerSession) > Number(sbPrice.value)) return false;
+      if (minRating && !(Number(c.reviews) > 0 && c.rating >= Number(minRating))) return false;
       if (gender && c.gender !== gender) return false;
       if (specialties.length && !specialties.includes(c.specialty)) return false;
       return true;
@@ -268,12 +281,12 @@ const { govSelect, cityInput, refreshCityOptions } = SiteCore.setupGovCity();
       if (sbSort.value === "price-asc") return [...list].sort((a, b) => a.pricePerSession - b.pricePerSession);
       if (sbSort.value === "price-desc") return [...list].sort((a, b) => b.pricePerSession - a.pricePerSession);
       if (sbSort.value === "experience") return [...list].sort((a, b) => b.experience - a.experience);
-      return [...list].sort((a, b) => b.rating - a.rating); // الافتراضي: الأعلى تقييماً
+      return [...list].sort((a, b) => (Number(b.reviews) > 0 ? b.rating : 0) - (Number(a.reviews) > 0 ? a.rating : 0));
     },
     isFilterActive() {
       const minRating = document.querySelector('input[name="sbRating"]:checked').value;
       const gender = document.querySelector('input[name="sbGender"]:checked').value;
-      return !!sbCity.value || Number(sbPrice.value) < Number(sbPrice.max)
+      return !!sbCity.value || (!!sbPrice.dataset.on && Number(sbPrice.value) < Number(sbPrice.max))
         || !!minRating || !!gender || sbSpecialtyBoxes.some((b) => b.checked);
     },
     watch: [sbCity, sbSort, ...sbSpecialtyBoxes, ...sbRatingRadios, ...sbGenderRadios],
@@ -305,5 +318,6 @@ const { govSelect, cityInput, refreshCityOptions } = SiteCore.setupGovCity();
   sbPriceInput.addEventListener("blur", () => { sbPriceInput.value = sbPrice.value; });
 })();
 </script>
+<script src="../js/feedback.js"></script>
 </body>
 </html>

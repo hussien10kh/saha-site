@@ -6,7 +6,10 @@ const DetailCore = {
   // ---------- المسافة الحقيقية ----------
   // Haversine على إحداثيات فعلية - "الأقرب" لازم تكون أقرب فعلاً مو ترتيب عشوائي
   distanceKm(a, b) {
-    if (a.lat == null || b.lat == null) return Infinity;
+    // إحداثيات ناقصة أو غير رقمية = لا مسافة (NaN/Infinity لا تُعرض أبداً)
+    const coords = [a && a.lat, a && a.lng, b && b.lat, b && b.lng].map(Number);
+    if (coords.some((n) => !Number.isFinite(n))) return Infinity;
+    a = { lat: coords[0], lng: coords[1] }; b = { lat: coords[2], lng: coords[3] };
     const R = 6371;
     const toRad = (d) => (d * Math.PI) / 180;
     const dLat = toRad(b.lat - a.lat);
@@ -17,22 +20,25 @@ const DetailCore = {
   },
 
   fmtDistance(km) {
-    if (!isFinite(km)) return "";
+    if (!Number.isFinite(Number(km))) return "";
     return km < 1 ? `${Math.round(km * 1000)} م` : `${km.toFixed(km < 10 ? 1 : 0)} كم`;
   },
 
   // بترجّع أقرب N عناصر مرتّبة تصاعدياً، مع حقل km مضاف
   nearest(item, list, n = 4) {
-    return list
+    // بلا إحداثيات حقيقية للطرفين ما في "أقرب": نرجّع عناصر ذات صلة بلا مسافة
+    // بدل ترتيب NaN أو مسافة مخترعة.
+    const withKm = list
       .filter((x) => x.id !== item.id)
-      .map((x) => ({ ...x, km: this.distanceKm(item, x) }))
-      .sort((a, b) => a.km - b.km)
-      .slice(0, n);
+      .map((x) => ({ ...x, km: this.distanceKm(item, x) }));
+    const measurable = withKm.filter((x) => Number.isFinite(x.km));
+    if (measurable.length) return measurable.sort((a, b) => a.km - b.km).slice(0, n);
+    return this.related(item, list, n).map((x) => ({ ...x, km: Infinity }));
   },
 
   stars(n) {
-    const r = Math.round(n);
-    return "★".repeat(r) + "☆".repeat(Math.max(0, 5 - r));
+    const r = Math.min(5, Math.max(0, Math.round(Number(n) || 0)));
+    return "★".repeat(r) + "☆".repeat(5 - r);
   },
 
   // ---------- عناصر "أخرى" بدون إحداثيات ----------
@@ -88,7 +94,9 @@ const DetailCore = {
   },
 
   specsHTML(specs) {
-    return `<div class="detail-specs">${specs.map((s) => `
+    const shown = (specs || []).filter((s) => s && s.value != null && s.value !== "" && s.value !== "—");
+    if (!shown.length) return "";
+    return `<div class="detail-specs">${shown.map((s) => `
       <div class="detail-spec">
         <div class="detail-spec-icon">${s.icon}</div>
         <div class="detail-spec-label">${s.label}</div>
@@ -100,40 +108,49 @@ const DetailCore = {
   // التوزيع محسوب من المراجعات الفعلية مو أرقام ثابتة
   reviewsHTML(reviews, avgRating, totalCount) {
     const list = reviews || [];
+    const count = totalCount != null ? Number(totalCount) || 0 : list.length;
+    if (!count && !list.length) {
+      return `
+      <div class="detail-panel">
+        <h3>التقييمات</h3>
+        <p class="muted" style="font-size:0.85em;">ما في تقييمات بعد.</p>
+      </div>`;
+    }
     const counts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
     list.forEach((r) => { counts[r.rating] = (counts[r.rating] || 0) + 1; });
-    const total = list.length || 1;
-    const bars = [5, 4, 3, 2, 1].map((star) => {
+    // توزيع النجوم يظهر فقط إذا عنا قائمة تقييمات فعلية نحسب منها، مو أصفار.
+    const bars = list.length ? [5, 4, 3, 2, 1].map((star) => {
       const c = counts[star];
       return `<div class="review-bar-row">
         <span>${star} ★</span>
-        <span class="review-bar"><span class="review-bar-fill" style="width:${Math.round((c / total) * 100)}%"></span></span>
+        <span class="review-bar"><span class="review-bar-fill" style="width:${Math.round((c / list.length) * 100)}%"></span></span>
         <span>${c}</span>
       </div>`;
-    }).join("");
+    }).join("") : "";
 
     const cards = list.map((r) => `
       <div class="review-card">
         <div class="review-card-head">
           <span class="review-card-name">${r.name}</span>
-          <span class="review-card-when">${r.when}</span>
+          <span class="review-card-when">${r.when || ""}</span>
         </div>
         <div class="review-card-stars">${this.stars(r.rating)}</div>
-        <p class="review-card-text">${r.text}</p>
+        <p class="review-card-text">${r.text || ""}</p>
       </div>`).join("");
 
+    const avg = Number(avgRating);
     return `
       <div class="detail-panel">
-        <h3>التقييمات (${totalCount != null ? totalCount : list.length})</h3>
+        <h3>التقييمات (${count})</h3>
         <div class="review-summary">
           <div class="review-score">
-            <div class="review-score-num">${Number(avgRating).toFixed(1)}</div>
-            <div class="review-card-stars">${this.stars(avgRating)}</div>
-            <div class="review-score-meta">${totalCount != null ? totalCount : list.length} تقييم</div>
+            ${Number.isFinite(avg) && avg > 0 ? `<div class="review-score-num">${avg.toFixed(1)}</div>
+            <div class="review-card-stars">${this.stars(avg)}</div>` : ""}
+            <div class="review-score-meta">${count} تقييم</div>
           </div>
-          <div class="review-bars">${bars}</div>
+          ${bars ? `<div class="review-bars">${bars}</div>` : ""}
         </div>
-        ${cards || '<p class="muted" style="font-size:0.8em;">ما في تقييمات بعد.</p>'}
+        ${cards}
       </div>`;
   },
 
@@ -141,14 +158,13 @@ const DetailCore = {
   // address: النص المعروض. lat/lng: اختياريان — لو موجودان يستخدم Directions API بالإحداثيات،
   // وإلا فallback لبحث Google Maps بالنص.
   mapPanelHTML(address, lat, lng) {
-    const href = (lat && lng)
-      ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
-      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+    const la = Number(lat), ln = Number(lng);
+    if (!Number.isFinite(la) || !Number.isFinite(ln) || (!la && !ln)) return "";
+    const href = `https://www.google.com/maps/dir/?api=1&destination=${la},${ln}`;
     return `
       <div class="detail-panel">
         <h3>الموقع</h3>
-        <div class="detail-map">🗺️</div>
-        <p class="muted" style="font-size:0.78em;">${address}</p>
+        ${address ? `<p class="muted" style="font-size:0.85em;">${address}</p>` : ""}
         <a href="${href}" target="_blank" rel="noopener" class="btn btn-outline" style="display:block;text-align:center;">الاتجاهات</a>
       </div>`;
   },
@@ -166,14 +182,17 @@ const DetailCore = {
   },
 
   // ---------- فترات الحجز ----------
-  // "محجوز" ثابت حسب رقم العنصر عشان العرض ما يتغيّر عشوائياً بكل تحديث
+  // لا معادلة وهمية ولا أوقات ثابتة: تظهر فقط ساعات أدخلها المالك/المدرب
+  // بالبيانات، وكأوقات مقترحة للطلب لا كتوفر مؤكد.
   slotsHTML(seed, hours) {
-    const HOURS = hours || ["10:00 - 9:00", "9:00 - 8:00", "8:00 - 7:00", "7:00 - 6:00", "6:00 - 5:00", "5:00 - 4:00"];
-    return HOURS.map((h, i) => {
-      const booked = (i + seed) % 3 === 0;
-      return `<button type="button" class="slot${booked ? " booked" : ""}"${booked ? " disabled" : ""} data-slot="${h}">
-        <span class="slot-time">${h}</span>
-        <span class="slot-state">${booked ? "محجوز" : "متاح"}</span>
+    const list = Array.isArray(hours) ? hours.filter(Boolean) : [];
+    if (!list.length) return "";
+    return list.map((h) => {
+      const label = typeof h === "string" ? h : (h.label || h.time || h.slot || "");
+      if (!label) return "";
+      return `<button type="button" class="slot" data-slot="${label}">
+        <span class="slot-time">${label}</span>
+        <span class="slot-state">وقت مقترح</span>
       </button>`;
     }).join("");
   },
@@ -183,7 +202,7 @@ const DetailCore = {
     if (!grid) return;
     grid.addEventListener("click", (e) => {
       const s = e.target.closest(".slot");
-      if (!s || s.classList.contains("booked")) return;
+      if (!s || s.disabled || s.classList.contains("booked")) return;
       grid.querySelectorAll(".slot").forEach((x) => x.classList.remove("selected"));
       s.classList.add("selected");
       if (onPick) onPick(s.dataset.slot);

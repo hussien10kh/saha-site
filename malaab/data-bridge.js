@@ -31,28 +31,42 @@ const DataBridge = (() => {
     return SPORT_EMOJI[row.sport] || SPORT_EMOJI[row.specialty] || TYPE_EMOJI[row.type] || "🏟️";
   }
 
+  // قيم حقيقية فقط: أي حقل غائب يبقى null/[] حتى تخفيه الواجهة، ولا نخترع بديلاً.
+  const asArray = (v) => Array.isArray(v) ? v.filter((x) => x != null && x !== "") : [];
+  const ownerHours = (r) => asArray(r.booking_hours || r.opening_hours || r.available_hours || r.hours || r.time_slots)
+    .map((h) => typeof h === "string" ? h : (h && (h.label || h.time || h.slot)) || "")
+    .filter(Boolean);
+
   // -------- المُحوّلات (Row من Supabase → شكل SITE_DATA المتوقّع) --------
   const MAPPERS = {
     venues: (r) => ({
       ...r,
       image: pickImage(r),
       rating: Number(r.rating_avg) || 0,
-      reviews: r.review_count || 0,
-      amenities: r.amenities || [],
-      time: [],           // مو موجود بالـDB بعد (فلترة الوقت ما رح تفعل مع الجديد)
-      days: [],
-      available: true,
-      fieldCount: r.field_count || 1,
+      reviews: Number(r.review_count) || 0,
+      amenities: asArray(r.amenities),
+      // الوقت/الأيام/الساعات تظهر فقط إذا أدخلها المالك فعلاً بالبيانات.
+      time: asArray(r.time || r.periods),
+      days: asArray(r.days || r.opening_days || r.working_days),
+      bookingHours: ownerHours(r),
+      // شارة متاح/غير متاح فقط إذا في قيمة منطقية صريحة بالبيانات.
+      available: typeof r.available === "boolean" ? r.available : null,
+      availabilityKnown: typeof r.available === "boolean",
+      fieldCount: Number(r.field_count) > 0 ? Number(r.field_count) : null,
       payMode: r.pay_mode,
-      pricing: { day: r.price, night: r.price, weekend: r.price },
-      services: [],
+      // سعر واحد فقط كما أدخله المالك؛ لا نهار/ليل/عطلة من سعر واحد.
+      // 1000 سعر رمزي عندنا = السعر عند التواصل، فيبقى price كما هو للفرز
+      // لكن الواجهة وJSON-LD لا يعرضانه كسعر حقيقي.
+      pricing: null,
+      services: asArray(r.services),
       reviewList: [],
     }),
     coaches: (r) => ({
       ...r,
       image: pickImage(r),
       rating: Number(r.rating_avg) || 0,
-      reviews: r.review_count || 0,
+      reviews: Number(r.review_count) || 0,
+      bookingHours: ownerHours(r),
       pricePerSession: r.price_per_session,
       reviewList: [],
     }),
@@ -60,7 +74,8 @@ const DataBridge = (() => {
       ...r,
       image: pickImage(r),
       rating: Number(r.rating_avg) || 0,
-      reviews: r.review_count || 0,
+      reviews: Number(r.review_count) || 0,
+      players: Number(r.players) > 0 ? Number(r.players) : 0,
       sports: r.sports || [],
       ageGroups: r.age_groups || [],
       monthlyFee: r.monthly_fee,
@@ -109,11 +124,12 @@ const DataBridge = (() => {
       // استبدل SITE_DATA بالبيانات الحقيقية (بلا دمج مع الوهمي)
       if (typeof SITE_DATA !== "undefined") SITE_DATA[type] = mapped;
       cache[type] = mapped;
+      if (typeof SITE_DATA !== "undefined") SITE_DATA[type + "LoadFailed"] = false;
       return mapped;
     } catch (err) {
       console.error(`DataBridge.load(${type}) failed:`, err);
       // fallback: خلي SITE_DATA فاضي بدل ما تنكسر الصفحة
-      if (typeof SITE_DATA !== "undefined" && !SITE_DATA[type]) SITE_DATA[type] = [];
+      if (typeof SITE_DATA !== "undefined") { if (!SITE_DATA[type]) SITE_DATA[type] = []; SITE_DATA[type + "LoadFailed"] = true; }
       return SITE_DATA?.[type] || [];
     }
   }

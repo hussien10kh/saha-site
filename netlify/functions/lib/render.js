@@ -84,7 +84,7 @@ function adCardHTML(ad) {
   const seller = escapeHTML(ad.seller), city = escapeHTML(ad.city);
   const hasImage = ad.images && ad.images.length > 0;
   return `
-  <a class="ad-card" href="listing.html?id=${ad.id}">
+  <a class="ad-card" href="/listing.html?id=${ad.id}">
     ${hasImage ? `
     <div class="ad-thumb">
       <img src="${escapeHTML(ad.images[0])}" alt="${title}" loading="lazy">
@@ -106,7 +106,7 @@ function featuredItemHTML(ad) {
   const title = escapeHTML(ad.title);
   const hasImage = ad.images && ad.images.length > 0;
   return `
-  <a class="featured-item" href="listing.html?id=${ad.id}">
+  <a class="featured-item" href="/listing.html?id=${ad.id}">
     ${hasImage ? `<img src="${escapeHTML(ad.images[0])}" alt="${title}">` : ''}
     <div>
       <p class="fi-title">${title}</p>

@@ -6,12 +6,70 @@
 # لازم ينحزموا مع الدالة وإلا ما بتلاقيهم وقت التشغيل.
 [functions]
   included_files = [
-    "ads.html", "listing.html", "js/seo-config.js",
+    "ads/ads.html", "ads/listing.html", "js/seo-config.js",
     "tourism/place.html", "tourism/places-data.js",
     "malaab/venue-detail.html", "malaab/coach-detail.html", "malaab/academy-detail.html",
     "malaab/talent-detail.html", "malaab/match-detail.html", "malaab/training-detail.html",
     "malaab/event-detail.html"
   ]
+
+# ملفات داخلية ممنوعة من النشر: 404 قسرية (force) حتى لو الملف موجود.
+# ملاحظة Netlify: النجمة بنص المسار (/*.md و/*.sql) غير مدعومة
+# بالـredirects، فالملفات الداخلية الفعلية معدودة صراحةً تحت،
+# ومجلد ملاحظات مغطى كله بـsplat. أي ملف .md/.sql جديد ينضاف سطرًا هنا.
+[[redirects]]
+  from = "/ملاحظات"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/ملاحظات/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/supabase_schema.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/malaab/PROGRESS.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/malaab/PRE-LAUNCH.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/malaab/DESIGN-SYSTEM.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/malaab/NEXT-STEPS.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/tourism/PRE-LAUNCH.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/tourism/SKILLS.md"
+  to = "/404.html"
+  status = 404
+  force = true
 
 # الرسم على السيرفر (SSR): الصفحتين الأهم للبحث بتتخدما من دالة بتحقن
 # المحتوى بالـHTML قبل ما يوصل — جوجل بيشوف الإعلانات بلا ما يشغّل JS، والزائر
@@ -29,7 +87,72 @@
   status = 200
   force = true
 
-# نفس الشي لصفحة المكان السياحي وصفحات تفاصيل ملعبك السبعة. ملعبك كلها بدالة
+# الملفات انتقلت لمجلدات home/ وads/ والروابط العامة القديمة محمية:
+# SSR بيضل على /ads.html و/listing.html، والمسار الداخلي المباشر
+# (/ads/ads.html و/ads/listing.html و/ads/) بيمر بنفس الدوال حتى ما
+# ينخدم قالب خام بلا حقن. وصفحات home وadd-ad بتنخدم بـrewrite 200
+# من مكانها الجديد والرابط العام بيضل كما هو بالمتصفح.
+[[redirects]]
+  from = "/ads/ads.html"
+  to = "/.netlify/functions/ssr-ads"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/ads/listing.html"
+  to = "/.netlify/functions/ssr-listing"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/ads/"
+  to = "/.netlify/functions/ssr-ads"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/index.html"
+  to = "/home/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/about.html"
+  to = "/home/about.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/faq.html"
+  to = "/home/faq.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/contact.html"
+  to = "/home/contact.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/privacy.html"
+  to = "/home/privacy.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/terms.html"
+  to = "/home/terms.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/add-ad.html"
+  to = "/ads/add-ad.html"
+  status = 200
+  force = true
+
+# نفس الشي لصفحة المكان السياحي وصفحات تفاصيل ملاعب السبعة. ملاعب كلها بدالة
 # وحدة: النوع بينمرّر صراحةً بالـto، والمعرّف بينقل بـquery = { id = ":id" } —
 # فالقاعدة بتمسك بس لمّا يكون في ?id=، وبلا معرّف بينخدم الملف الثابت متل قبل.
 [[redirects]]
@@ -118,3 +241,12 @@
   status = 301
   force = true
   query = { city = ":city" }
+
+# الجذر بلا فلاتر: الرئيسية من مكانها الجديد home/index.html بـrewrite
+# 200. لازم تضل بعد قواعد ?cat/?city فوق، وإلا بتمسكها قبل التحويل 301.
+[[redirects]]
+  from = "/"
+  to = "/home/index.html"
+  status = 200
+  force = true
+

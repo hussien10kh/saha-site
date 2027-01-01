@@ -4,15 +4,18 @@
 <meta charset="UTF-8">
 <link rel="canonical" id="canonicalLink" href="">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تفاصيل المدرب - ملعبك</title>
-<meta name="description" content="ملف المدرب: التخصص، الخبرة، سعر الحصة، والتقييمات على ملعبك.">
+<title>تفاصيل المدرب - ملاعب</title>
+<meta name="description" content="ملف المدرب: التخصص، الخبرة، سعر الحصة، والتقييمات على ملاعب.">
 <link rel="preconnect" href="https://uijijqkbctemcfdzoxlg.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20270101-logo-clamp">
+<link rel="stylesheet" href="../css/bottom-bar.css">
+<link rel="icon" href="favicon-192.png?v=20270101" type="image/png">
+<link rel="apple-touch-icon" href="favicon-192.png?v=20270101">
 </head>
-<body>
+<body class="saaha-malaab saaha-sec-malaab">
 
 <div id="siteHeader"></div>
 
@@ -21,14 +24,14 @@
 <div id="siteFooter"></div>
 
 
-<script src="site-core.js"></script>
-<script src="data.js"></script>
-<script src="detail-core.js"></script>
+<script src="site-core.js?v=20261231-full"></script>
+<script src="data.js?v=20261231-full"></script>
+<script src="detail-core.js?v=20261231-full"></script>
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/supabase-client.js"></script>
-<script src="malaabak-api.js"></script>
-<script src="data-bridge.js"></script>
-<script src="review-widget.js"></script>
+<script src="malaabak-api.js?v=20261231-full"></script>
+<script src="data-bridge.js?v=20261231-full"></script>
+<script src="review-widget.js?v=20261231-full"></script>
 <script src="../js/meta-pixel.js"></script>
 <script src="../js/consent-banner.js"></script>
 <script src="../js/site-stats.js"></script>
@@ -41,7 +44,7 @@
   const c = DetailCore.fromQuery(SITE_DATA.coaches.filter((x) => x.status === "approved"));
   if (!c) { document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex">'); root.innerHTML = DetailCore.notFoundHTML("coaches.html", "رجوع للمدربين"); return; }
 
-  document.title = `${c.name} - ملعبك`;
+  document.title = `${c.name} - ملاعب`;
   document.getElementById('canonicalLink').href = location.origin + location.pathname + '?id=' + encodeURIComponent(c.id);
 
   /* Meta Pixel — ViewContent + أزرار التواصل. wireContactLinks شغّالة بالـdelegation
@@ -56,15 +59,18 @@
   window.MetaPixel?.wireContactLinks(document, _mpCtx);
   const near = DetailCore.nearest(c, SITE_DATA.coaches.filter((x) => x.status === "approved"));
 
+  const hasRating = Number(c.reviews) > 0 && Number(c.rating) > 0;
+  const coachHours = (Array.isArray(c.bookingHours) ? c.bookingHours : (Array.isArray(c.booking_hours) ? c.booking_hours : []))
+    .map((h) => typeof h === "string" ? h : (h && (h.label || h.time || h.slot)) || "").filter(Boolean);
   const nearHTML = near.map((x) => `
       <a href="coach-detail.html?id=${x.id}" class="coach-card">
         <div class="coach-avatar">${x.image}</div>
         <h3>${x.name}</h3>
         <p class="coach-specialty">${x.specialty}</p>
-        <p class="coach-rating">${x.rating.toFixed(1)} ${DetailCore.stars(x.rating)}</p>
-        <p class="coach-meta">📍 يبعد ${DetailCore.fmtDistance(x.km)}<br>خبرة ${x.experience} سنوات</p>
+        ${Number(x.reviews) > 0 && Number(x.rating) > 0 ? `<p class="coach-rating">${Number(x.rating).toFixed(1)} ${DetailCore.stars(x.rating)}</p>` : ""}
+        <p class="coach-meta">${Number.isFinite(x.km) ? `📍 يبعد ${DetailCore.fmtDistance(x.km)}` : `📍 ${x.governorate} - ${x.city}`}${Number(x.experience) > 0 ? `<br>خبرة ${x.experience} سنوات` : ""}</p>
         <div class="coach-card-footer">
-          <span class="price">${x.pricePerSession.toLocaleString("en-US")} ل.س / الحصة</span>
+          <span class="price">${Number(x.pricePerSession) > 0 ? Number(x.pricePerSession).toLocaleString("en-US") + " ل.س / الحصة" : "السعر عند التواصل"}</span>
           <span class="btn btn-primary">عرض الملف</span>
         </div>
       </a>`).join("");
@@ -76,12 +82,12 @@
       <div class="detail-info">
         <div class="detail-title-row">
           <h1>${c.name}</h1>
-          <span class="detail-rating-badge">${c.rating.toFixed(1)} ★</span>
+          ${hasRating ? `<span class="detail-rating-badge">${Number(c.rating).toFixed(1)} ★</span>` : ""}
         </div>
         <p class="detail-sport">مدرب ${c.specialty}</p>
-        <p class="detail-address">📍 ${c.governorate} - ${c.city}<br>🎓 خبرة ${c.experience} سنوات<br>⭐ ${c.reviews} تقييم</p>
+        <p class="detail-address">📍 ${c.governorate} - ${c.city}${Number(c.experience) > 0 ? `<br>🎓 خبرة ${c.experience} سنوات` : ""}${Number(c.reviews) > 0 ? `<br>⭐ ${c.reviews} تقييم` : ""}</p>
         <div class="detail-actions">
-          <a href="#booking" class="btn btn-primary">احجز حصة</a>
+          <a href="#booking" class="btn btn-primary">اطلب حصة</a>
           <button type="button" class="btn btn-outline" id="shareBtn">مشاركة</button>
         </div>
       </div>
@@ -91,22 +97,23 @@
     </div>
 
     ${DetailCore.specsHTML([
-      { icon: "🎓", label: "الخبرة", value: `${c.experience} سنوات` },
-      { icon: "🏅", label: "التخصص", value: c.specialty },
-      { icon: "⭐", label: "التقييم", value: c.rating.toFixed(1) },
-      { icon: "👤", label: "الجنس", value: c.gender },
-      { icon: "💰", label: "سعر الحصة", value: `${c.pricePerSession.toLocaleString("en-US")}` },
-    ])}
+      Number(c.experience) > 0 ? { icon: "🎓", label: "الخبرة", value: `${c.experience} سنوات` } : null,
+      c.specialty ? { icon: "🏅", label: "التخصص", value: c.specialty } : null,
+      hasRating ? { icon: "⭐", label: "التقييم", value: Number(c.rating).toFixed(1) } : null,
+      c.gender ? { icon: "👤", label: "الجنس", value: c.gender } : null,
+      Number(c.pricePerSession) > 0 ? { icon: "💰", label: "سعر الحصة", value: `${Number(c.pricePerSession).toLocaleString("en-US")}` } : null,
+    ].filter(Boolean))}
 
     <div class="detail-body">
       <div class="detail-col-main">
         ${MalaabakAPI.videoPanelHTML(c.video_url, "فيديو تعريفي")}
         <div class="detail-panel" id="booking">
-          <h3>احجز حصة تدريب</h3>
-          <div class="slot-grid">${DetailCore.slotsHTML(c.id)}</div>
-          <div class="slot-legend"><span class="free">متاح</span><span class="busy">محجوز</span></div>
-          <button type="button" class="btn btn-primary" id="bookBtn" style="display:block;width:100%;margin-top:0.9em;">احجز الوقت المحدد</button>
-          <p class="muted" id="bookHint" style="font-size:0.78em;text-align:center;margin-top:0.5em;">اختر وقت متاح من فوق</p>
+          <h3>طلب حصة تدريب</h3>
+          ${coachHours.length ? `<p class="muted" style="font-size:0.85em;">اختر وقتاً مقترحاً من ساعات المدرب المعلنة، والمدرب بيأكّد معك:</p>
+          <div class="slot-grid">${coachHours.map((h) => `<button type="button" class="slot" data-slot="${h}"><span class="slot-time">${h}</span><span class="slot-state">وقت مقترح</span></button>`).join("")}</div>`
+          : `<p class="muted" style="font-size:0.85em;line-height:1.8;">ابعت طلب حصة، والمدرب بيتواصل معك لترتيب الموعد.</p>`}
+          <button type="button" class="btn btn-primary" id="bookBtn" style="display:block;width:100%;margin-top:0.9em;">ابعت طلب الحصة</button>
+          <p class="muted" id="bookHint" style="font-size:0.78em;text-align:center;margin-top:0.5em;">${coachHours.length ? "اختر وقتاً مقترحاً أو ابعت الطلب مباشرة" : ""}</p>
         </div>
         ${DetailCore.reviewsHTML(c.reviewList, c.rating, c.reviews)}
       </div>
@@ -114,19 +121,20 @@
         <div class="detail-panel">
           <h3>عن المدرب</h3>
           <p class="muted" style="font-size:0.85em;line-height:1.8;">
-            مدرب ${c.specialty} بخبرة ${c.experience} سنوات، متخصص بتطوير اللاعبين من كل المستويات.
-            الحصة الواحدة بـ${c.pricePerSession.toLocaleString("en-US")} ل.س.
+            مدرب ${c.specialty}${Number(c.experience) > 0 ? ` بخبرة ${c.experience} سنوات` : ""}.
+            ${Number(c.pricePerSession) > 0 ? `الحصة الواحدة بـ${Number(c.pricePerSession).toLocaleString("en-US")} ل.س.` : "سعر الحصة عند التواصل."}
           </p>
         </div>
-        ${DetailCore.mapPanelHTML(`${c.governorate} - ${c.city}`, c.lat, c.lng)}
+        ${(Number.isFinite(Number(c.lat)) && Number.isFinite(Number(c.lng)) && (Number(c.lat) || Number(c.lng))) ? DetailCore.mapPanelHTML(`${c.governorate} - ${c.city}`, c.lat, c.lng) : ""}
       </div>
     </div>
 
-    ${near.length ? `<h2 style="margin-top:1.5em;">أقرب المدربين</h2><div class="venues-grid">${nearHTML}</div>` : ""}
+    ${near.length ? `<h2 style="margin-top:1.5em;">${near.some((x) => Number.isFinite(x.km)) ? "أقرب المدربين" : "مدربون آخرون"}</h2><div class="venues-grid">${nearHTML}</div>` : ""}
   `;
 
   DetailCore.wireShare(root.querySelector("#shareBtn"), c.name);
-  DetailCore.wireSlots(root, (slot) => { root.querySelector("#bookHint").textContent = `الوقت المختار: ${slot}`; });
+  let coachSlot = null;
+  DetailCore.wireSlots(root, (slot) => { coachSlot = slot; root.querySelector("#bookHint").textContent = `الوقت المقترح: ${slot}`; });
   const cBookBtn = root.querySelector("#bookBtn");
   const cBookHint = root.querySelector("#bookHint");
   cBookBtn.addEventListener("click", async () => {
@@ -138,11 +146,11 @@
     }
     cBookBtn.disabled = true; cBookBtn.textContent = "جاري الحجز...";
     try {
-      await MalaabakAPI.book("venue", c.id);  // نستعمل target_type=venue بشكل عام (سجل بسيط)
+      await MalaabakAPI.book("venue", c.id, coachSlot ? `طلب حصة — وقت مقترح: ${coachSlot}` : "طلب حصة تدريب");
       cBookBtn.textContent = "✓ تم إرسال الطلب"; cBookHint.textContent = "تم تسجيل طلب حصة. رح يتواصل معك المدرب.";
     } catch (err) {
       if (err.code === "23505") { cBookBtn.textContent = "✓ عندك طلب سابق"; cBookHint.textContent = "عندك طلب حصة سابق."; }
-      else { cBookBtn.disabled = false; cBookBtn.textContent = "احجز الحصة"; cBookHint.textContent = "تعذّر الحجز: " + err.message; }
+      else { cBookBtn.disabled = false; cBookBtn.textContent = "ابعت طلب الحصة"; cBookHint.textContent = "تعذّر إرسال الطلب هلق. حاول مرة تانية بعد شوي."; }
     }
   });
 
@@ -152,5 +160,6 @@
   ReviewWidget.mount(reviewsSlot, "coach", c.id);
 })();
 </script>
+<script src="../js/feedback.js"></script>
 </body>
 </html>

@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<link rel="icon" href="favicon-192.png?v=20270101" type="image/png">
+<link rel="apple-touch-icon" href="favicon-192.png?v=20270101">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://saaha.net/tourism/profile.html">
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -13,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20270101-logo-spacing2">
 <meta name="color-scheme" content="light dark">
 <style>
   /* ---- profile / login page (prototype styles, scoped "pr-") ----
@@ -119,8 +121,9 @@
   .pr-settings-row:first-child{border-top:none;}
   .pr-settings-label{color:var(--t-muted);font-size:12px;}
 </style>
+<link rel="stylesheet" href="../css/bottom-bar.css?v=20261231-full">
 </head>
-<body>
+<body class="saaha-tourism saaha-sec-tourism">
 
 
 <header class="t-header">
@@ -138,7 +141,7 @@
       <a href="profile.html" class="active">المفضلة</a>
     </nav>
     <div class="t-header-right">
-      <button type="button" class="t-lang" id="langToggle"></button>
+      <button type="button" class="t-lang" id="langToggle" hidden aria-hidden="true" tabindex="-1"></button>
       <a href="profile.html" class="t-avatar" aria-label="حسابي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></a>
     </div>
   </div>
@@ -146,7 +149,7 @@
 
 <div class="pr-wrap" id="prRoot"></div>
 
-<div class="saaha-portal"><div class="orbit"><div class="orbit-row"><a class="oside k-ads" href="../ads.html"><span class="oic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9.5A1.5 1.5 0 0 1 5.5 8H8l6-3.6a1 1 0 0 1 1.5.86v13.5A1 1 0 0 1 14 19.6L8 16H5.5A1.5 1.5 0 0 1 4 14.5z"/><path d="M17 9.2a4 4 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div class="otxt"><div class="onm">اعلانات</div><div class="ods">كل شيء جميل يبدأ من عنا</div></div><span class="ochev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></a><span class="oconn"><i class="cdot" style="background:#2540d0"></i></span><div class="ocenter"><div class="odisc">ساحة</div></div><span class="oconn"><i class="cdot" style="background:#16803c"></i></span><a class="oside k-sport" href="../malaab/index.html"><span class="ochev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span><div class="otxt"><div class="onm">ملعبك</div><div class="ods">صاحب موهبة أو رياضي</div></div><span class="oic"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="14.2" cy="3.7" r="1.9"/><path d="M12.4 6 8.6 7.7 5 9l.6 1.9 3.9-1.4 1-.6-.7 2.8-3.2 4.3 1.6 1.1 2.7-3.4 1.1 3 1.7-.5-1.2-3.2.9-1.3 1.9 2.4 2.6-.6-2.2-3.2-1.3-2.6 2-1.1z"/><circle cx="18.6" cy="19" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span></a></div></div></div>
+<div class="saaha-portal"><div class="orbit"><div class="orbit-row"><a class="oside k-ads" href="../ads/ads.html"><span class="oic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9.5A1.5 1.5 0 0 1 5.5 8H8l6-3.6a1 1 0 0 1 1.5.86v13.5A1 1 0 0 1 14 19.6L8 16H5.5A1.5 1.5 0 0 1 4 14.5z"/><path d="M17 9.2a4 4 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div class="otxt"><div class="onm">اعلانات</div><div class="ods">كل شيء جميل يبدأ من عنا</div></div><span class="ochev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></a><span class="oconn"><i class="cdot" style="background:#2540d0"></i></span><div class="ocenter"><div class="odisc">ساحة</div></div><span class="oconn"><i class="cdot" style="background:#16803c"></i></span><a class="oside k-sport" href="../malaab/index.html"><span class="ochev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span><div class="otxt"><div class="onm">ملاعب</div><div class="ods">صاحب موهبة أو رياضي</div></div><span class="oic"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="14.2" cy="3.7" r="1.9"/><path d="M12.4 6 8.6 7.7 5 9l.6 1.9 3.9-1.4 1-.6-.7 2.8-3.2 4.3 1.6 1.1 2.7-3.4 1.1 3 1.7-.5-1.2-3.2.9-1.3 1.9 2.4 2.6-.6-2.2-3.2-1.3-2.6 2-1.1z"/><circle cx="18.6" cy="19" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span></a></div></div></div>
   <footer class="t-footer">
   <div class="t-footer-top">
    <div class="t-cats-wrap-width">
@@ -159,44 +162,27 @@
       <a href="https://www.youtube.com/@saahasyria" target="_blank" rel="noopener" aria-label="يوتيوب"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9A28 28 0 0 0 2 12a28 28 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9A28 28 0 0 0 22 12a28 28 0 0 0-.4-4.8ZM10 15V9l5.2 3-5.2 3Z"/></svg></a>
     </div>
     <div class="t-footer-links">
-      <a href="index.html">من نحن</a>
-      <a href="../contact.html">اتصل بنا</a>
-      <a href="../faq.html">الأسئلة الشائعة</a>
-      <a href="../privacy.html">سياسة الخصوصية</a>
-      <a href="../terms.html">الشروط والأحكام</a>
+      <a href="../home/about.html">من نحن</a>
+      <a href="../home/contact.html">اتصل بنا</a>
+      <a href="../home/faq.html">الأسئلة الشائعة</a>
+      <a href="../home/privacy.html">سياسة الخصوصية</a>
+      <a href="../home/terms.html">الشروط والأحكام</a>
     </div>
    </div>
    </div>
    </div>
   </div>
-    <div class="saaha-copy-wrap"><div class="saaha-copy"><a class="saaha-copy-name" href="../index.html" style="text-decoration:none;color:inherit;">ساحة — 2026</a><span class="saaha-copy-slogan">كل شي جميل بيبدا من ساحة</span></div></div>
+    <div class="tourism-copy-wrap"><div class="tourism-copy"><a class="tourism-copy-name" href="../home/index.html" style="text-decoration:none;color:inherit;">ساحة — 2026</a><span class="tourism-copy-slogan">كل شي جميل بيبدا من ساحة</span></div></div>
 </footer>
 
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/supabase-client.js"></script>
 <script src="places-data.js"></script>
-<script src="helpers.js"></script>
+<script src="helpers.js?v=20261231-full"></script>
 <script src="../js/meta-pixel.js"></script>
 <script src="../js/consent-banner.js"></script>
 <script src="../js/site-stats.js"></script>
 <script src="header-auth.js"></script>
-<script>
-  (function(){
-    var btn = document.getElementById('langToggle');
-    if(!btn) return;
-    var lang = (navigator.language || 'ar').toLowerCase().indexOf('en') === 0 ? 'en' : 'ar';
-    function apply(){
-      document.documentElement.setAttribute('lang', lang);
-      document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-      btn.textContent = lang === 'ar' ? 'عربي' : 'English';
-    }
-    apply();
-    btn.addEventListener('click', function(){
-      lang = lang === 'ar' ? 'en' : 'ar';
-      apply();
-    });
-  })();
-</script>
 
 <script>
   (function(){
@@ -205,104 +191,51 @@
     var CATEGORY_LABEL = {food:'مطاعم', cafe:'مقاهي', landmark:'معالم', garden:'حدائق', shop:'متاجر'};
     var activeTab = 'favorites';
 
-    /* Google button here is a mock too (no real backend to OAuth
-       against) — it reuses the same authContinueWithSaha find-or-
-       create-by-name flow as a stand-in for "you're already signed
-       into ساحة via Google". Deliberately NOT styled to look like the
-       real Google button (no Google logo/branding) since this never
-       actually calls Google. */
-    function renderAuth(mode){
+    /* ما في نموذج حساب محلي وهمي هون: الدخول الحقيقي من حساب ساحة نفسه،
+       وبيرجع الزائر لهالصفحة بعد الدخول. */
+    function renderAuth(){
+      var loginUrl = '../login.html?redirect=' + encodeURIComponent(location.pathname + location.search);
       root.innerHTML =
         '<div class="pr-auth">' +
           '<div class="pr-auth-head">' +
             '<div class="ic">' + pinIcon + '</div>' +
             '<h2>أهلًا فيك بساحة سياحة</h2>' +
-            '<p>سجّل حسابك حتى تحفظ الأماكن المفضلة، وتضيف أماكن، وتشارك تقييماتك</p>' +
+            '<p>سجّل دخولك بحساب ساحة حتى تحفظ الأماكن المفضلة وتضيف أماكن.</p>' +
           '</div>' +
-          '<div class="pr-tabs">' +
-            '<button type="button" class="pr-tab' + (mode==='login'?' active':'') + '" data-mode="login">تسجيل الدخول</button>' +
-            '<button type="button" class="pr-tab' + (mode==='signup'?' active':'') + '" data-mode="signup">حساب جديد</button>' +
-          '</div>' +
-          (mode === 'signup'
-            ? '<div class="pr-field"><label>الاسم الكامل</label><input id="prName" type="text" placeholder="اسمك"></div>' +
-              '<div class="pr-field"><label>البريد الإلكتروني</label><input id="prEmail" type="email" placeholder="name@example.com"></div>' +
-              '<div class="pr-field"><label>رقم الهاتف</label><input id="prPhone" type="tel" placeholder="09xxxxxxxx"></div>' +
-              '<div class="pr-field"><label>كلمة المرور</label><input id="prPassword" type="password" placeholder="••••••••"></div>' +
-              '<div class="pr-error" id="prError"></div>' +
-              '<button type="button" class="pr-btn pr-btn-primary" id="prSubmit">إنشاء الحساب</button>'
-            : '<div class="pr-field"><label>البريد الإلكتروني</label><input id="prEmail" type="email" placeholder="name@example.com"></div>' +
-              '<div class="pr-field"><label>كلمة المرور</label><input id="prPassword" type="password" placeholder="••••••••"></div>' +
-              '<div class="pr-error" id="prError"></div>' +
-              '<button type="button" class="pr-btn pr-btn-primary" id="prSubmit">تسجيل الدخول</button>') +
-          '<div class="pr-divider">أو</div>' +
-          '<button type="button" class="pr-btn pr-btn-google" id="prGoogleBtn">' +
-            '<svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.3h5.9c-.3 1.4-1 2.5-2.2 3.3v2.7h3.6c2.1-2 3.2-4.8 3.2-8.1Z"/><path fill="#34A853" d="M12 23c3 0 5.4-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.8 0-5.2-1.9-6-4.5H2.3v2.8C4.2 20.6 7.8 23 12 23Z"/><path fill="#FBBC05" d="M6 14.2c-.2-.7-.3-1.4-.3-2.2s.1-1.5.3-2.2V7H2.3A11 11 0 0 0 1 12c0 1.8.4 3.5 1.3 5l3.7-2.8Z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2C17.4 2 15 1 12 1 7.8 1 4.2 3.4 2.3 7l3.7 2.8c.8-2.6 3.2-4.4 6-4.4Z"/></svg>' +
-            'المتابعة عبر جوجل' +
-          '</button>' +
+          '<a class="pr-btn pr-btn-primary" href="' + loginUrl + '" style="display:flex;align-items:center;justify-content:center;text-decoration:none;">تسجيل الدخول بحساب ساحة</a>' +
         '</div>';
-
-      root.querySelectorAll('.pr-tab').forEach(function(tab){
-        tab.addEventListener('click', function(){ renderAuth(tab.getAttribute('data-mode')); });
-      });
-
-      document.getElementById('prGoogleBtn').addEventListener('click', function(){
-        var name = prompt('معاينة فقط — هيك رح يبين اسمك متل ما جوجل رح يرجعه:', 'زائر جوجل');
-        if (name === null) return;
-        authContinueWithSaha(name.trim() || 'زائر جوجل');
-        render();
-      });
-
-      document.getElementById('prSubmit').addEventListener('click', function(){
-        var errEl = document.getElementById('prError');
-        var email = document.getElementById('prEmail').value.trim();
-        var password = document.getElementById('prPassword').value;
-
-        if (mode === 'signup') {
-          var name = document.getElementById('prName').value.trim();
-          var phone = document.getElementById('prPhone').value.trim();
-          if (!name || !email || !password) {
-            errEl.textContent = 'عبّي الاسم والبريد وكلمة المرور.';
-            errEl.classList.add('show');
-            return;
-          }
-          var result = authSignup({name:name, email:email, phone:phone, password:password});
-          if (result === 'exists') {
-            errEl.textContent = 'في حساب مسجّل بهاد البريد أصلًا — جرب "تسجيل الدخول".';
-            errEl.classList.add('show');
-            return;
-          }
-          render();
-        } else {
-          if (!email || !password) {
-            errEl.textContent = 'عبّي البريد وكلمة المرور.';
-            errEl.classList.add('show');
-            return;
-          }
-          var res = authLogin(email, password);
-          if (res === 'notfound') {
-            errEl.textContent = 'ما في حساب بهاد البريد — جرب "حساب جديد".';
-            errEl.classList.add('show');
-            return;
-          }
-          if (res === 'wrong') {
-            errEl.textContent = 'كلمة المرور غلط.';
-            errEl.classList.add('show');
-            return;
-          }
-          render();
-        }
-      });
     }
 
-    function renderFavoritesSection(user){
-      var favPlaces = favoritesGetAll().map(placesGetById).filter(Boolean);
+    var PLACEHOLDER = 'data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27800%27 height=%27520%27 viewBox=%270 0 800 520%27%3E%3Crect width=%27800%27 height=%27520%27 fill=%27%23e8eef2%27/%3E%3Cpath d=%27M400 150c-55 0-95 40-95 92 0 70 95 148 95 148s95-78 95-148c0-52-40-92-95-92z%27 fill=%27none%27 stroke=%27%2394a3ad%27 stroke-width=%2718%27/%3E%3Ccircle cx=%27400%27 cy=%27242%27 r=%2734%27 fill=%27none%27 stroke=%27%2394a3ad%27 stroke-width=%2718%27/%3E%3C/svg%3E';
+    function escText(v){
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+      });
+    }
+    function fmtDate(v){
+      if (v == null || v === '') return '';
+      var d = new Date(v);
+      if (isNaN(d.getTime())) return (typeof v === 'string' && v !== 'undefined') ? v : '';
+      try { return d.toLocaleDateString('ar-SY'); } catch(e) { return d.toISOString().slice(0,10); }
+    }
+    function placeImg(p){
+      if (!p || !p.image) return PLACEHOLDER;
+      return (String(p.image).indexOf('http') === 0 || String(p.image).indexOf('data:') === 0) ? p.image : 'images/' + p.image;
+    }
+
+    async function renderFavoritesSection(user){
+      var favIds = favoritesGetAll();
+      var allPlaces = (typeof tourismGetPlaces === 'function') ? await tourismGetPlaces() : [];
+      var byId = {};
+      allPlaces.forEach(function(p){ byId[p.id] = p; });
+      var favPlaces = favIds.map(function(id){ return byId[id] || placesGetById(id); }).filter(Boolean);
       if (!favPlaces.length) {
         return '<div class="pr-empty">لسا ما ضفت أماكن للمفضلة — اضغط ♡ على أي مكان يعجبك من <a href="places.html">صفحة الأماكن</a> وبيصير هون.</div>';
       }
       return '<div class="pr-grid">' + favPlaces.map(function(p){
         return '<a class="pr-card" href="place.html?id=' + p.id + '">' +
-          '<div class="pr-card-media"><img src="images/' + p.image + '" alt="' + p.name + '" loading="lazy"></div>' +
-          '<div class="pr-card-body"><h4>' + p.name + '</h4><div class="pr-card-loc">' + p.area + '، ' + p.city + '</div></div>' +
+          '<div class="pr-card-media"><img src="' + placeImg(p) + '" alt="' + escText(p.name) + '" loading="lazy"></div>' +
+          '<div class="pr-card-body"><h4>' + escText(p.name) + '</h4><div class="pr-card-loc">' + escText([p.area, p.city].filter(Boolean).join('، ')) + '</div></div>' +
         '</a>';
       }).join('') + '</div>';
     }
@@ -326,13 +259,17 @@
       if (!mine.length) {
         return '<div class="pr-empty">لسا ما كتبت أي تقييم — زور صفحة أي مكان وشاركنا رأيك فيه.</div>';
       }
-      return mine.map(function(item){
-        var stars = '★'.repeat(item.review.rating) + '☆'.repeat(5 - item.review.rating);
+      return mine.map(function(r){
+        var rating = Math.max(0, Math.min(5, Number(r.rating) || 0));
+        var stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+        var place = placesGetById(r.placeId);
+        var placeName = place ? place.name : 'مكان سياحي';
+        var dateText = fmtDate(r.when != null ? r.when : r.date);
         return '<div class="pr-review-item">' +
-          '<a class="pr-review-place" href="place.html?id=' + item.place.id + '">' + item.place.name + '</a>' +
+          '<a class="pr-review-place" href="place.html?id=' + encodeURIComponent(r.placeId || '') + '">' + escText(placeName) + '</a>' +
           '<div class="pr-review-stars">' + stars + '</div>' +
-          '<div class="pr-review-text">' + item.review.text + '</div>' +
-          '<div class="pr-review-date">' + item.review.date + '</div>' +
+          '<div class="pr-review-text">' + escText(r.text || '') + '</div>' +
+          (dateText ? '<div class="pr-review-date">' + escText(dateText) + '</div>' : '') +
         '</div>';
       }).join('');
     }
@@ -341,8 +278,8 @@
       return '<div class="pr-empty" style="margin-bottom:16px;text-align:start;">' +
           'البريد ورقم الهاتف وكلمة المرور بيتم إدارتهم من حسابك بمنصة ساحة نفسها، مو من هون.' +
         '</div>' +
-        '<div class="pr-settings-row"><span class="pr-settings-label">الاسم</span><span>' + user.name + '</span></div>' +
-        '<div class="pr-settings-row"><span class="pr-settings-label">عضو منذ</span><span>' + user.joined + '</span></div>';
+        '<div class="pr-settings-row"><span class="pr-settings-label">الاسم</span><span>' + escText(user.name || '') + '</span></div>' +
+        (user.joined ? '<div class="pr-settings-row"><span class="pr-settings-label">عضو منذ</span><span>' + escText(fmtDate(user.joined) || user.joined) + '</span></div>' : '');
     }
 
     var TABS = [
@@ -358,7 +295,7 @@
       root.innerHTML =
         '<div class="pr-head">' +
           '<div class="pr-avatar">' + initial + '</div>' +
-          '<div><h1>' + user.name + '</h1><p>عضو منذ ' + user.joined + '</p></div>' +
+          '<div><h1>' + escText(user.name || 'حسابي') + '</h1>' + (user.joined ? '<p>عضو منذ ' + escText(fmtDate(user.joined) || user.joined) + '</p>' : '') + '</div>' +
           '<button type="button" class="pr-btn pr-btn-ghost pr-logout" id="prLogoutBtn">تسجيل خروج</button>' +
         '</div>' +
         '<div class="pr-tabbar">' +
@@ -389,12 +326,13 @@
 
     function render(){
       var user = authGetUser();
-      if (!user) { renderAuth('login'); return; }
+      if (!user) { renderAuth(); return; }
       renderProfile(user);
     }
 
     render();
   })();
 </script>
+<script src="../js/feedback.js?v=20261231-full"></script>
 </body>
 </html>

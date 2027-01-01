@@ -4,15 +4,18 @@
 <meta charset="UTF-8">
 <link rel="canonical" id="canonicalLink" href="">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تفاصيل الموهبة - ملعبك</title>
-<meta name="description" content="ملف الموهبة: الرياضة، المركز، الفيديوهات المعتمدة على ملعبك.">
+<title>تفاصيل الموهبة - ملاعب</title>
+<meta name="description" content="ملف الموهبة: الرياضة، المركز، الفيديوهات المنشورة على ملاعب.">
 <link rel="preconnect" href="https://uijijqkbctemcfdzoxlg.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20270101-logo-clamp">
+<link rel="stylesheet" href="../css/bottom-bar.css">
+<link rel="icon" href="favicon-192.png?v=20270101" type="image/png">
+<link rel="apple-touch-icon" href="favicon-192.png?v=20270101">
 </head>
-<body>
+<body class="saaha-malaab saaha-sec-malaab">
 
 <div id="siteHeader"></div>
 
@@ -21,13 +24,13 @@
 <div id="siteFooter"></div>
 
 
-<script src="site-core.js"></script>
-<script src="data.js"></script>
-<script src="detail-core.js"></script>
+<script src="site-core.js?v=20261231-full"></script>
+<script src="data.js?v=20261231-full"></script>
+<script src="detail-core.js?v=20261231-full"></script>
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/supabase-client.js"></script>
-<script src="malaabak-api.js"></script>
-<script src="data-bridge.js"></script>
+<script src="malaabak-api.js?v=20261231-full"></script>
+<script src="data-bridge.js?v=20261231-full"></script>
 <script src="../js/meta-pixel.js"></script>
 <script src="../js/consent-banner.js"></script>
 <script src="../js/site-stats.js"></script>
@@ -40,7 +43,7 @@
   const t = DetailCore.fromQuery(SITE_DATA.talents.filter((x) => x.status === "approved"));
   if (!t) { document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex">'); root.innerHTML = DetailCore.notFoundHTML("talents.html", "رجوع للمواهب"); return; }
 
-  document.title = `${t.name} - ملعبك`;
+  document.title = `${t.name} - ملاعب`;
   document.getElementById('canonicalLink').href = location.origin + location.pathname + '?id=' + encodeURIComponent(t.id);
 
   /* Meta Pixel — ViewContent + أزرار التواصل. wireContactLinks شغّالة بالـdelegation
@@ -60,7 +63,7 @@
     ? `<div class="talent-videos">${t.videos.map((v) => `
         <div>
           <div class="video-thumb" data-src="${v.videoUrl || ""}" role="button" tabindex="0" aria-label="شغّل ${v.title}">
-            <span class="video-logo">ملعبك</span>
+            <span class="video-logo">ملاعب</span>
           </div>
           <p class="video-title">${v.title}</p>
         </div>`).join("")}</div>`
@@ -69,7 +72,7 @@
   const nearHTML = near.map((x) => `
       <div class="venue-card" style="padding:0.9em;">
         <div class="venue-card-title-row"><h3>${x.name}</h3><span class="badge">${x.sport}</span></div>
-        <p class="muted">${x.position} · ${x.age} سنة</p>
+        <p class="muted">${[x.position, Number(x.age) > 0 ? `${x.age} سنة` : ""].filter(Boolean).join(" · ")}</p>
         <p class="muted">📍 ${x.governorate} - ${x.city}</p>
         <a href="talent-detail.html?id=${x.id}" class="btn btn-primary" style="display:block;text-align:center;margin-top:0.5em;">عرض الملف</a>
       </div>`).join("");
@@ -81,10 +84,10 @@
       <div class="detail-info">
         <div class="detail-title-row">
           <h1>${t.name}</h1>
-          <span class="detail-rating-badge">${t.age} سنة</span>
+          ${Number(t.age) > 0 ? `<span class="detail-rating-badge">${t.age} سنة</span>` : ""}
         </div>
-        <p class="detail-sport">${t.sport} · ${t.position}</p>
-        <p class="detail-address">📍 ${t.governorate} - ${t.city}<br>🦶 القدم المفضلة: ${t.foot}<br>🎬 ${t.videos.length} فيديو</p>
+        <p class="detail-sport">${[t.sport, t.position].filter(Boolean).join(" · ")}</p>
+        <p class="detail-address">📍 ${t.governorate} - ${t.city}${t.foot ? `<br>🦶 القدم المفضلة: ${t.foot}` : ""}${t.videos.length ? `<br>🎬 ${t.videos.length} فيديو` : ""}</p>
         <div class="detail-actions">
           <button type="button" class="btn btn-primary" disabled title="قريباً" style="opacity:.6;cursor:not-allowed;">تواصل مع الموهبة (قريباً)</button>
           <button type="button" class="btn btn-outline" id="shareBtn">مشاركة</button>
@@ -96,12 +99,12 @@
     </div>
 
     ${DetailCore.specsHTML([
-      { icon: "🏅", label: "الرياضة", value: t.sport },
-      { icon: "🎯", label: "المركز", value: t.position },
-      { icon: "🎂", label: "العمر", value: `${t.age} سنة` },
-      { icon: "🦶", label: "القدم", value: t.foot },
-      { icon: "🎬", label: "الفيديوهات", value: t.videos.length },
-    ])}
+      t.sport ? { icon: "🏅", label: "الرياضة", value: t.sport } : null,
+      t.position ? { icon: "🎯", label: "المركز", value: t.position } : null,
+      Number(t.age) > 0 ? { icon: "🎂", label: "العمر", value: `${t.age} سنة` } : null,
+      t.foot ? { icon: "🦶", label: "القدم", value: t.foot } : null,
+      t.videos.length ? { icon: "🎬", label: "الفيديوهات", value: t.videos.length } : null,
+    ].filter(Boolean))}
 
     <div class="detail-body">
       <div class="detail-col-main">
@@ -114,15 +117,15 @@
         <div class="detail-panel">
           <h3>معلومات اللاعب</h3>
           <p class="muted" style="font-size:0.85em;line-height:1.8;">
-            ${t.name}، لاعب ${t.sport} بمركز ${t.position}، عمره ${t.age} سنة من ${t.governorate}.
-            القدم المفضلة ${t.foot}. الفيديوهات مراجَعة ومعتمدة من الإدارة.
+            ${t.name}، لاعب ${t.sport}${t.position ? ` بمركز ${t.position}` : ""}${Number(t.age) > 0 ? `، عمره ${t.age} سنة` : ""} من ${t.governorate}.
+            ${t.foot ? `القدم المفضلة ${t.foot}. ` : ""}الفيديوهات منشورة بعد موافقة الإدارة.
           </p>
         </div>
-        ${DetailCore.mapPanelHTML(`${t.governorate} - ${t.city}`, t.lat, t.lng)}
+        ${(Number.isFinite(Number(t.lat)) && Number.isFinite(Number(t.lng)) && (Number(t.lat) || Number(t.lng))) ? DetailCore.mapPanelHTML(`${t.governorate} - ${t.city}`, t.lat, t.lng) : ""}
       </div>
     </div>
 
-    ${near.length ? `<h2 style="margin-top:1.5em;">مواهب أخرى</h2><div class="venues-grid">${nearHTML}</div>` : ""}
+    ${near.length ? `<h2 style="margin-top:1.5em;">${near.some((x) => Number.isFinite(x.km)) ? "أقرب المواهب" : "مواهب أخرى"}</h2><div class="venues-grid">${nearHTML}</div>` : ""}
   `;
 
   DetailCore.wireShare(root.querySelector("#shareBtn"), t.name);
@@ -148,5 +151,6 @@
   });
 })();
 </script>
+<script src="../js/feedback.js"></script>
 </body>
 </html>

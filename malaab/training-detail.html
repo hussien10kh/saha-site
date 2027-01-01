@@ -4,15 +4,18 @@
 <meta charset="UTF-8">
 <link rel="canonical" id="canonicalLink" href="">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تفاصيل التمرين - ملعبك</title>
-<meta name="description" content="تفاصيل التمرين: النوع، المكان، والوقت — سجّل على ملعبك.">
+<title>تفاصيل التمرين - ملاعب</title>
+<meta name="description" content="تفاصيل التمرين: النوع، المكان، والوقت — سجّل على ملاعب.">
 <link rel="preconnect" href="https://uijijqkbctemcfdzoxlg.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20270101-logo-clamp">
+<link rel="stylesheet" href="../css/bottom-bar.css">
+<link rel="icon" href="favicon-192.png?v=20270101" type="image/png">
+<link rel="apple-touch-icon" href="favicon-192.png?v=20270101">
 </head>
-<body>
+<body class="saaha-malaab saaha-sec-malaab">
 
 <div id="siteHeader"></div>
 
@@ -21,13 +24,13 @@
 <div id="siteFooter"></div>
 
 
-<script src="site-core.js"></script>
-<script src="data.js"></script>
-<script src="detail-core.js"></script>
+<script src="site-core.js?v=20261231-full"></script>
+<script src="data.js?v=20261231-full"></script>
+<script src="detail-core.js?v=20261231-full"></script>
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/supabase-client.js"></script>
-<script src="malaabak-api.js"></script>
-<script src="data-bridge.js"></script>
+<script src="malaabak-api.js?v=20261231-full"></script>
+<script src="data-bridge.js?v=20261231-full"></script>
 <script src="../js/meta-pixel.js"></script>
 <script src="../js/consent-banner.js"></script>
 <script src="../js/site-stats.js"></script>
@@ -42,7 +45,7 @@
   const t = DetailCore.fromQuery(approved);
   if (!t) { document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex">'); root.innerHTML = DetailCore.notFoundHTML("training.html", "رجوع للتمارين"); return; }
 
-  document.title = `${t.title} - ملعبك`;
+  document.title = `${t.title} - ملاعب`;
   document.getElementById('canonicalLink').href = location.origin + location.pathname + '?id=' + encodeURIComponent(t.id);
 
   /* Meta Pixel — ViewContent + أزرار التواصل. wireContactLinks شغّالة بالـdelegation
@@ -55,22 +58,22 @@
   };
   window.MetaPixel?.viewContent({ ..._mpCtx, name: t.title, price: t.fee });
   window.MetaPixel?.wireContactLinks(document, _mpCtx);
-  const isFull = t.participants >= t.maxParticipants;
-  const spots = Math.max(0, t.maxParticipants - t.participants);
-  const pct = Math.round((t.participants / t.maxParticipants) * 100);
+  const isFull = Number(t.maxParticipants) > 0 && Number(t.participants || 0) >= Number(t.maxParticipants);
+  const spots = Number(t.maxParticipants) > 0 ? Math.max(0, Number(t.maxParticipants) - Number(t.participants || 0)) : null;
+  const pct = Number(t.maxParticipants) > 0 ? Math.min(100, Math.round((Number(t.participants || 0) / Number(t.maxParticipants)) * 100)) : 0;
   const near = DetailCore.related(t, approved);
 
   const nearHTML = near.map((x) => {
-    const full = x.participants >= x.maxParticipants;
+    const full = Number(x.maxParticipants) > 0 && Number(x.participants || 0) >= Number(x.maxParticipants);
     return `
       <a href="training-detail.html?id=${x.id}" class="venue-card">
-        <div class="venue-card-image"><span class="venue-card-emoji">${x.image}</span><span class="venue-card-badge${full ? " unavailable" : ""}">${full ? "مكتمل" : x.dateLabel}</span></div>
+        <div class="venue-card-image"><span class="venue-card-emoji">${x.image}</span>${(full || x.dateLabel) ? `<span class="venue-card-badge${full ? " unavailable" : ""}">${full ? "مكتمل" : x.dateLabel}</span>` : ""}</div>
         <div class="venue-card-body">
           <div class="venue-card-title-row"><h3>${x.title}</h3><span class="badge">${x.type}</span></div>
           <p class="muted">${x.venueName} - ${x.city}</p>
-          <p class="muted">${x.day} · ${x.time}</p>
+          ${(x.day || x.time) ? `<p class="muted">${[x.day, x.time].filter(Boolean).join(" · ")}</p>` : ""}
           <div class="venue-card-footer">
-            <span class="price">${x.fee.toLocaleString("en-US")} ل.س</span>
+            <span class="price">${Number(x.fee) > 0 ? Number(x.fee).toLocaleString("en-US") + " ل.س" : "مجاني"}</span>
             <span class="btn btn-primary">التفاصيل</span>
           </div>
         </div>
@@ -86,8 +89,8 @@
           <h1>${t.title}</h1>
           <span class="detail-rating-badge">${t.type}</span>
         </div>
-        <p class="detail-sport">مع المدرب ${t.coach}</p>
-        <p class="detail-address">📍 ${t.venueName} - ${t.governorate} · ${t.city}<br>🗓️ ${t.day} · ${t.dateLabel}<br>🕐 ${t.time} (${t.period})</p>
+        ${t.coach ? `<p class="detail-sport">مع المدرب ${t.coach}</p>` : ""}
+        <p class="detail-address">📍 ${[t.venueName, t.governorate, t.city].filter(Boolean).join(" - ")}${(t.day || t.dateLabel) ? `<br>🗓️ ${[t.day, t.dateLabel].filter(Boolean).join(" · ")}` : ""}${t.time ? `<br>🕐 ${t.time}${t.period ? ` (${t.period})` : ""}` : ""}</p>
         <div class="detail-actions">
           <a href="#join" class="btn btn-primary">${isFull ? "التمرين مكتمل" : "سجّل الآن"}</a>
           <button type="button" class="btn btn-outline" id="shareBtn">مشاركة</button>
@@ -99,25 +102,25 @@
     </div>
 
     ${DetailCore.specsHTML([
-      { icon: "🏅", label: "نوع التمرين", value: t.type },
-      { icon: "🧑‍🏫", label: "المدرب", value: t.coach },
-      { icon: "👥", label: "المشاركين", value: `${t.participants}/${t.maxParticipants}` },
-      { icon: "⏰", label: "التوقيت", value: t.period },
-      { icon: "💰", label: "الرسوم", value: `${t.fee.toLocaleString("en-US")}` },
-    ])}
+      t.type ? { icon: "🏅", label: "نوع التمرين", value: t.type } : null,
+      t.coach ? { icon: "🧑‍🏫", label: "المدرب", value: t.coach } : null,
+      Number(t.maxParticipants) > 0 ? { icon: "👥", label: "المشاركين", value: `${Number(t.participants || 0)}/${t.maxParticipants}` } : null,
+      t.period ? { icon: "⏰", label: "التوقيت", value: t.period } : null,
+      { icon: "💰", label: "الرسوم", value: Number(t.fee) > 0 ? `${Number(t.fee).toLocaleString("en-US")}` : "مجاني" },
+    ].filter(Boolean))}
 
     <div class="detail-body">
       <div class="detail-col-main">
         <div class="detail-panel" id="join">
           <h3>التسجيل بالتمرين</h3>
-          <div class="review-bar-row" style="margin-bottom:0.6em;">
-            <span>${t.participants}/${t.maxParticipants} مشارك</span>
+          ${Number(t.maxParticipants) > 0 ? `<div class="review-bar-row" style="margin-bottom:0.6em;">
+            <span>${Number(t.participants || 0)}/${t.maxParticipants} مشارك</span>
             <span class="review-bar"><span class="review-bar-fill" style="width:${pct}%"></span></span>
             <span>${isFull ? "مكتمل" : `باقي ${spots}`}</span>
-          </div>
+          </div>` : ""}
           <p class="muted" style="font-size:0.85em;line-height:1.8;">
-            تمرين ${t.type} مع المدرب ${t.coach} على ${t.venueName}، ${t.day} ${t.dateLabel} (${t.time}).
-            الرسوم ${t.fee.toLocaleString("en-US")} ل.س.
+            تمرين ${t.type}${t.coach ? ` مع المدرب ${t.coach}` : ""}${t.venueName ? ` على ${t.venueName}` : ""}${(t.day || t.dateLabel) ? `، ${[t.day, t.dateLabel].filter(Boolean).join(" ")}` : ""}${t.time ? ` (${t.time})` : ""}.
+            ${Number(t.fee) > 0 ? `الرسوم ${Number(t.fee).toLocaleString("en-US")} ل.س.` : "المشاركة مجانية."}
           </p>
           <button type="button" class="btn btn-primary" id="joinBtn"${isFull ? " disabled" : ""} style="display:block;width:100%;margin-top:0.9em;">${isFull ? "التمرين مكتمل" : "سجّل بالتمرين"}</button>
           <p class="muted" id="joinHint" style="font-size:0.78em;text-align:center;margin-top:0.5em;">${isFull ? "ما في أماكن متاحة حالياً." : "التسجيل الفعلي بده تسجيل دخول وربط بالباك إند."}</p>
@@ -127,11 +130,10 @@
         <div class="detail-panel">
           <h3>عن التمرين</h3>
           <p class="muted" style="font-size:0.85em;line-height:1.8;">
-            جلسة ${t.type} موجّهة، بإشراف ${t.coach}. مناسبة لمن يريد التطوّر ضمن مجموعة منظّمة
-            بتوقيت ${t.period}.
+            جلسة ${t.type}${t.coach ? ` بإشراف ${t.coach}` : ""}${t.period ? ` بتوقيت ${t.period}` : ""}.
           </p>
         </div>
-        ${DetailCore.mapPanelHTML(`${t.venueName} - ${t.governorate} · ${t.city}`)}
+        ${(Number.isFinite(Number(t.lat)) && Number.isFinite(Number(t.lng)) && (Number(t.lat) || Number(t.lng))) ? DetailCore.mapPanelHTML([t.venueName, t.governorate, t.city].filter(Boolean).join(" - "), t.lat, t.lng) : ""}
       </div>
     </div>
 
@@ -158,12 +160,13 @@
           joinBtn.textContent = "✓ مسجّل بالفعل"; joinHint.textContent = "أنت مسجّل بهذا التمرين.";
         } else {
           joinBtn.disabled = false; joinBtn.textContent = "سجّل بالتمرين";
-          joinHint.textContent = "تعذّر التسجيل: " + err.message;
+          joinHint.textContent = "تعذّر إرسال الطلب هلق. حاول مرة تانية بعد شوي.";
         }
       }
     });
   }
 })();
 </script>
+<script src="../js/feedback.js"></script>
 </body>
 </html>

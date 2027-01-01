@@ -1,11 +1,13 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<link rel="icon" href="favicon-192.png?v=20270101" type="image/png">
+<link rel="apple-touch-icon" href="favicon-192.png?v=20270101">
 <link rel="canonical" href="https://saaha.net/tourism/regions.html">
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>المناطق | ساحة سياحة — اكتشف كل محافظة</title>
+<title>السياحة حسب المحافظة في سوريا | ساحة سياحة</title>
 <meta name="description" content="استكشف الأماكن السياحية حسب المحافظة والمنطقة: دمشق، ريف دمشق، حلب، حمص، حماة، اللاذقية، طرطوس، والمزيد.">
 <meta name="keywords" content="مناطق سياحية سوريا, محافظات سوريا, دليل مناطق, ساحة سياحة">
 <link rel="preconnect" href="https://uijijqkbctemcfdzoxlg.supabase.co" crossorigin>
@@ -13,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20270101-logo-spacing2">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" media="print" onload="this.media=&#39;all&#39;">
 <meta name="color-scheme" content="light dark">
 <style>
@@ -134,8 +136,9 @@
     .r-page-btn{font-size:2.8vw;padding:6px 10px;}
   }
 </style>
+<link rel="stylesheet" href="../css/bottom-bar.css?v=20261231-full">
 </head>
-<body>
+<body class="saaha-tourism saaha-sec-tourism">
 
 
 <header class="t-header">
@@ -153,7 +156,7 @@
       <a href="profile.html">المفضلة</a>
     </nav>
     <div class="t-header-right">
-      <button type="button" class="t-lang" id="langToggle"></button>
+      <button type="button" class="t-lang" id="langToggle" hidden aria-hidden="true" tabindex="-1"></button>
       <a href="profile.html" class="t-avatar" aria-label="حسابي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></a>
     </div>
   </div>
@@ -162,7 +165,7 @@
 <div class="r-wrap">
   <div class="r-toolbar">
     <div>
-      <h1>استكشف المناطق</h1>
+      <h1>السياحة حسب المحافظة</h1>
       <p>أماكن سياحية حسب المنطقة</p>
     </div>
     <div class="r-gov">
@@ -197,7 +200,7 @@
   </div>
 </div>
 
-<div class="saaha-portal"><div class="orbit"><div class="orbit-row"><a class="oside k-ads" href="../ads.html"><span class="oic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9.5A1.5 1.5 0 0 1 5.5 8H8l6-3.6a1 1 0 0 1 1.5.86v13.5A1 1 0 0 1 14 19.6L8 16H5.5A1.5 1.5 0 0 1 4 14.5z"/><path d="M17 9.2a4 4 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div class="otxt"><div class="onm">اعلانات</div><div class="ods">كل شيء جميل يبدأ من عنا</div></div><span class="ochev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></a><span class="oconn"><i class="cdot" style="background:#2540d0"></i></span><div class="ocenter"><div class="odisc">ساحة</div></div><span class="oconn"><i class="cdot" style="background:#16803c"></i></span><a class="oside k-sport" href="../malaab/index.html"><span class="ochev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span><div class="otxt"><div class="onm">ملعبك</div><div class="ods">صاحب موهبة أو رياضي</div></div><span class="oic"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="14.2" cy="3.7" r="1.9"/><path d="M12.4 6 8.6 7.7 5 9l.6 1.9 3.9-1.4 1-.6-.7 2.8-3.2 4.3 1.6 1.1 2.7-3.4 1.1 3 1.7-.5-1.2-3.2.9-1.3 1.9 2.4 2.6-.6-2.2-3.2-1.3-2.6 2-1.1z"/><circle cx="18.6" cy="19" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span></a></div></div></div>
+<div class="saaha-portal"><div class="orbit"><div class="orbit-row"><a class="oside k-ads" href="../ads/ads.html"><span class="oic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9.5A1.5 1.5 0 0 1 5.5 8H8l6-3.6a1 1 0 0 1 1.5.86v13.5A1 1 0 0 1 14 19.6L8 16H5.5A1.5 1.5 0 0 1 4 14.5z"/><path d="M17 9.2a4 4 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div class="otxt"><div class="onm">اعلانات</div><div class="ods">كل شيء جميل يبدأ من عنا</div></div><span class="ochev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></a><span class="oconn"><i class="cdot" style="background:#2540d0"></i></span><div class="ocenter"><div class="odisc">ساحة</div></div><span class="oconn"><i class="cdot" style="background:#16803c"></i></span><a class="oside k-sport" href="../malaab/index.html"><span class="ochev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span><div class="otxt"><div class="onm">ملاعب</div><div class="ods">صاحب موهبة أو رياضي</div></div><span class="oic"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="14.2" cy="3.7" r="1.9"/><path d="M12.4 6 8.6 7.7 5 9l.6 1.9 3.9-1.4 1-.6-.7 2.8-3.2 4.3 1.6 1.1 2.7-3.4 1.1 3 1.7-.5-1.2-3.2.9-1.3 1.9 2.4 2.6-.6-2.2-3.2-1.3-2.6 2-1.1z"/><circle cx="18.6" cy="19" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span></a></div></div></div>
   <footer class="t-footer">
   <div class="t-footer-top">
    <div class="t-cats-wrap-width">
@@ -210,45 +213,28 @@
       <a href="https://www.youtube.com/@saahasyria" target="_blank" rel="noopener" aria-label="يوتيوب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9A28 28 0 0 0 2 12a28 28 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9A28 28 0 0 0 22 12a28 28 0 0 0-.4-4.8ZM10 15V9l5.2 3-5.2 3Z"/></svg></a>
     </div>
     <div class="t-footer-links">
-      <a href="index.html">من نحن</a>
-      <a href="../contact.html">اتصل بنا</a>
-      <a href="../faq.html">الأسئلة الشائعة</a>
-      <a href="../privacy.html">سياسة الخصوصية</a>
-      <a href="../terms.html">الشروط والأحكام</a>
+      <a href="../home/about.html">من نحن</a>
+      <a href="../home/contact.html">اتصل بنا</a>
+      <a href="../home/faq.html">الأسئلة الشائعة</a>
+      <a href="../home/privacy.html">سياسة الخصوصية</a>
+      <a href="../home/terms.html">الشروط والأحكام</a>
     </div>
    </div>
    </div>
    </div>
   </div>
-    <div class="saaha-copy-wrap"><div class="saaha-copy"><a class="saaha-copy-name" href="../index.html" style="text-decoration:none;color:inherit;">ساحة — 2026</a><span class="saaha-copy-slogan">كل شي جميل بيبدا من ساحة</span></div></div>
+    <div class="tourism-copy-wrap"><div class="tourism-copy"><a class="tourism-copy-name" href="../home/index.html" style="text-decoration:none;color:inherit;">ساحة — 2026</a><span class="tourism-copy-slogan">كل شي جميل بيبدا من ساحة</span></div></div>
 </footer>
 
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/supabase-client.js"></script>
 <script src="places-data.js"></script>
-<script src="helpers.js"></script>
+<script src="helpers.js?v=20261231-full"></script>
 <script src="header-auth.js"></script>
 <script src="../js/meta-pixel.js"></script>
 <script src="../js/consent-banner.js"></script>
 <script src="../js/site-stats.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script>
-  (async function(){
-    var btn = document.getElementById('langToggle');
-    if(!btn) return;
-    var lang = (navigator.language || 'ar').toLowerCase().indexOf('en') === 0 ? 'en' : 'ar';
-    function apply(){
-      document.documentElement.setAttribute('lang', lang);
-      document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-      btn.textContent = lang === 'ar' ? 'عربي' : 'English';
-    }
-    apply();
-    btn.addEventListener('click', function(){
-      lang = lang === 'ar' ? 'en' : 'ar';
-      apply();
-    });
-  })();
-</script>
 
 <script>
   // async لأن جوّاتها await على tourismGetPlaces(). بلاها المتصفّح بيرفض
@@ -261,145 +247,145 @@
     var REGIONS_DATA = {
   "دمشق": {
     "areas": [
-      {"key":"alalki","name":"العالكي","count":198,"lat":33.511,"lng":36.307,"image":"place-hamidiyah.jpg"},
-      {"key":"mazzeh","name":"المزة","count":156,"lat":33.505,"lng":36.254,"image":"area-mazzeh.jpg"},
-      {"key":"qods","name":"القدس","count":154,"lat":33.484,"lng":36.298,"image":"area-night.jpg"},
-      {"key":"shaalan","name":"الشعلان","count":143,"lat":33.517,"lng":36.295,"image":"area-shaalan.jpg"},
-      {"key":"salhiyeh","name":"الصالحية","count":112,"lat":33.523,"lng":36.298,"image":"area-mazzeh.jpg"},
-      {"key":"muhajireen","name":"المهاجرين","count":98,"lat":33.528,"lng":36.290,"image":"area-shaalan.jpg"}
+      {"key":"alalki","name":"العالكي","lat":33.511,"lng":36.307,"image":"place-hamidiyah.jpg"},
+      {"key":"mazzeh","name":"المزة","lat":33.505,"lng":36.254,"image":"area-mazzeh.jpg"},
+      {"key":"qods","name":"القدس","lat":33.484,"lng":36.298,"image":"area-night.jpg"},
+      {"key":"shaalan","name":"الشعلان","lat":33.517,"lng":36.295,"image":"area-shaalan.jpg"},
+      {"key":"salhiyeh","name":"الصالحية","lat":33.523,"lng":36.298,"image":"area-mazzeh.jpg"},
+      {"key":"muhajireen","name":"المهاجرين","lat":33.528,"lng":36.290,"image":"area-shaalan.jpg"}
     ]
   },
   "ريف دمشق": {
     "areas": [
-      {"key":"douma","name":"دوما","count":187,"lat":33.573,"lng":36.402,"image":"area-douma.jpg"},
-      {"key":"daraya","name":"داريا","count":143,"lat":33.458,"lng":36.235,"image":"area-daraya.jpg"},
-      {"key":"zabadani","name":"الزبداني","count":121,"lat":33.725,"lng":36.108,"image":"area-zabadani.jpg"},
-      {"key":"bloudan","name":"بلودان","count":98,"lat":33.745,"lng":36.136,"image":"area-bloudan.jpg"},
-      {"key":"saidnaya","name":"صيدنايا","count":156,"lat":33.699,"lng":36.363,"image":"area-saidnaya.jpg"},
-      {"key":"maaloula","name":"معلولا","count":178,"lat":33.849,"lng":36.545,"image":"area-maaloula.jpg"},
-      {"key":"yabroud","name":"يبرود","count":89,"lat":33.967,"lng":36.657,"image":"area-yabroud.jpg"}
+      {"key":"douma","name":"دوما","lat":33.573,"lng":36.402,"image":"area-douma.jpg"},
+      {"key":"daraya","name":"داريا","lat":33.458,"lng":36.235,"image":"area-daraya.jpg"},
+      {"key":"zabadani","name":"الزبداني","lat":33.725,"lng":36.108,"image":"area-zabadani.jpg"},
+      {"key":"bloudan","name":"بلودان","lat":33.745,"lng":36.136,"image":"area-bloudan.jpg"},
+      {"key":"saidnaya","name":"صيدنايا","lat":33.699,"lng":36.363,"image":"area-saidnaya.jpg"},
+      {"key":"maaloula","name":"معلولا","lat":33.849,"lng":36.545,"image":"area-maaloula.jpg"},
+      {"key":"yabroud","name":"يبرود","lat":33.967,"lng":36.657,"image":"area-yabroud.jpg"}
     ]
   },
   "حلب": {
     "areas": [
-      {"key":"aziziyeh","name":"العزيزية","count":142,"lat":36.1988,"lng":37.1590,"image":"area-aleppo-aziziyeh.jpg"},
-      {"key":"jamiliyeh","name":"الجميلية","count":118,"lat":36.1965,"lng":37.1520,"image":"area-aleppo-jamiliyeh.jpg"},
-      {"key":"jdeideh","name":"الجديدة","count":210,"lat":36.2036,"lng":37.1567,"image":"area-aleppo-jdeideh.jpg"},
-      {"key":"sabbahrat","name":"السبع بحرات","count":165,"lat":36.1998,"lng":37.1602,"image":"area-aleppo-sabbahrat.jpg"},
-      {"key":"salaheddine","name":"صلاح الدين","count":132,"lat":36.1793,"lng":37.1354,"image":"area-aleppo-salaheddine.jpg"},
-      {"key":"ansari","name":"الأنصاري","count":95,"lat":36.1780,"lng":37.1650,"image":"area-aleppo-ansari.jpg"},
-      {"key":"furqan","name":"الفرقان","count":88,"lat":36.2100,"lng":37.1450,"image":"area-aleppo-furqan.jpg"}
+      {"key":"aziziyeh","name":"العزيزية","lat":36.1988,"lng":37.1590,"image":"area-aleppo-aziziyeh.jpg"},
+      {"key":"jamiliyeh","name":"الجميلية","lat":36.1965,"lng":37.1520,"image":"area-aleppo-jamiliyeh.jpg"},
+      {"key":"jdeideh","name":"الجديدة","lat":36.2036,"lng":37.1567,"image":"area-aleppo-jdeideh.jpg"},
+      {"key":"sabbahrat","name":"السبع بحرات","lat":36.1998,"lng":37.1602,"image":"area-aleppo-sabbahrat.jpg"},
+      {"key":"salaheddine","name":"صلاح الدين","lat":36.1793,"lng":37.1354,"image":"area-aleppo-salaheddine.jpg"},
+      {"key":"ansari","name":"الأنصاري","lat":36.1780,"lng":37.1650,"image":"area-aleppo-ansari.jpg"},
+      {"key":"furqan","name":"الفرقان","lat":36.2100,"lng":37.1450,"image":"area-aleppo-furqan.jpg"}
     ]
   },
   "حمص": {
     "areas": [
-      {"key":"hamidiyah-homs","name":"الحميدية","count":176,"lat":34.7305,"lng":36.7160,"image":"area-homs-hamidiyah.jpg"},
-      {"key":"babhoud","name":"باب هود","count":102,"lat":34.7350,"lng":36.7100,"image":"area-homs-babhoud.jpg"},
-      {"key":"waer","name":"الوعر","count":134,"lat":34.7450,"lng":36.6650,"image":"area-homs-waer.jpg"},
-      {"key":"babaamr","name":"بابا عمرو","count":87,"lat":34.7080,"lng":36.6850,"image":"area-homs-babaamr.jpg"},
-      {"key":"khalidiyeh","name":"الخالدية","count":121,"lat":34.7280,"lng":36.7020,"image":"area-homs-khalidiyeh.jpg"},
-      {"key":"babdreeb","name":"باب دريب","count":96,"lat":34.7360,"lng":36.7180,"image":"area-homs-babdreeb.jpg"},
-      {"key":"akrama","name":"عكرمة","count":79,"lat":34.7150,"lng":36.7250,"image":"area-homs-akrama.jpg"}
+      {"key":"hamidiyah-homs","name":"الحميدية","lat":34.7305,"lng":36.7160,"image":"area-homs-hamidiyah.jpg"},
+      {"key":"babhoud","name":"باب هود","lat":34.7350,"lng":36.7100,"image":"area-homs-babhoud.jpg"},
+      {"key":"waer","name":"الوعر","lat":34.7450,"lng":36.6650,"image":"area-homs-waer.jpg"},
+      {"key":"babaamr","name":"بابا عمرو","lat":34.7080,"lng":36.6850,"image":"area-homs-babaamr.jpg"},
+      {"key":"khalidiyeh","name":"الخالدية","lat":34.7280,"lng":36.7020,"image":"area-homs-khalidiyeh.jpg"},
+      {"key":"babdreeb","name":"باب دريب","lat":34.7360,"lng":36.7180,"image":"area-homs-babdreeb.jpg"},
+      {"key":"akrama","name":"عكرمة","lat":34.7150,"lng":36.7250,"image":"area-homs-akrama.jpg"}
     ]
   },
   "حماة": {
     "areas": [
-      {"key":"hader","name":"الحاضر","count":145,"lat":35.1280,"lng":36.7550,"image":"area-hama-hader.jpg"},
-      {"key":"babqibli","name":"باب قبلي","count":110,"lat":35.1300,"lng":36.7480,"image":"area-hama-babqibli.jpg"},
-      {"key":"alaliyat","name":"العليليات","count":88,"lat":35.1400,"lng":36.7600,"image":"area-hama-alaliyat.jpg"},
-      {"key":"jarajima","name":"الجراجمة","count":76,"lat":35.1250,"lng":36.7650,"image":"area-hama-jarajima.jpg"},
-      {"key":"souq-hama","name":"السوق","count":132,"lat":35.1330,"lng":36.7520,"image":"area-hama-souq.jpg"},
-      {"key":"oldtown-hama","name":"المدينة القديمة (النواعير)","count":198,"lat":35.1322,"lng":36.7540,"image":"area-hama-oldtown.jpg"}
+      {"key":"hader","name":"الحاضر","lat":35.1280,"lng":36.7550,"image":"area-hama-hader.jpg"},
+      {"key":"babqibli","name":"باب قبلي","lat":35.1300,"lng":36.7480,"image":"area-hama-babqibli.jpg"},
+      {"key":"alaliyat","name":"العليليات","lat":35.1400,"lng":36.7600,"image":"area-hama-alaliyat.jpg"},
+      {"key":"jarajima","name":"الجراجمة","lat":35.1250,"lng":36.7650,"image":"area-hama-jarajima.jpg"},
+      {"key":"souq-hama","name":"السوق","lat":35.1330,"lng":36.7520,"image":"area-hama-souq.jpg"},
+      {"key":"oldtown-hama","name":"المدينة القديمة (النواعير)","lat":35.1322,"lng":36.7540,"image":"area-hama-oldtown.jpg"}
     ]
   },
   "اللاذقية": {
     "areas": [
-      {"key":"ziraa","name":"الزراعة","count":132,"lat":35.5250,"lng":35.7850,"image":"area-lat-ziraa.jpg"},
-      {"key":"sulaibeh","name":"الصليبة","count":98,"lat":35.5200,"lng":35.7800,"image":"area-lat-sulaibeh.jpg"},
-      {"key":"sheikhdaher","name":"الشيخ ضاهر","count":145,"lat":35.5280,"lng":35.7830,"image":"area-lat-sheikhdaher.jpg"},
-      {"key":"ramljanoubi","name":"الرمل الجنوبي","count":176,"lat":35.5100,"lng":35.7750,"image":"area-lat-ramljanoubi.jpg"},
-      {"key":"ramlshamali","name":"الرمل الشمالي","count":121,"lat":35.5400,"lng":35.7900,"image":"area-lat-ramlshamali.jpg"},
-      {"key":"ashrafieh-lattakia","name":"الأشرفية","count":88,"lat":35.5350,"lng":35.8000,"image":"area-lat-ashrafieh.jpg"},
-      {"key":"tishreen","name":"تشرين","count":102,"lat":35.5450,"lng":35.8100,"image":"area-lat-tishreen.jpg"}
+      {"key":"ziraa","name":"الزراعة","lat":35.5250,"lng":35.7850,"image":"area-lat-ziraa.jpg"},
+      {"key":"sulaibeh","name":"الصليبة","lat":35.5200,"lng":35.7800,"image":"area-lat-sulaibeh.jpg"},
+      {"key":"sheikhdaher","name":"الشيخ ضاهر","lat":35.5280,"lng":35.7830,"image":"area-lat-sheikhdaher.jpg"},
+      {"key":"ramljanoubi","name":"الرمل الجنوبي","lat":35.5100,"lng":35.7750,"image":"area-lat-ramljanoubi.jpg"},
+      {"key":"ramlshamali","name":"الرمل الشمالي","lat":35.5400,"lng":35.7900,"image":"area-lat-ramlshamali.jpg"},
+      {"key":"ashrafieh-lattakia","name":"الأشرفية","lat":35.5350,"lng":35.8000,"image":"area-lat-ashrafieh.jpg"},
+      {"key":"tishreen","name":"تشرين","lat":35.5450,"lng":35.8100,"image":"area-lat-tishreen.jpg"}
     ]
   },
   "طرطوس": {
     "areas": [
-      {"key":"corniche-tartus","name":"الكورنيش","count":165,"lat":34.8850,"lng":35.8800,"image":"area-tartus-corniche.jpg"},
-      {"key":"hamidiyah-tartus","name":"الحميدية","count":112,"lat":34.8900,"lng":35.8850,"image":"area-tartus-hamidiyah.jpg"},
-      {"key":"ziraa-tartus","name":"الزراعة","count":87,"lat":34.8950,"lng":35.8900,"image":"area-tartus-ziraa.jpg"},
-      {"key":"arwad","name":"أرواد","count":143,"lat":34.8517,"lng":35.8567,"image":"area-tartus-arwad.jpg"},
-      {"key":"sinaa-tartus","name":"الصناعة","count":76,"lat":34.9000,"lng":35.8950,"image":"area-tartus-sinaa.jpg"},
-      {"key":"sheikhsaad-tartus","name":"الشيخ سعد","count":94,"lat":34.8800,"lng":35.8750,"image":"area-tartus-sheikhsaad.jpg"}
+      {"key":"corniche-tartus","name":"الكورنيش","lat":34.8850,"lng":35.8800,"image":"area-tartus-corniche.jpg"},
+      {"key":"hamidiyah-tartus","name":"الحميدية","lat":34.8900,"lng":35.8850,"image":"area-tartus-hamidiyah.jpg"},
+      {"key":"ziraa-tartus","name":"الزراعة","lat":34.8950,"lng":35.8900,"image":"area-tartus-ziraa.jpg"},
+      {"key":"arwad","name":"أرواد","lat":34.8517,"lng":35.8567,"image":"area-tartus-arwad.jpg"},
+      {"key":"sinaa-tartus","name":"الصناعة","lat":34.9000,"lng":35.8950,"image":"area-tartus-sinaa.jpg"},
+      {"key":"sheikhsaad-tartus","name":"الشيخ سعد","lat":34.8800,"lng":35.8750,"image":"area-tartus-sheikhsaad.jpg"}
     ]
   },
   "إدلب": {
     "areas": [
-      {"key":"idlib-city","name":"مدينة إدلب","count":121,"lat":35.9306,"lng":36.6339,"image":"area-idlib-city.jpg"},
-      {"key":"maarat-numan","name":"معرة النعمان","count":98,"lat":35.6440,"lng":36.6789,"image":"area-idlib-maarat.jpg"},
-      {"key":"ariha","name":"أريحا","count":76,"lat":35.8128,"lng":36.6072,"image":"area-idlib-ariha.jpg"},
-      {"key":"saraqib","name":"سراقب","count":65,"lat":35.8656,"lng":36.7981,"image":"area-idlib-saraqib.jpg"},
-      {"key":"jisr-shughur","name":"جسر الشغور","count":89,"lat":35.8144,"lng":36.3197,"image":"area-idlib-jisr.jpg"},
-      {"key":"binnish","name":"بنش","count":58,"lat":35.9639,"lng":36.7128,"image":"area-idlib-binnish.jpg"}
+      {"key":"idlib-city","name":"مدينة إدلب","lat":35.9306,"lng":36.6339,"image":"area-idlib-city.jpg"},
+      {"key":"maarat-numan","name":"معرة النعمان","lat":35.6440,"lng":36.6789,"image":"area-idlib-maarat.jpg"},
+      {"key":"ariha","name":"أريحا","lat":35.8128,"lng":36.6072,"image":"area-idlib-ariha.jpg"},
+      {"key":"saraqib","name":"سراقب","lat":35.8656,"lng":36.7981,"image":"area-idlib-saraqib.jpg"},
+      {"key":"jisr-shughur","name":"جسر الشغور","lat":35.8144,"lng":36.3197,"image":"area-idlib-jisr.jpg"},
+      {"key":"binnish","name":"بنش","lat":35.9639,"lng":36.7128,"image":"area-idlib-binnish.jpg"}
     ]
   },
   "درعا": {
     "areas": [
-      {"key":"daraa-balad","name":"درعا البلد","count":143,"lat":32.6189,"lng":36.1021,"image":"area-daraa-balad.jpg"},
-      {"key":"daraa-mahatta","name":"درعا المحطة","count":98,"lat":32.6250,"lng":36.1080,"image":"area-daraa-mahatta.jpg"},
-      {"key":"tafas","name":"طفس","count":65,"lat":32.7333,"lng":36.0667,"image":"area-daraa-tafas.jpg"},
-      {"key":"sanamayn","name":"الصنمين","count":87,"lat":33.0667,"lng":36.1833,"image":"area-daraa-sanamayn.jpg"},
-      {"key":"bosra","name":"بصرى الشام","count":176,"lat":32.5169,"lng":36.4806,"image":"area-daraa-bosra.jpg"},
-      {"key":"nawa","name":"نوى","count":72,"lat":32.8886,"lng":36.0439,"image":"area-daraa-nawa.jpg"}
+      {"key":"daraa-balad","name":"درعا البلد","lat":32.6189,"lng":36.1021,"image":"area-daraa-balad.jpg"},
+      {"key":"daraa-mahatta","name":"درعا المحطة","lat":32.6250,"lng":36.1080,"image":"area-daraa-mahatta.jpg"},
+      {"key":"tafas","name":"طفس","lat":32.7333,"lng":36.0667,"image":"area-daraa-tafas.jpg"},
+      {"key":"sanamayn","name":"الصنمين","lat":33.0667,"lng":36.1833,"image":"area-daraa-sanamayn.jpg"},
+      {"key":"bosra","name":"بصرى الشام","lat":32.5169,"lng":36.4806,"image":"area-daraa-bosra.jpg"},
+      {"key":"nawa","name":"نوى","lat":32.8886,"lng":36.0439,"image":"area-daraa-nawa.jpg"}
     ]
   },
   "السويداء": {
     "areas": [
-      {"key":"suwayda-city","name":"مدينة السويداء","count":165,"lat":32.7000,"lng":36.5667,"image":"area-suwayda-city.jpg"},
-      {"key":"shahba","name":"شهبا","count":121,"lat":32.8531,"lng":36.6297,"image":"area-suwayda-shahba.jpg"},
-      {"key":"salkhad","name":"صلخد","count":98,"lat":32.4919,"lng":36.7047,"image":"area-suwayda-salkhad.jpg"},
-      {"key":"qariya","name":"القريا","count":65,"lat":32.7500,"lng":36.6500,"image":"area-suwayda-qariya.jpg"},
-      {"key":"urman","name":"عرمان","count":58,"lat":32.6500,"lng":36.5500,"image":"area-suwayda-urman.jpg"},
-      {"key":"kafr","name":"الكفر","count":72,"lat":32.7200,"lng":36.5800,"image":"area-suwayda-kafr.jpg"}
+      {"key":"suwayda-city","name":"مدينة السويداء","lat":32.7000,"lng":36.5667,"image":"area-suwayda-city.jpg"},
+      {"key":"shahba","name":"شهبا","lat":32.8531,"lng":36.6297,"image":"area-suwayda-shahba.jpg"},
+      {"key":"salkhad","name":"صلخد","lat":32.4919,"lng":36.7047,"image":"area-suwayda-salkhad.jpg"},
+      {"key":"qariya","name":"القريا","lat":32.7500,"lng":36.6500,"image":"area-suwayda-qariya.jpg"},
+      {"key":"urman","name":"عرمان","lat":32.6500,"lng":36.5500,"image":"area-suwayda-urman.jpg"},
+      {"key":"kafr","name":"الكفر","lat":32.7200,"lng":36.5800,"image":"area-suwayda-kafr.jpg"}
     ]
   },
   "القنيطرة": {
     "areas": [
-      {"key":"quneitra-old","name":"مدينة القنيطرة القديمة","count":45,"lat":33.1263,"lng":35.8244,"image":"area-qun-old.jpg"},
-      {"key":"khan-arnabah","name":"خان أرنبة","count":38,"lat":33.1500,"lng":35.8600,"image":"area-qun-khanarnabah.jpg"},
-      {"key":"jabata-khashab","name":"جباتا الخشب","count":34,"lat":33.0900,"lng":35.8100,"image":"area-qun-jabata.jpg"},
-      {"key":"mashara","name":"مسحرة","count":30,"lat":33.2000,"lng":35.8300,"image":"area-qun-mashara.jpg"},
-      {"key":"wasit","name":"واسط","count":28,"lat":33.1700,"lng":35.9000,"image":"area-qun-wasit.jpg"}
+      {"key":"quneitra-old","name":"مدينة القنيطرة القديمة","lat":33.1263,"lng":35.8244,"image":"area-qun-old.jpg"},
+      {"key":"khan-arnabah","name":"خان أرنبة","lat":33.1500,"lng":35.8600,"image":"area-qun-khanarnabah.jpg"},
+      {"key":"jabata-khashab","name":"جباتا الخشب","lat":33.0900,"lng":35.8100,"image":"area-qun-jabata.jpg"},
+      {"key":"mashara","name":"مسحرة","lat":33.2000,"lng":35.8300,"image":"area-qun-mashara.jpg"},
+      {"key":"wasit","name":"واسط","lat":33.1700,"lng":35.9000,"image":"area-qun-wasit.jpg"}
     ]
   },
   "دير الزور": {
     "areas": [
-      {"key":"dez-city","name":"مدينة دير الزور","count":154,"lat":35.3359,"lng":40.1408,"image":"area-dez-city.jpg"},
-      {"key":"mayadin","name":"الميادين","count":87,"lat":35.0136,"lng":40.4506,"image":"area-dez-mayadin.jpg"},
-      {"key":"bukamal","name":"البوكمال","count":76,"lat":34.4506,"lng":40.9169,"image":"area-dez-bukamal.jpg"},
-      {"key":"joura","name":"الجورة","count":65,"lat":35.3350,"lng":40.1450,"image":"area-dez-joura.jpg"},
-      {"key":"qusour","name":"القصور","count":58,"lat":35.3400,"lng":40.1500,"image":"area-dez-qusour.jpg"},
-      {"key":"rashdiya","name":"الرشدية","count":54,"lat":35.3400,"lng":40.1350,"image":"area-dez-rashdiya.jpg"}
+      {"key":"dez-city","name":"مدينة دير الزور","lat":35.3359,"lng":40.1408,"image":"area-dez-city.jpg"},
+      {"key":"mayadin","name":"الميادين","lat":35.0136,"lng":40.4506,"image":"area-dez-mayadin.jpg"},
+      {"key":"bukamal","name":"البوكمال","lat":34.4506,"lng":40.9169,"image":"area-dez-bukamal.jpg"},
+      {"key":"joura","name":"الجورة","lat":35.3350,"lng":40.1450,"image":"area-dez-joura.jpg"},
+      {"key":"qusour","name":"القصور","lat":35.3400,"lng":40.1500,"image":"area-dez-qusour.jpg"},
+      {"key":"rashdiya","name":"الرشدية","lat":35.3400,"lng":40.1350,"image":"area-dez-rashdiya.jpg"}
     ]
   },
   "الرقة": {
     "areas": [
-      {"key":"raqqa-city","name":"مدينة الرقة","count":143,"lat":35.9528,"lng":39.0100,"image":"area-raqqa-city.jpg"},
-      {"key":"rashid-raqqa","name":"الرشيد","count":76,"lat":35.9500,"lng":39.0200,"image":"area-raqqa-rashid.jpg"},
-      {"key":"tabqa","name":"الطبقة","count":98,"lat":35.8256,"lng":38.5442,"image":"area-raqqa-tabqa.jpg"},
-      {"key":"talabyad","name":"تل أبيض","count":65,"lat":36.6864,"lng":38.9592,"image":"area-raqqa-talabyad.jpg"},
-      {"key":"mansoura","name":"المنصورة","count":58,"lat":35.9500,"lng":39.0000,"image":"area-raqqa-mansoura.jpg"},
-      {"key":"thakana","name":"الثكنة","count":52,"lat":35.9550,"lng":39.0100,"image":"area-raqqa-thakana.jpg"}
+      {"key":"raqqa-city","name":"مدينة الرقة","lat":35.9528,"lng":39.0100,"image":"area-raqqa-city.jpg"},
+      {"key":"rashid-raqqa","name":"الرشيد","lat":35.9500,"lng":39.0200,"image":"area-raqqa-rashid.jpg"},
+      {"key":"tabqa","name":"الطبقة","lat":35.8256,"lng":38.5442,"image":"area-raqqa-tabqa.jpg"},
+      {"key":"talabyad","name":"تل أبيض","lat":36.6864,"lng":38.9592,"image":"area-raqqa-talabyad.jpg"},
+      {"key":"mansoura","name":"المنصورة","lat":35.9500,"lng":39.0000,"image":"area-raqqa-mansoura.jpg"},
+      {"key":"thakana","name":"الثكنة","lat":35.9550,"lng":39.0100,"image":"area-raqqa-thakana.jpg"}
     ]
   },
   "الحسكة": {
     "areas": [
-      {"key":"has-city","name":"مدينة الحسكة","count":132,"lat":36.4881,"lng":40.7461,"image":"area-has-city.jpg"},
-      {"key":"qamishli","name":"القامشلي","count":165,"lat":37.0522,"lng":41.2119,"image":"area-has-qamishli.jpg"},
-      {"key":"rasalain","name":"رأس العين","count":87,"lat":36.8497,"lng":40.0697,"image":"area-has-rasalain.jpg"},
-      {"key":"malikiyah","name":"المالكية","count":65,"lat":37.1717,"lng":42.1400,"image":"area-has-malikiyah.jpg"},
-      {"key":"amuda","name":"عامودا","count":54,"lat":37.1067,"lng":40.9308,"image":"area-has-amuda.jpg"},
-      {"key":"taltamr","name":"تل تمر","count":48,"lat":36.6700,"lng":40.3500,"image":"area-has-taltamr.jpg"}
+      {"key":"has-city","name":"مدينة الحسكة","lat":36.4881,"lng":40.7461,"image":"area-has-city.jpg"},
+      {"key":"qamishli","name":"القامشلي","lat":37.0522,"lng":41.2119,"image":"area-has-qamishli.jpg"},
+      {"key":"rasalain","name":"رأس العين","lat":36.8497,"lng":40.0697,"image":"area-has-rasalain.jpg"},
+      {"key":"malikiyah","name":"المالكية","lat":37.1717,"lng":42.1400,"image":"area-has-malikiyah.jpg"},
+      {"key":"amuda","name":"عامودا","lat":37.1067,"lng":40.9308,"image":"area-has-amuda.jpg"},
+      {"key":"taltamr","name":"تل تمر","lat":36.6700,"lng":40.3500,"image":"area-has-taltamr.jpg"}
     ]
   }
     };
@@ -421,8 +407,8 @@
 
     function initMap(centerLat, centerLng){
       map = L.map('rMap', {scrollWheelZoom:false}).setView([centerLat, centerLng], 11);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap', maxZoom: 18
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan, Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand), NGCC, &copy; OpenStreetMap contributors, and the GIS User Community', maxZoom: 18
       }).addTo(map);
     }
 
@@ -432,18 +418,46 @@
       return [lat/areas.length, lng/areas.length];
     }
 
+    function escHtml(v){
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+      });
+    }
     function renderMarkers(areas){
       Object.keys(markers).forEach(function(k){ map.removeLayer(markers[k]); });
       markers = {};
+      /* علامات المناطق: مراكز جغرافية تقريبية للمنطقة نفسها (مو أماكن)،
+         وموسومة كمنطقة صراحة حتى لا تُقرأ كموقع مكان محدد. */
       areas.forEach(function(a){
         var marker = L.marker([a.lat, a.lng]).addTo(map);
         marker.bindPopup(
-          '<b>' + a.name + '</b><br>' +
-          '<a href="https://www.google.com/maps/dir/?api=1&destination=' + a.lat + ',' + a.lng +
-          '" target="_blank" rel="noopener" style="color:#0d9488;font-weight:700;text-decoration:underline;">🧭 افتح الاتجاهات</a>'
+          '<b>منطقة ' + escHtml(a.name) + '</b><br>' +
+          '<a href="places.html?gov=' + encodeURIComponent(currentGov || '') + '&q=' + encodeURIComponent(a.name) +
+          '" style="color:#0d9488;font-weight:700;text-decoration:underline;">أماكن بهالمنطقة</a>'
         );
         marker.on('click', function(){ setActiveArea(a.key); });
         markers[a.key] = marker;
+      });
+      /* فوقها: أماكن حقيقية معتمدة بإحداثيات فعلية ضمن هالمحافظة فقط. */
+      PLACES.forEach(function(p){
+        var has = (typeof tourismHasCoords === 'function')
+          ? tourismHasCoords(p)
+          : (p.lat != null && p.lng != null && isFinite(Number(p.lat)) && isFinite(Number(p.lng)));
+        if (!has || !currentGov) return;
+        var inGov = p.region === currentGov ||
+          (p.city && p.city.indexOf(currentGov) >= 0) ||
+          (p.area && p.area.indexOf(currentGov) >= 0);
+        if (!inGov) return;
+        var pm = L.circleMarker([Number(p.lat), Number(p.lng)], {
+          radius: 8, color: '#0d9488', weight: 2, fillColor: '#14b8a6', fillOpacity: 0.85
+        }).addTo(map);
+        pm.bindPopup(
+          '<b>' + escHtml(p.name) + '</b><br>' +
+          '<a href="place.html?id=' + encodeURIComponent(p.id) + '" style="color:#0d9488;font-weight:700;text-decoration:underline;">عرض المكان</a>' +
+          ' · <a href="https://www.google.com/maps/dir/?api=1&destination=' + Number(p.lat) + ',' + Number(p.lng) +
+          '" target="_blank" rel="noopener" style="color:#0d9488;font-weight:700;text-decoration:underline;">🧭 الاتجاهات</a>'
+        );
+        markers['place:' + p.id] = pm;
       });
     }
 
@@ -492,8 +506,9 @@
       var start = (currentPage - 1) * PAGE_SIZE;
       var pageAreas = areas.slice(start, start + PAGE_SIZE);
       grid.innerHTML = pageAreas.map(function(a){
-        var near = nearestPlace(a);
-        var href = near ? ('place.html?id=' + near.id) : 'index.html';
+        /* بطاقة منطقة تروح لقائمة أماكن مفلترة بالمحافظة/المنطقة،
+           مو لأقرب مكان وكأنه هو المنطقة نفسها. */
+        var href = 'places.html?gov=' + encodeURIComponent(govName || '') + '&q=' + encodeURIComponent(a.name);
         var realCount = realCountFor(govName || '', a.name);
         return '<a class="r-area-card" data-area="' + a.key + '" href="' + href + '">' +
           '<div class="r-area-media"><img src="images/places/' + a.image + '" alt="' + a.name + '" loading="lazy">' +
@@ -579,5 +594,6 @@
     boot(REGIONS_DATA);
   })();
 </script>
+<script src="../js/feedback.js?v=20261231-full"></script>
 </body>
 </html>

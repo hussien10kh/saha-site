@@ -4,21 +4,24 @@
 <meta charset="UTF-8">
 <link rel="canonical" href="https://saaha.net/malaab/talents.html">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>المواهب | ملعبك — عرض المواهب الرياضية السورية</title>
+<title>مواهب كرة قدم سورية بالفيديو | ساحة ملاعب</title>
 <meta name="description" content="استعرض مواهب سوريا الرياضية بالفيديو: كرة قدم، سلة، طائرة، وتنس. اكتشف اللاعبين الصاعدين وتواصل معهم.">
-<meta name="keywords" content="مواهب رياضية سوريا, لاعبين شباب سوريا, مواهب كرة قدم, ملعبك">
+<meta name="keywords" content="مواهب رياضية سوريا, لاعبين شباب سوريا, مواهب كرة قدم, ملاعب">
 <link rel="preconnect" href="https://uijijqkbctemcfdzoxlg.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20270101-logo-clamp">
+<link rel="stylesheet" href="../css/bottom-bar.css">
+<link rel="icon" href="favicon-192.png?v=20270101" type="image/png">
+<link rel="apple-touch-icon" href="favicon-192.png?v=20270101">
 </head>
-<body>
+<body class="saaha-malaab saaha-sec-malaab">
 
 <div id="siteHeader"></div>
 
 <section class="hero">
-  <h1>المواهب الرياضية</h1>
+  <h1>مواهب كرة قدم سورية</h1>
   <p>اعرض موهبتك بالفيديو ووصّل للأندية والمدربين</p>
 
   <div class="search-box">
@@ -27,7 +30,7 @@
     </div>
 
     <div class="search-filters-row">
-      <div class="field filter-field">
+      <div class="field filter-field" hidden data-date-filter="hidden-until-real-dates">
         <label><span class="icon">📅</span> التاريخ</label>
         <div class="date-select-group">
           <select id="filterDay" aria-label="اليوم"></select>
@@ -155,18 +158,18 @@
     </div>
     <div class="feature-item">
       <span class="feature-icon">👀</span>
-      <div class="feature-title">وصول للكشافين</div>
-      <div class="feature-sub">أندية ومدربين بيشوفوك</div>
+      <div class="feature-title">اعرض موهبتك</div>
+      <div class="feature-sub">خلي فيديوهاتك توصل لزوار المنصة</div>
     </div>
     <div class="feature-item">
       <span class="feature-icon">✅</span>
-      <div class="feature-title">محتوى مراجَع</div>
+      <div class="feature-title">نشر بموافقة الإدارة</div>
       <div class="feature-sub">كل موهبة تنشر بعد الموافقة</div>
     </div>
     <div class="feature-item">
       <span class="feature-icon">🆓</span>
-      <div class="feature-title">مجاني تماماً</div>
-      <div class="feature-sub">اعرض موهبتك بدون أي رسوم</div>
+      <div class="feature-title">اعرض موهبتك</div>
+      <div class="feature-sub">ارفع فيديوهاتك واعرضها هون</div>
     </div>
   </div>
 </div>
@@ -174,13 +177,13 @@
 <div id="siteFooter"></div>
 
 
-<script src="site-core.js"></script>
-<script src="data.js"></script>
-<script src="list-page.js"></script>
+<script src="site-core.js?v=20261231-full"></script>
+<script src="data.js?v=20261231-full"></script>
+<script src="list-page.js?v=20261231-full"></script>
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/supabase-client.js"></script>
-<script src="malaabak-api.js"></script>
-<script src="data-bridge.js"></script>
+<script src="malaabak-api.js?v=20261231-full"></script>
+<script src="data-bridge.js?v=20261231-full"></script>
 <script src="../js/meta-pixel.js"></script>
 <script src="../js/consent-banner.js"></script>
 <script src="../js/site-stats.js"></script>
@@ -222,7 +225,7 @@ const { govSelect, cityInput, refreshCityOptions } = SiteCore.setupGovCity();
     return `
       <div>
         <div class="video-thumb" data-src="${v.videoUrl || ""}"${poster} role="button" tabindex="0" aria-label="شغّل ${v.title}">
-          <span class="video-logo">ملعبك</span>
+          <span class="video-logo">ملاعب</span>
         </div>
         <p class="video-title">${v.title}</p>
       </div>`;
@@ -318,5 +321,6 @@ const { govSelect, cityInput, refreshCityOptions } = SiteCore.setupGovCity();
   });
 })();
 </script>
+<script src="../js/feedback.js"></script>
 </body>
 </html>
