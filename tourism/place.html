@@ -1,19 +1,21 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<link rel="icon" href="favicon-192.png?v=20270101" type="image/png">
+<link rel="apple-touch-icon" href="favicon-192.png?v=20270101">
 <link rel="canonical" id="canonicalLink" href="">
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>تفاصيل المكان | ساحة سياحة</title>
-<meta name="description" content="تفاصيل المكان السياحي: الوصف، الموقع على الخريطة والاتجاهات، وتقييمات الزوار.">
+<meta name="description" content="تفاصيل المكان السياحي: الوصف، الموقع على الخريطة والاتجاهات.">
 <meta name="keywords" content="مكان سياحي سوريا, ساحة سياحة">
 <link rel="preconnect" href="https://uijijqkbctemcfdzoxlg.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20270101-logo-spacing2">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" media="print" onload="this.media=&#39;all&#39;">
 <meta name="color-scheme" content="light dark">
 <style>
@@ -76,6 +78,12 @@
   .p-btn{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:var(--t-radius-sm);padding:10px 16px;font-size:13px;font-weight:700;border:none;cursor:pointer;width:100%;}
   .p-btn-primary{background:var(--t-primary);color:#fff;}
 
+  .p-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;}
+  .p-gallery button{border:2px solid transparent;border-radius:var(--t-radius-md);padding:0;overflow:hidden;background:none;cursor:pointer;}
+  .p-gallery button.active{border-color:var(--t-primary);}
+  .p-gallery img{width:100%;height:84px;object-fit:cover;display:block;}
+  .p-gallery-count{font-size:12px;color:var(--t-muted);margin:0 0 10px;}
+
   .p-nearby-item{display:flex;gap:10px;align-items:center;border-top:1px solid var(--t-border);padding:10px 0;}
   .p-nearby-item:first-child{border-top:none;}
   .p-nearby-thumb{width:52px;height:52px;border-radius:var(--t-radius-sm);object-fit:cover;flex-shrink:0;}
@@ -91,8 +99,9 @@
     .p-review-avatar{width:9vw;height:9vw;font-size:3.2vw;}
   }
 </style>
+<link rel="stylesheet" href="../css/bottom-bar.css?v=20261231-full">
 </head>
-<body>
+<body class="saaha-tourism saaha-sec-tourism">
 
 
 <header class="t-header">
@@ -110,7 +119,7 @@
       <a href="profile.html">المفضلة</a>
     </nav>
     <div class="t-header-right">
-      <button type="button" class="t-lang" id="langToggle"></button>
+      <button type="button" class="t-lang" id="langToggle" hidden aria-hidden="true" tabindex="-1"></button>
       <a href="profile.html" class="t-avatar" aria-label="حسابي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></a>
     </div>
   </div>
@@ -118,7 +127,7 @@
 
 <div id="pRoot" class="p-wrap"></div>
 
-<div class="saaha-portal"><div class="orbit"><div class="orbit-row"><a class="oside k-ads" href="../ads.html"><span class="oic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9.5A1.5 1.5 0 0 1 5.5 8H8l6-3.6a1 1 0 0 1 1.5.86v13.5A1 1 0 0 1 14 19.6L8 16H5.5A1.5 1.5 0 0 1 4 14.5z"/><path d="M17 9.2a4 4 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div class="otxt"><div class="onm">اعلانات</div><div class="ods">كل شيء جميل يبدأ من عنا</div></div><span class="ochev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></a><span class="oconn"><i class="cdot" style="background:#2540d0"></i></span><div class="ocenter"><div class="odisc">ساحة</div></div><span class="oconn"><i class="cdot" style="background:#16803c"></i></span><a class="oside k-sport" href="../malaab/index.html"><span class="ochev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span><div class="otxt"><div class="onm">ملعبك</div><div class="ods">صاحب موهبة أو رياضي</div></div><span class="oic"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="14.2" cy="3.7" r="1.9"/><path d="M12.4 6 8.6 7.7 5 9l.6 1.9 3.9-1.4 1-.6-.7 2.8-3.2 4.3 1.6 1.1 2.7-3.4 1.1 3 1.7-.5-1.2-3.2.9-1.3 1.9 2.4 2.6-.6-2.2-3.2-1.3-2.6 2-1.1z"/><circle cx="18.6" cy="19" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span></a></div></div></div>
+<div class="saaha-portal"><div class="orbit"><div class="orbit-row"><a class="oside k-ads" href="../ads/ads.html"><span class="oic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9.5A1.5 1.5 0 0 1 5.5 8H8l6-3.6a1 1 0 0 1 1.5.86v13.5A1 1 0 0 1 14 19.6L8 16H5.5A1.5 1.5 0 0 1 4 14.5z"/><path d="M17 9.2a4 4 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div class="otxt"><div class="onm">اعلانات</div><div class="ods">كل شيء جميل يبدأ من عنا</div></div><span class="ochev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></a><span class="oconn"><i class="cdot" style="background:#2540d0"></i></span><div class="ocenter"><div class="odisc">ساحة</div></div><span class="oconn"><i class="cdot" style="background:#16803c"></i></span><a class="oside k-sport" href="../malaab/index.html"><span class="ochev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span><div class="otxt"><div class="onm">ملاعب</div><div class="ods">صاحب موهبة أو رياضي</div></div><span class="oic"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="14.2" cy="3.7" r="1.9"/><path d="M12.4 6 8.6 7.7 5 9l.6 1.9 3.9-1.4 1-.6-.7 2.8-3.2 4.3 1.6 1.1 2.7-3.4 1.1 3 1.7-.5-1.2-3.2.9-1.3 1.9 2.4 2.6-.6-2.2-3.2-1.3-2.6 2-1.1z"/><circle cx="18.6" cy="19" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span></a></div></div></div>
   <footer class="t-footer">
   <div class="t-footer-top">
    <div class="t-cats-wrap-width">
@@ -131,23 +140,23 @@
       <a href="https://www.youtube.com/@saahasyria" target="_blank" rel="noopener" aria-label="يوتيوب"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9A28 28 0 0 0 2 12a28 28 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9A28 28 0 0 0 22 12a28 28 0 0 0-.4-4.8ZM10 15V9l5.2 3-5.2 3Z"/></svg></a>
     </div>
     <div class="t-footer-links">
-      <a href="index.html">من نحن</a>
-      <a href="../contact.html">اتصل بنا</a>
-      <a href="../faq.html">الأسئلة الشائعة</a>
-      <a href="../privacy.html">سياسة الخصوصية</a>
-      <a href="../terms.html">الشروط والأحكام</a>
+      <a href="../home/about.html">من نحن</a>
+      <a href="../home/contact.html">اتصل بنا</a>
+      <a href="../home/faq.html">الأسئلة الشائعة</a>
+      <a href="../home/privacy.html">سياسة الخصوصية</a>
+      <a href="../home/terms.html">الشروط والأحكام</a>
     </div>
    </div>
    </div>
    </div>
   </div>
-    <div class="saaha-copy-wrap"><div class="saaha-copy"><a class="saaha-copy-name" href="../index.html" style="text-decoration:none;color:inherit;">ساحة — 2026</a><span class="saaha-copy-slogan">كل شي جميل بيبدا من ساحة</span></div></div>
+    <div class="tourism-copy-wrap"><div class="tourism-copy"><a class="tourism-copy-name" href="../home/index.html" style="text-decoration:none;color:inherit;">ساحة — 2026</a><span class="tourism-copy-slogan">كل شي جميل بيبدا من ساحة</span></div></div>
 </footer>
 
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/supabase-client.js"></script>
 <script src="places-data.js"></script>
-<script src="helpers.js"></script>
+<script src="helpers.js?v=20261231-full"></script>
 <script src="header-auth.js"></script>
 <script src="../js/meta-pixel.js"></script>
 <script src="../js/consent-banner.js"></script>
@@ -175,7 +184,7 @@
     return;
   }
 
-  document.title = place.name + ' | ساحة سياحة';
+  document.title = place.name + '، ' + place.city + ' | ساحة سياحة';
   document.getElementById('canonicalLink').href = location.origin + location.pathname + '?id=' + encodeURIComponent(place.id);
   // meta description ديناميكي حسب المكان
   var mdesc = document.querySelector('meta[name="description"]');
@@ -203,7 +212,24 @@
     return (parts[0] ? parts[0][0] : '') + (parts[1] ? parts[1][0] : '');
   }
 
+  /* التقييمات الحالية محلية على جهاز الزائر فقط (localStorage) ومو منشورة
+     للعامة، فما منعرّض متوسطها ولا نموذجها كأنها تقييمات عامة. تظهر
+     تلقائيًا بس يصير في مصدر تقييمات عام حقيقي وينحط هالعلم true. */
+  var REVIEWS_PUBLIC = false;
+  function fmtReviewDate(r){
+    var v = r && (r.when != null ? r.when : r.date);
+    if (v == null || v === '') return '';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return (typeof v === 'string' && v !== 'undefined') ? v : '';
+    try { return d.toLocaleDateString('ar-SY'); } catch(e) { return d.toISOString().slice(0,10); }
+  }
+  function escText(v){
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
   function renderReviews(){
+    if (!REVIEWS_PUBLIC) return;
     var list = placesGetReviews(place.id);
     var avg = placesAverageRating(place.id);
     var headHtml = avg
@@ -214,9 +240,9 @@
           return '<div class="p-review">' +
             '<div class="p-review-avatar">' + (r.name ? initials(r.name) : '؟') + '</div>' +
             '<div style="flex:1;min-width:0;">' +
-              '<div class="p-review-top"><span class="p-review-name">' + (r.name || 'زائر') + '</span><span class="p-review-date">' + r.date + '</span></div>' +
-              '<div class="p-review-stars">' + '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating) + '</div>' +
-              '<div class="p-review-text">' + r.text + '</div>' +
+              '<div class="p-review-top"><span class="p-review-name">' + escText(r.name || 'زائر') + '</span><span class="p-review-date">' + escText(fmtReviewDate(r)) + '</span></div>' +
+              '<div class="p-review-stars">' + '★'.repeat(Math.max(0,Math.min(5,Number(r.rating)||0))) + '☆'.repeat(5 - Math.max(0,Math.min(5,Number(r.rating)||0))) + '</div>' +
+              '<div class="p-review-text">' + escText(r.text || '') + '</div>' +
             '</div>' +
           '</div>';
         }).join('')
@@ -226,16 +252,41 @@
     document.getElementById('pReviewList').innerHTML = listHtml;
   }
 
+  var PLACEHOLDER = 'data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27800%27 height=%27520%27 viewBox=%270 0 800 520%27%3E%3Crect width=%27800%27 height=%27520%27 fill=%27%23e8eef2%27/%3E%3Cpath d=%27M400 150c-55 0-95 40-95 92 0 70 95 148 95 148s95-78 95-148c0-52-40-92-95-92z%27 fill=%27none%27 stroke=%27%2394a3ad%27 stroke-width=%2718%27/%3E%3Ccircle cx=%27400%27 cy=%27242%27 r=%2734%27 fill=%27none%27 stroke=%27%2394a3ad%27 stroke-width=%2718%27/%3E%3C/svg%3E';
   var nearby = placesNearby(place, 4);
   var nearbyHtml = nearby.map(function(n){
     return '<a class="p-nearby-item" href="place.html?id=' + n.place.id + '" style="color:inherit;text-decoration:none;">' +
-      '<img class="p-nearby-thumb" src="' + (String(n.place.image).indexOf('http') === 0 ? n.place.image : 'images/' + n.place.image) + '" alt="' + n.place.name + '" loading="lazy">' +
+      '<img class="p-nearby-thumb" src="' + (!n.place.image ? PLACEHOLDER : (String(n.place.image).indexOf('http') === 0 || String(n.place.image).indexOf('data:') === 0 ? n.place.image : 'images/' + n.place.image)) + '" alt="' + n.place.name + '" loading="lazy">' +
       '<div><div class="p-nearby-name">' + n.place.name + '</div><div class="p-nearby-km">' + n.place.city + ' — ' + n.km.toFixed(0) + ' كم</div></div>' +
     '</a>';
   }).join('');
 
+  var galleryImages = (Array.isArray(place.images) && place.images.length)
+    ? place.images.filter(Boolean).slice(0, 5)
+    : (place.image ? [place.image] : []);
+  function placeImgSrc(src){
+    if (!src) return PLACEHOLDER;
+    return (String(src).indexOf('http') === 0 || String(src).indexOf('data:') === 0) ? src : 'images/' + src;
+  }
+  function escAttr(v){
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  var galleryHtml = galleryImages.length > 1
+    ? '<div class="p-section"><h4>صور المكان</h4>' +
+      '<p class="p-gallery-count">' + galleryImages.length + ' صور — اضغط أي صورة لعرضها كبيرة.</p>' +
+      '<div class="p-gallery" id="pGallery">' +
+      galleryImages.map(function(src, i){
+        return '<button type="button" class="' + (i === 0 ? 'active' : '') + '" data-gallery-src="' + escAttr(placeImgSrc(src)) + '" aria-label="عرض الصورة ' + (i + 1) + '">' +
+          '<img src="' + escAttr(placeImgSrc(src)) + '" alt="' + escAttr(place.name) + ' — صورة ' + (i + 1) + '" loading="lazy">' +
+        '</button>';
+      }).join('') +
+      '</div></div>'
+    : '';
+
   root.innerHTML =
-    '<div class="p-hero" style="background-image:url(\'' + (String(place.image).indexOf('http') === 0 ? place.image : 'images/' + place.image) + '\');">' +
+    '<div class="p-hero" id="pHero" style="background-image:url(\'' + placeImgSrc(place.image) + '\');">' +
       '<button type="button" class="p-hero-fav fav-btn" data-id="' + place.id + '" aria-label="مفضلة">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.7-10-9.3C.4 8 2 4.5 5.6 4c2-.3 3.8.7 4.9 2.4C11.6 4.7 13.4 3.7 15.4 4c3.6.5 5.2 4 3.6 7.7C16.5 16.3 12 21 12 21Z"/></svg>' +
       '</button>' +
@@ -247,6 +298,7 @@
     '<div class="p-content">' +
       '<div>' +
         '<div class="p-section"><p class="p-desc">' + place.desc + '</p></div>' +
+        galleryHtml +
         (function(){
           var vid = place.videoUrl || place.video_url;
           var m = vid && String(vid).match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/);
@@ -256,19 +308,19 @@
             + '<iframe src="https://www.youtube.com/embed/' + m[1] + '?rel=0" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>'
             + '</div></div>';
         })() +
-        '<div class="p-section">' +
-          '<h4>الموقع على الخريطة</h4>' +
-          '<div id="pMap" class="p-map"></div>' +
-          '<a id="pDirections" href="https://www.google.com/maps/dir/?api=1&destination=' + place.lat + ',' + place.lng + '" target="_blank" rel="noopener" class="p-btn p-btn-primary" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;">🧭 افتح الاتجاهات بخرائط Google</a>' +
-        '</div>' +
-        '<div class="p-section">' +
-          '<h4>التقييمات والتعليقات</h4>' +
-          '<div class="p-rating-head" id="pRatingHead"></div>' +
-          '<div id="pReviewList"></div>' +
-        '</div>' +
+        ((place.lat != null && place.lng != null)
+          ? '<div class="p-section"><h4>الموقع على الخريطة</h4>' +
+            '<div id="pMap" class="p-map"></div>' +
+            '<a id="pDirections" href="https://www.google.com/maps/dir/?api=1&destination=' + place.lat + ',' + place.lng + '" target="_blank" rel="noopener" class="p-btn p-btn-primary" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;">🧭 افتح الاتجاهات بخرائط Google</a></div>'
+          : '<div class="p-section">' +
+            '<a id="pDirections" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place.name + ' ' + (place.area || '') + ' ' + (place.city || '') + ' سوريا') + '" target="_blank" rel="noopener" class="p-btn p-btn-primary" style="display:inline-flex;align-items:center;gap:6px;">🧭 ابحث عنه بخرائط Google</a></div>') +
+        (REVIEWS_PUBLIC
+          ? '<div class="p-section"><h4>التقييمات والتعليقات</h4>' +
+            '<div class="p-rating-head" id="pRatingHead"></div><div id="pReviewList"></div></div>'
+          : '') +
       '</div>' +
       '<div>' +
-        '<div class="p-side">' +
+        (REVIEWS_PUBLIC ? '<div class="p-side">' +
           '<h4>شاركنا تجربتك</h4>' +
           '<div class="p-stars-input" id="pStarsInput">' +
             '<button type="button" data-v="5">★</button>' +
@@ -283,21 +335,33 @@
             '<textarea id="pReviewText" placeholder="اكتب تعليقك..."></textarea>' +
             '<button class="p-btn p-btn-primary" id="pReviewSubmit">إرسال التقييم</button>' +
           '</div>' +
-        '</div>' +
+        '</div>' : '') +
         (nearbyHtml ? '<div class="p-side"><h4>أماكن قريبة</h4>' + nearbyHtml + '</div>' : '') +
       '</div>' +
     '</div>';
 
   favoritesWireButtons(root);
+  var galleryEl = document.getElementById('pGallery');
+  if (galleryEl) {
+    galleryEl.querySelectorAll('[data-gallery-src]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var hero = document.getElementById('pHero');
+        if (hero) hero.style.backgroundImage = "url('" + btn.getAttribute('data-gallery-src').replace(/'/g, "%27") + "')";
+        galleryEl.querySelectorAll('button').forEach(function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+      });
+    });
+  }
   renderReviews();
 
-  if (place.lat && place.lng && typeof L !== 'undefined') {
+  if (place.lat != null && place.lng != null && typeof L !== 'undefined' && document.getElementById('pMap')) {
     var map = L.map('pMap', {scrollWheelZoom:false}).setView([place.lat, place.lng], 14);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution:'&copy; OpenStreetMap'
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      attribution:'Tiles &copy; Esri &mdash; Source: Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan, Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand), NGCC, &copy; OpenStreetMap contributors, and the GIS User Community', maxZoom: 18
     }).addTo(map);
+    var escName = String(place.name || '').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
     L.marker([place.lat, place.lng]).addTo(map).bindPopup(
-      '<b>' + place.name + '</b><br>' +
+      '<b>' + escName + '</b><br>' +
       '<a href="https://www.google.com/maps/dir/?api=1&destination=' + place.lat + ',' + place.lng +
       '" target="_blank" rel="noopener" style="color:#0d9488;font-weight:700;text-decoration:underline;">🧭 افتح الاتجاهات</a>'
     );
@@ -314,7 +378,8 @@
     });
   });
 
-  document.getElementById('pReviewSubmit').addEventListener('click', function(){
+  var reviewSubmitBtn = document.getElementById('pReviewSubmit');
+  if (reviewSubmitBtn) reviewSubmitBtn.addEventListener('click', function(){
     var textEl = document.getElementById('pReviewText');
     var nameEl = document.getElementById('pReviewName');
     var text = textEl.value.trim();
@@ -338,22 +403,6 @@
 })();
 </script>
 
-<script>
-  (function(){
-    var btn = document.getElementById('langToggle');
-    if(!btn) return;
-    var lang = (navigator.language || 'ar').toLowerCase().indexOf('en') === 0 ? 'en' : 'ar';
-    function apply(){
-      document.documentElement.setAttribute('lang', lang);
-      document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-      btn.textContent = lang === 'ar' ? 'عربي' : 'English';
-    }
-    apply();
-    btn.addEventListener('click', function(){
-      lang = lang === 'ar' ? 'en' : 'ar';
-      apply();
-    });
-  })();
-</script>
+<script src="../js/feedback.js?v=20261231-full"></script>
 </body>
 </html>

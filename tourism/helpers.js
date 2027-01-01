@@ -17,9 +17,58 @@ function placesGetById(id) {
   return PLACES_DATA.find(function (p) { return p.id === id; }) || null;
 }
 
+/* صورة بديلة محايدة (رسم SVG رمادي) — أبدًا صورة مكان آخر، حتى ما تنقرأ
+   كأنها صورة المكان نفسه. */
+var TOURISM_PLACEHOLDER_IMAGE = 'data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27800%27 height=%27520%27 viewBox=%270 0 800 520%27%3E%3Crect width=%27800%27 height=%27520%27 fill=%27%23e8eef2%27/%3E%3Cpath d=%27M400 150c-55 0-95 40-95 92 0 70 95 148 95 148s95-78 95-148c0-52-40-92-95-92z%27 fill=%27none%27 stroke=%27%2394a3ad%27 stroke-width=%2718%27/%3E%3Ccircle cx=%27400%27 cy=%27242%27 r=%2734%27 fill=%27none%27 stroke=%27%2394a3ad%27 stroke-width=%2718%27/%3E%3C/svg%3E';
 function tourismLocalImage(src) {
-  if (!src) return 'header/hero-umayyad.jpg';
-  return String(src).indexOf('http') === 0 ? src : src.replace(/^images\//, '');
+  if (!src) return null;
+  return String(src).indexOf('http') === 0 ? src : String(src).replace(/^images\//, '');
+}
+function tourismPlaceImageSrc(place) {
+  var src = place && (place.image || (Array.isArray(place.images) ? place.images[0] : null));
+  if (!src) return TOURISM_PLACEHOLDER_IMAGE;
+  return (String(src).indexOf('http') === 0 || String(src).indexOf('data:') === 0) ? src : 'images/' + src;
+}
+function tourismEscapeHtml(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+/* تاريخ آمن: يقبل when (timestamp) أو date/created_at، ويرجع '' بدل undefined. */
+function tourismFormatDate(v) {
+  if (v == null || v === '') return '';
+  var d = new Date(v);
+  if (isNaN(d.getTime())) return (typeof v === 'string' && v !== 'undefined') ? v : '';
+  try { return d.toLocaleDateString('ar-SY'); } catch (e) { return d.toISOString().slice(0, 10); }
+}
+/* مشاركة حقيقية: Web Share إن توفرت، وإلا نسخ الرابط. */
+async function tourismSharePlace(id, name, btn) {
+  var url = new URL('place.html?id=' + encodeURIComponent(id), location.href).href;
+  var title = name || document.title;
+  try {
+    if (navigator.share) { await navigator.share({ title: title, text: title, url: url }); return true; }
+    throw new Error('no-share');
+  } catch (err) {
+    if (err && err.name === 'AbortError') return false;
+    try {
+      await navigator.clipboard.writeText(url);
+      if (btn) {
+        btn.setAttribute('aria-label', 'تم نسخ الرابط'); btn.title = 'تم نسخ الرابط';
+        btn.classList.add('is-copied');
+        setTimeout(function () { btn.setAttribute('aria-label', 'مشاركة'); btn.title = ''; btn.classList.remove('is-copied'); }, 1800);
+      }
+      return true;
+    } catch (e2) { window.prompt('انسخ رابط المكان:', url); return false; }
+  }
+}
+function tourismWireShareButtons(root) {
+  if (!root) return;
+  root.querySelectorAll('[data-share-id]').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      tourismSharePlace(btn.getAttribute('data-share-id'), btn.getAttribute('data-share-name'), btn);
+    });
+  });
 }
 
 function tourismNormalizeCategory(category) {
@@ -27,18 +76,46 @@ function tourismNormalizeCategory(category) {
   return category || 'landmark';
 }
 
+/* إحداثيات حقيقية فقط: أي قيمة غائبة/غير صالحة/خارج النطاق ترجع null،
+   ولا نخترع موقعًا افتراضيًا (كان 34.8/37.0 يرسم كل مكان بلا إحداثيات
+   بنفس النقطة الوهمية وسط سوريا). الصفحات تتعامل مع null بغياب marker. */
+function tourismCoord(value, min, max) {
+  if (value === null || value === undefined || value === '') return null;
+  var n = Number(value);
+  return (isFinite(n) && n >= min && n <= max && n !== 0) ? n : null;
+}
+function tourismHasCoords(p) {
+  return !!p && tourismCoord(p.lat, -90, 90) !== null && tourismCoord(p.lng, -180, 180) !== null;
+}
+
+function tourismPlaceImages(row) {
+  var raw = Array.isArray(row && row.images) ? row.images : [];
+  var images = raw.filter(function (src) { return typeof src === 'string' && src.trim(); })
+    .slice(0, 5)
+    .map(tourismLocalImage);
+  if (!images.length && row && row.image) images = [tourismLocalImage(row.image)];
+  return images;
+}
+
 function tourismRowToPlace(row) {
-  var images = Array.isArray(row.images) ? row.images : [];
-  var image = images[0] || row.image || 'header/hero-umayyad.jpg';
+  var images = tourismPlaceImages(row);
+  var image = images[0] || null;
   return {
     id: row.id,
     name: row.name || 'مكان سياحي',
     category: tourismNormalizeCategory(row.category),
+    region: row.region || null,
     city: row.city || row.region || 'سوريا',
     area: row.address || row.city || row.region || 'سوريا',
-    lat: Number(row.lat || row.latitude) || 34.8,
-    lng: Number(row.lng || row.longitude) || 37.0,
-    image: tourismLocalImage(image),
+    lat: tourismCoord(row.lat != null ? row.lat : row.latitude, -90, 90),
+    lng: tourismCoord(row.lng != null ? row.lng : row.longitude, -180, 180),
+    phone: row.phone || null,
+    /* سعر/وسم حقيقي فقط من السجل نفسه — بلا قيمة افتراضية وهمية. */
+    price: row.price || row.price_level || row.priceLevel || null,
+    tag: row.tag || row.vibe || null,
+    submitterRole: row.submitter_role || row.submitterRole || null,
+    image: image,
+    images: images,
     desc: row.description || row.desc || '',
     videoUrl: row.video_url || row.videoUrl || '',
     status: row.status || 'approved',
@@ -57,9 +134,13 @@ function tourismNameKey(name) {
 
 function tourismStaticPlaces() {
   return (typeof PLACES_DATA !== 'undefined' ? PLACES_DATA : []).map(function (p) {
+    var images = tourismPlaceImages(p);
     return Object.assign({}, p, {
       category: tourismNormalizeCategory(p.category),
-      image: tourismLocalImage(p.image)
+      image: images[0] || null,
+      price: p.price || p.price_level || null,
+      tag: p.tag || p.vibe || null,
+      images: images
     });
   });
 }
@@ -116,7 +197,7 @@ async function tourismGetPlaceById(id) {
 }
 
 function placesDistanceKm(a, b) {
-  if (!a || !b || a.lat == null || b.lat == null) return Infinity;
+  if (!tourismHasCoords(a) || !tourismHasCoords(b)) return Infinity;
   var R = 6371;
   var toRad = function (d) { return (d * Math.PI) / 180; };
   var dLat = toRad(b.lat - a.lat);
@@ -127,11 +208,12 @@ function placesDistanceKm(a, b) {
 }
 
 function placesNearby(place, n) {
-  if (typeof PLACES_DATA === 'undefined' || !place) return [];
+  if (typeof PLACES_DATA === 'undefined' || !tourismHasCoords(place)) return [];
   n = n || 4;
   return PLACES_DATA
-    .filter(function (p) { return p.id !== place.id; })
+    .filter(function (p) { return p.id !== place.id && tourismHasCoords(p); })
     .map(function (p) { return { place: p, km: placesDistanceKm(place, p) }; })
+    .filter(function (x) { return isFinite(x.km); })
     .sort(function (a, b) { return a.km - b.km; })
     .slice(0, n);
 }
@@ -153,7 +235,7 @@ function placesGetReviews(placeId) {
 
 function placesAverageRating(placeId) {
   var list = placesGetReviews(placeId);
-  if (!list.length) return 0;
+  if (!list.length) return null;
   var sum = list.reduce(function (s, r) { return s + Number(r.rating || 0); }, 0);
   return sum / list.length;
 }
@@ -167,13 +249,17 @@ function placesAddReview(placeId, review) {
     rating: Number(review.rating) || 5,
     text: review.text || '',
     when: Date.now(),
+    date: new Date().toISOString(),
   });
   _saveReviews(all);
 }
 
+/* سجلات مسطّحة {placeId,name,email,rating,text,when,date} — الأحدث أولًا. */
 function placesGetReviewsByUser(email) {
   if (!email) return [];
-  return _loadReviews().filter(function (r) { return r.email === email; });
+  return _loadReviews()
+    .filter(function (r) { return r.email === email; })
+    .sort(function (a, b) { return (Number(b.when) || 0) - (Number(a.when) || 0); });
 }
 
 /* ============= المصادقة (Auth) =============
@@ -190,8 +276,11 @@ function authGetUser() {
         var u = (obj && (obj.currentSession || obj)) || null;
         if (u && u.user) {
           return {
+            id: u.user.id || null,
             name: (u.user.user_metadata && u.user.user_metadata.name) || (u.user.email || '').split('@')[0],
             email: u.user.email || '',
+            /* عضو منذ: من created_at الحقيقي فقط، وإلا null فبينخفي بالواجهة. */
+            joined: u.user.created_at || null,
           };
         }
       }
