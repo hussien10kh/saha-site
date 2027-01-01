@@ -4,22 +4,25 @@
 <meta charset="UTF-8">
 <link rel="canonical" href="https://saaha.net/malaab/venues.html">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الملاعب | ملعبك — احجز ملعبك الرياضي بسهولة</title>
+<title>ملاعب كرة قدم للحجز في سوريا | ساحة ملاعب</title>
 <meta name="description" content="استعرض ملاعب كرة القدم والصالات والسلة والتنس وكرة الطائرة في كل محافظات سوريا. احجز الملعب المناسب لك بالوقت المناسب.">
-<meta name="keywords" content="ملاعب سوريا, حجز ملعب كرة قدم, ملاعب صالات دمشق, ملاعب حلب, ملعبك">
+<meta name="keywords" content="ملاعب سوريا, حجز ملعب كرة قدم, ملاعب صالات دمشق, ملاعب حلب, ملاعب">
 <link rel="preconnect" href="https://uijijqkbctemcfdzoxlg.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20270101-logo-clamp">
+<link rel="stylesheet" href="../css/bottom-bar.css">
+<link rel="icon" href="favicon-192.png?v=20270101" type="image/png">
+<link rel="apple-touch-icon" href="favicon-192.png?v=20270101">
 </head>
-<body>
+<body class="saaha-malaab saaha-sec-malaab">
 
 <div id="siteHeader"></div>
 
 <section class="hero">
-  <h1>ملاعب بحجز سهل</h1>
-  <p>احجز بالتاريخ والتوقيت المناسب لك بكل سهولة</p>
+  <h1>ملاعب للحجز حسب المدينة والمحافظة</h1>
+  <p>شوف الملاعب المنشورة وتواصل مع صاحب الملعب للحجز</p>
 
   <div class="search-box">
     <div class="field search-field">
@@ -27,7 +30,7 @@
     </div>
 
     <div class="search-filters-row">
-      <div class="field filter-field">
+      <div class="field filter-field" hidden data-date-filter="hidden-until-real-dates">
         <label><span class="icon">📅</span> التاريخ</label>
         <div class="date-select-group">
           <select id="filterDay" aria-label="اليوم"></select>
@@ -82,13 +85,13 @@
         <select id="sbSport"><option value="">كل الرياضات</option></select>
       </div>
 
-      <div class="filter-group">
-        <label for="sbPrice" class="filter-price-label">السعر للساعة <span class="filter-price-hint">(حتى <span id="sbPriceValue" class="filter-price-value">30000</span> ل.س)</span></label>
-        <input type="range" id="sbPrice" min="5000" max="30000" step="1000" value="30000">
-        <input type="number" id="sbPriceInput" class="filter-price-input" min="5000" max="30000" step="1000" value="30000" aria-label="أدخل السعر بالضبط">
+      <div class="filter-group" hidden data-price-filter>
+        <label for="sbPrice" class="filter-price-label">السعر للساعة <span class="filter-price-hint">(حتى <span id="sbPriceValue" class="filter-price-value"></span> ل.س)</span></label>
+        <input type="range" id="sbPrice" min="0" max="0" step="1000" value="0">
+        <input type="number" id="sbPriceInput" class="filter-price-input" min="0" max="0" step="1000" value="" aria-label="أدخل السعر بالضبط">
       </div>
 
-      <div class="filter-group">
+      <div class="filter-group" hidden>
         <label>وقت متوفر</label>
         <div class="filter-radios" id="sbTimeGroup">
           <label><input type="radio" name="sbTime" value="" checked> الكل</label>
@@ -98,7 +101,7 @@
         </div>
       </div>
 
-      <div class="filter-group">
+      <div class="filter-group" hidden>
         <label>المرافق والخدمات</label>
         <div class="filter-checks" id="sbAmenities">
           <label><input type="checkbox" value="إضاءة ليلية"> إضاءة ليلية</label>
@@ -139,23 +142,23 @@
   <div class="features-strip">
     <div class="feature-item">
       <span class="feature-icon">🎧</span>
-      <div class="feature-title">دعم على مدار الساعة</div>
-      <div class="feature-sub">نحن هنا لمساعدتك</div>
+      <div class="feature-title">تواصل معنا</div>
+      <div class="feature-sub">عبر صفحة التواصل أو صندوق الاقتراحات</div>
     </div>
     <div class="feature-item">
       <span class="feature-icon">🛡️</span>
-      <div class="feature-title">ملاعب مضمونة</div>
-      <div class="feature-sub">جودة عالية ومضمونة</div>
+      <div class="feature-title">ملاعب منشورة بموافقة الإدارة</div>
+      <div class="feature-sub">راجع تفاصيل كل ملعب قبل الحجز</div>
     </div>
     <div class="feature-item">
       <span class="feature-icon">🏷️</span>
-      <div class="feature-title">أسعار تنافسية</div>
-      <div class="feature-sub">أفضل الأسعار بمدينتك</div>
+      <div class="feature-title">أسعار واضحة عند توفرها</div>
+      <div class="feature-sub">قارن السعر والمكان قبل ما تحجز</div>
     </div>
     <div class="feature-item">
       <span class="feature-icon">⚡</span>
-      <div class="feature-title">حجز سريع وسهل</div>
-      <div class="feature-sub">احجز ملعبك بثوانٍ</div>
+      <div class="feature-title">طلب حجز مباشر</div>
+      <div class="feature-sub">ابعت طلبك وتواصل مع صاحب الملعب</div>
     </div>
   </div>
 </div>
@@ -163,13 +166,13 @@
 <div id="siteFooter"></div>
 
 
-<script src="site-core.js"></script>
-<script src="data.js"></script>
-<script src="list-page.js"></script>
+<script src="site-core.js?v=20261231-full"></script>
+<script src="data.js?v=20261231-full"></script>
+<script src="list-page.js?v=20261231-full"></script>
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/supabase-client.js"></script>
-<script src="malaabak-api.js"></script>
-<script src="data-bridge.js"></script>
+<script src="malaabak-api.js?v=20261231-full"></script>
+<script src="data-bridge.js?v=20261231-full"></script>
 <script src="../js/meta-pixel.js"></script>
 <script src="../js/consent-banner.js"></script>
 <script src="../js/site-stats.js"></script>
@@ -201,28 +204,50 @@ const { govSelect, cityInput, refreshCityOptions } = SiteCore.setupGovCity();
     sbSport.appendChild(new Option(sport, sport));
   });
 
-  // مدى السعر مبني على البيانات الفعلية بتقريب لأرقام نظيفة (أدنى لأسفل لأقرب 1000، أقصى لفوق لأقرب 5000)
-  const allPrices = SITE_DATA.venues.map((v) => v.price);
-  const priceMin = Math.floor(Math.min(...allPrices) / 1000) * 1000;
-  const priceMax = Math.ceil(Math.max(...allPrices) / 5000) * 5000;
-  sbPrice.min = sbPriceInput.min = priceMin;
-  sbPrice.max = sbPriceInput.max = priceMax;
-  sbPrice.value = sbPriceInput.value = priceMax;
-  sbPriceValue.textContent = priceMax.toLocaleString("en-US");
+  // مدى السعر من أسعار حقيقية فقط (بلا الرمزي 1000): بلا بيانات كافية يبقى الفلتر مخفياً
+  // بدل -Infinity/قيم ابتدائية وهمية، ويظهر تلقائياً عند وجود سعرين حقيقيين مختلفين.
+  const allPrices = SITE_DATA.venues.map((v) => Number(v.price)).filter((n) => Number.isFinite(n) && n > 0 && n !== 1000);
+  if (new Set(allPrices).size > 1) {
+    const priceMin = Math.floor(Math.min(...allPrices) / 1000) * 1000;
+    const priceMax = Math.ceil(Math.max(...allPrices) / 5000) * 5000;
+    sbPrice.min = sbPriceInput.min = priceMin;
+    sbPrice.max = sbPriceInput.max = priceMax;
+    sbPrice.value = sbPriceInput.value = priceMax;
+    sbPriceValue.textContent = priceMax.toLocaleString("en-US");
+    sbPrice.dataset.on = "1";
+    sbPrice.closest("[data-price-filter]").hidden = false;
+  }
+  // فلاتر الوقت/المرافق غير مجمعة بنموذج إضافة الملعب: تخفى حتى توجد قيمها بالبيانات،
+  // وكل خيار مرافق يظهر فقط إذا موجود فعلاً عند ملعب منشور واحد على الأقل.
+  const venueTimes = new Set(SITE_DATA.venues.flatMap((v) => Array.isArray(v.time) ? v.time : []));
+  const timeGroup = document.getElementById("sbTimeGroup")?.closest(".filter-group");
+  if (timeGroup) {
+    sbTimeRadios.forEach((r) => { if (r.value) r.closest("label").hidden = !venueTimes.has(r.value); });
+    timeGroup.hidden = !sbTimeRadios.some((r) => r.value && venueTimes.has(r.value));
+  }
+  const venueAmenities = new Set(SITE_DATA.venues.flatMap((v) => Array.isArray(v.amenities) ? v.amenities : []));
+  const amenGroup = document.getElementById("sbAmenities")?.closest(".filter-group");
+  if (amenGroup) {
+    sbAmenityBoxes.forEach((b) => { b.closest("label").hidden = !venueAmenities.has(b.value); });
+    amenGroup.hidden = !sbAmenityBoxes.some((b) => venueAmenities.has(b.value));
+  }
+  if (!SITE_DATA.venues.some((v) => Number(v.reviews) > 0)) {
+    const opt = sbSort.querySelector('option[value="rating"]'); if (opt) opt.hidden = true;
+  }
 
   function venueCardHTML(v) {
-    const amenitiesHTML = v.amenities.map((a) => `<span class="tag">${a}</span>`).join("");
-    const badgeClass = v.available ? "" : " unavailable";
-    const badgeText = v.available ? "متاح" : "غير متاح";
+    const amenitiesHTML = (v.amenities || []).map((a) => `<span class="tag">${a}</span>`).join("");
+    const availKnown = v.availabilityKnown === true && typeof v.available === "boolean";
+    const badgeHTML = availKnown ? `<span class="venue-card-badge${v.available ? "" : " unavailable"}">${v.available ? "متاح" : "غير متاح"}</span>` : "";
     return `
       <a href="venue-detail.html?id=${v.id}" class="venue-card">
-        <div class="venue-card-image"><span class="venue-card-emoji">${v.image}</span><span class="venue-card-badge${badgeClass}">${badgeText}</span></div>
+        <div class="venue-card-image"><span class="venue-card-emoji">${v.image}</span>${badgeHTML}</div>
         <div class="venue-card-body">
-          <div class="venue-card-title-row"><h3>${v.name}</h3><span class="badge">${v.rating.toFixed(1)} ★</span></div>
+          <div class="venue-card-title-row"><h3>${v.name}</h3>${Number(v.reviews) > 0 && Number(v.rating) > 0 ? `<span class="badge">${Number(v.rating).toFixed(1)} ★</span>` : ""}</div>
           <p class="muted">${v.governorate} - ${v.city}</p>
           <div class="venue-card-amenities">${amenitiesHTML}<button type="button" class="venue-card-amenities-toggle">»</button><div class="venue-card-amenities-panel"></div></div>
           <div class="venue-card-footer">
-            <span class="price">${v.price.toLocaleString("en-US")} ل.س / ساعة</span>
+            <span class="price">${Number(v.price) === 1000 || !(Number(v.price) > 0) ? "السعر عند التواصل" : Number(v.price).toLocaleString("en-US") + " ل.س / ساعة"}</span>
             <span class="btn btn-primary">احجز الآن</span>
           </div>
         </div>
@@ -249,9 +274,9 @@ const { govSelect, cityInput, refreshCityOptions } = SiteCore.setupGovCity();
       const amenities = sbAmenityBoxes.filter((b) => b.checked).map((b) => b.value);
       if (sbCity.value && v.city !== sbCity.value) return false;
       if (sbSport.value && v.sport !== sbSport.value) return false;
-      if (v.price > Number(sbPrice.value)) return false;
-      if (time && !v.time.includes(time)) return false;
-      if (amenities.length && !amenities.every((a) => v.amenities.includes(a))) return false;
+      if (sbPrice.dataset.on && Number(v.price) !== 1000 && Number(v.price) > 0 && Number(v.price) > Number(sbPrice.value)) return false;
+      if (time && !(Array.isArray(v.time) && v.time.includes(time))) return false;
+      if (amenities.length && !amenities.every((a) => (v.amenities || []).includes(a))) return false;
       return true;
     },
     sort(list) {
@@ -262,7 +287,7 @@ const { govSelect, cityInput, refreshCityOptions } = SiteCore.setupGovCity();
     },
     isFilterActive() {
       const time = document.querySelector('input[name="sbTime"]:checked').value;
-      return !!sbCity.value || !!sbSport.value || Number(sbPrice.value) < Number(sbPrice.max)
+      return !!sbCity.value || !!sbSport.value || (!!sbPrice.dataset.on && Number(sbPrice.value) < Number(sbPrice.max))
         || !!time || sbAmenityBoxes.some((b) => b.checked);
     },
     watch: [sbCity, sbSport, sbSort, ...sbTimeRadios, ...sbAmenityBoxes],
@@ -295,5 +320,6 @@ const { govSelect, cityInput, refreshCityOptions } = SiteCore.setupGovCity();
   sbPriceInput.addEventListener("blur", () => { sbPriceInput.value = sbPrice.value; });
 })();
 </script>
+<script src="../js/feedback.js"></script>
 </body>
 </html>

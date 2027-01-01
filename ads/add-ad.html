@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<link rel="canonical" href="https://saaha.net/add-ad.html">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أضف إعلانك مجاناً | ساحة</title>
+<meta name="description" content="انشر إعلانك مجاناً على ساحة خلال دقائق ووصل لآلاف المهتمين ببيع وشراء العقارات والسيارات وكل شيء في سوريا.">
+<meta name="keywords" content="نشر إعلان مجاني, إعلانات مبوبة سوريا, بيع سيارة, بيع عقار, ساحة">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ساحة">
+<meta property="og:title" content="أضف إعلانك مجاناً | ساحة">
+<meta property="og:locale" content="ar_AR">
+<link rel="preconnect" href="https://uijijqkbctemcfdzoxlg.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  /* add-ad fixes 2026-12-26: inline field/image/form status (site palette only) */
+  .field-error-text{display:none;color:var(--danger);font-size:12.5px;font-weight:700;margin:6px 0 0;}
+  .field-error-text.show{display:block;}
+  .image-status{display:none;font-size:13px;font-weight:700;margin:10px 0 0;color:var(--muted);}
+  .image-status.show{display:block;}
+  .image-status.is-error{color:var(--danger);}
+  .form-error{display:none;background:color-mix(in srgb,var(--danger) 10%,var(--surface));border:1.5px solid var(--danger);color:var(--text);border-radius:10px;padding:12px 14px;margin:0 0 14px;font-size:13.5px;font-weight:700;line-height:1.7;}
+  .form-error.show{display:block;}
+  .up-thumb-state{width:84px;height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-size:11px;font-weight:700;padding:6px;box-sizing:border-box;background:color-mix(in srgb,var(--accent) 8%,var(--surface));color:var(--muted);border:1.5px dashed var(--border);}
+  .up-thumb-state.is-failed{background:color-mix(in srgb,var(--danger) 10%,var(--surface));color:var(--danger);border-color:var(--danger);}
+  .up-spinner{width:22px;height:22px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--accent);animation:up-spin .8s linear infinite;}
+  @keyframes up-spin{to{transform:rotate(360deg)}}
+  .up-thumb .up-retry{position:static;width:auto;height:auto;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;background:var(--danger);}
+  #submitBtn:disabled{opacity:.65;cursor:wait;}
+</style>
+<link rel="manifest" href="/manifest.json">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#15264a">
+<link rel="icon" href="../ads/favicon-192.png?v=20270101" type="image/png">
+<link rel="apple-touch-icon" href="../ads/favicon-192.png?v=20270101">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ساحة">
+<link rel="stylesheet" href="../css/bottom-bar.css?v=20270101-logo-clamp">
+</head>
+<body class="saaha-ads saaha-sec-ads">
+
+<div id="site-header"></div>
+
+<main class="page-body">
+  <div class="container">
+
+      <section class="panel">
+        <h2 class="panel-title" id="pageTitle">أضف إعلانك</h2>
+        <p style="color:var(--muted);font-size:14px;margin-top:-8px;margin-bottom:20px;">
+          عبّئ بيانات إعلانك وشاهد شكله النهائي مباشرة في المعاينة قبل النشر.
+        </p>
+
+        <div id="draftRestoreBox" style="display:none;background:color-mix(in srgb, var(--accent) 12%, var(--surface));border:1.5px solid var(--accent);border-radius:10px;padding:12px 14px;margin-bottom:18px;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span style="font-size:13.5px;font-weight:600;flex:1 1 200px;" id="draftRestoreText">عندك مسودة إعلان محفوظة من قبل، تريد استكمالها؟</span>
+          <button type="button" class="btn btn-primary" id="draftRestoreBtn" style="padding:8px 16px;font-size:13px;">استكمال المسودة</button>
+          <button type="button" class="btn btn-outline" id="draftDismissBtn" style="padding:8px 16px;font-size:13px;">تجاهل</button>
+        </div>
+
+        <form id="adForm" class="add-ad-grid">
+          <div class="aa-fields">
+            <div class="field full">
+              <label>التصنيف <span class="req">*</span></label>
+              <div class="cat-picker" id="catPicker"></div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field full">
+                <label for="titleInput">عنوان الإعلان <span class="req">*</span></label>
+                <input type="text" id="titleInput" placeholder="مثال: شقة فاخرة للبيع في المزة فيلات" maxlength="80">
+                <p class="field-hint" id="titleHint">حتى 80 حرفاً.</p>
+              </div>
+
+              <div class="field">
+                <div class="field-head">
+                  <label for="priceInput" style="margin:0;">السعر (ل.س)</label>
+                  <label class="switch">
+                    <input type="checkbox" id="priceToggle" checked>
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+                <input type="text" inputmode="numeric" id="priceInput" placeholder="مثال: 135,000,000">
+                <p class="field-hint">إضافة السعر تمنح إعلانك مزيد من الظهور وتواصل أسرع من المهتمين.</p>
+              </div>
+              <div class="field">
+                <label for="cityInput">المدينة / المنطقة <span class="req">*</span></label>
+                <input type="text" id="cityInput" placeholder="مثال: دمشق - المزة">
+              </div>
+
+              <div class="field full">
+                <label for="descInput">الوصف <span class="req">*</span></label>
+                <textarea id="descInput" placeholder="اكتب وصفاً واضحاً وتفصيلياً لإعلانك..." maxlength="2000"></textarea>
+                <p class="field-hint" id="descHint">حتى 2000 حرف.</p>
+              </div>
+
+              <div class="field full">
+                <label for="phoneInput">رقم الجوال</label>
+                <input type="tel" id="phoneInput" placeholder="09xx xxx xxx" autocomplete="tel" inputmode="tel" aria-describedby="phoneError">
+                <p class="field-error-text" id="phoneError" role="alert"></p>
+                <div class="switch-row">
+                  <label class="switch">
+                    <input type="checkbox" id="phoneToggle" checked>
+                    <span class="switch-slider"></span>
+                  </label>
+                  <span id="phoneToggleLabel">التواصل عبر رقم الجوال</span>
+                </div>
+              </div>
+
+              <div class="field full">
+                <label>صور الإعلان</label>
+                <div class="upload-box" id="uploadBox">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+                  <p style="margin:0;font-weight:700;" id="uploadBoxTitle">اضغط لرفع صور الإعلان</p>
+                  <p style="margin:4px 0 0;font-size:12.5px;" id="uploadBoxSub">اختياري، حتى 6 صور — إعلانك بينشر حتى بدون صور</p>
+                  <input type="file" id="fileInput" accept="image/*" multiple hidden>
+                </div>
+                <p class="field-hint">إضافة صور واضحة وحقيقية للمنتج تزيد من فرص بيعه بشكل أسرع.</p>
+                <p class="image-status" id="imageStatus" role="status" aria-live="polite"></p>
+                <div class="upload-previews" id="uploadPreviews"></div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="aa-preview">
+            <div class="preview-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              هكذا سيظهر إعلانك
+            </div>
+            <div class="feed" id="previewCard"></div>
+          </aside>
+
+          <div class="aa-actions">
+            <div class="form-error" id="formError" role="alert" aria-live="polite"></div>
+            <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">نشر الإعلان</button>
+            <a href="ads.html" class="btn btn-outline btn-lg">إلغاء</a>
+            </div>
+          </div>
+        </form>
+      </section>
+
+  </div>
+</main>
+
+<div class="modal-overlay" id="publishedModal">
+  <div class="modal-box" style="text-align:center;max-width:380px;">
+    <p style="font-weight:800;font-size:16px;margin:6px 0 4px;">تم نشر إعلانك ✅</p>
+    <p style="color:var(--muted);font-size:13.5px;margin:0 0 18px;">مشاركته تزيد من فرص نجاحه.</p>
+    <div class="form-actions" style="justify-content:center;">
+      <button type="button" class="btn btn-primary" id="publishedShareBtn">مشاركة الإعلان</button>
+      <button type="button" class="btn btn-outline" id="publishedDoneBtn">تم</button>
+    </div>
+  </div>
+</div>
+
+<div id="site-footer"></div>
+<div id="mobile-nav"></div>
+
+<script src="../js/vendor/supabase.js"></script>
+<script src="../js/supabase-client.js"></script>
+<script src="../js/meta-pixel.js"></script>
+<script src="../js/consent-banner.js"></script>
+<script src="../js/site-stats.js"></script>
+<script src="../js/app.js"></script>
+<script>
+(async function main(){
+  const editId = new URLSearchParams(location.search).get('edit');
+
+  /* If loading the ad-to-edit fails (network hiccup), never silently fall
+     through to "new ad" mode — that would let a visitor accidentally
+     publish a duplicate instead of updating their original ad. */
+  let editingAd = null, editLoadFailed = false;
+  if(editId){
+    try{
+      editingAd = await getAdById(editId);
+    }catch(e){
+      console.error('getAdById (edit) failed:', e);
+      editLoadFailed = true;
+    }
+  }
+  if(editLoadFailed){
+    toast(!navigator.onLine ? 'تعذّر تحميل بيانات الإعلان — يبدو أن الإنترنت مقطوع، حاول مجدداً عند عودة الاتصال' : 'تعذّر تحميل بيانات الإعلان بسبب خلل مؤقت، حاول مجدداً بعد قليل', 'error', 7000);
+    setTimeout(()=> location.href = '../account.html', 1500);
+    return;
+  }
+
+  /* Editing an existing ad still requires being signed in (only an owner
+     reaches this via the edit link in the first place). Publishing a new
+     ad, however, is open to everyone — login/guest details are only asked
+     for at the final "نشر" step, see the submit handler below. Also used
+     below to tag the autosaved draft with whoever wrote it, so switching
+     accounts on the same device never resurfaces someone else's draft. */
+  let currentUserForDraft = null;
+  try{ currentUserForDraft = await getCurrentUser(); }
+  catch(e){ console.error('getCurrentUser check failed:', e); }
+  const userIsLoggedIn = !!currentUserForDraft;
+  if(editingAd && !userIsLoggedIn){
+    location.href = '../login.html?redirect=' + encodeURIComponent(location.pathname + location.search);
+    return;
+  }
+
+  await renderHeader('');
+  renderFooter();
+  renderMobileNav('add');
+
+  /* ===== add-ad reliability fixes (2026-12-26) =====
+     Everything below is page-local: no app.js / DB / identity change.
+     Guest + Google flow is unchanged (fill form -> login.html?redirect=
+     add-ad.html -> back here -> auto-publish), except that a draft whose
+     photos could not be stored is restored for review instead of being
+     auto-published without them. */
+  const submitBtn = document.getElementById('submitBtn');
+  let isSubmitting = false;
+  let redirectingToLogin = false;
+
+  function showFormError(message){
+    const el = document.getElementById('formError');
+    if(el){ el.textContent = message; el.classList.add('show'); }
+    toast(message, 'error', 7000);
+  }
+  function clearFormError(){
+    const el = document.getElementById('formError');
+    if(el){ el.textContent = ''; el.classList.remove('show'); }
+  }
+
+  /* A hung request must not leave the button spinning forever. Note the
+     underlying request may still land server-side after a timeout, so the
+     timeout message for publishing tells the visitor to check first. */
+  function withTimeout(promise, ms, phase){
+    let timer;
+    const timeout = new Promise((_, reject)=>{
+      timer = setTimeout(()=>{
+        const err = new Error('timeout');
+        err.code = 'SAAHA_TIMEOUT'; err.phase = phase || '';
+        reject(err);
+      }, ms);
+    });
+    return Promise.race([promise, timeout]).finally(()=> clearTimeout(timer));
+  }
+
+  /* Classify by the real cause — never one blanket "check your connection". */
+  function classifyError(e, phase){
+    const code = String((e && (e.code || e.status || e.statusCode)) || '');
+    const msg = String((e && (e.message || e.details || e.hint)) || e || '').toLowerCase();
+    const has = (...words)=> words.some(w=> msg.includes(w));
+    if(code === 'SAAHA_TIMEOUT' || has('timeout','timed out','deadline'))
+      return { kind:'timeout', message: phase === 'image'
+        ? 'الشبكة بطيئة وتأخر رفع الصور كثيراً، فلم يُنشر إعلانك بعد. حاول مجدداً على اتصال أسرع أو بصور أقل.'
+        : phase === 'publish'
+        ? 'الشبكة بطيئة وتأخر الرد كثيراً. قد يكون إعلانك نُشر فعلاً — تحقق من «حسابي» أولاً، وإذا لم تجده حاول النشر مجدداً.'
+        : 'الشبكة بطيئة وتأخر الرد كثيراً، حاول مجدداً بعد قليل.' };
+    if(!navigator.onLine || has('failed to fetch','networkerror','network error','load failed','err_internet','err_network','fetch failed'))
+      return { kind:'network', message:'تعذّر الاتصال بالخادم — يبدو أن الإنترنت مقطوع أو ضعيف. بياناتك ما زالت في النموذج، حاول مجدداً عند عودة الاتصال.' };
+    if(code === '401' || has('jwt','invalid token','token expired','session expired','not authenticated','auth session missing','refresh token'))
+      return { kind:'session', message:'انتهت جلستك. حفظنا تعبئتك كمسودة — سجّل الدخول من جديد وسنكمل من حيث وقفت.' };
+    if(code === '42501' || has('row-level security','permission denied','not authorized','unauthorized'))
+      return { kind:'session', message:'انتهت جلستك أو لا توجد صلاحية لهذا الإجراء. حفظنا تعبئتك كمسودة — سجّل الدخول من جديد وحاول مجدداً.' };
+    if(code === '23505' || has('duplicate key','unique constraint','already exists'))
+      return { kind:'duplicate', message:'يوجد إعلان مسجّل بنفس البيانات تماماً، فلم ننشر نسخة مكررة. عدّل العنوان أو الوصف إذا كان إعلاناً مختلفاً فعلاً.' };
+    if(code === '429' || has('rate limit','too many requests'))
+      return { kind:'rate', message:'طلبات كثيرة خلال وقت قصير، انتظر قليلاً ثم حاول مجدداً.' };
+    if(phase === 'image' || code === '413' || has('payload too large','file too large','storage','bucket','mime','invalid image'))
+      return { kind:'image', message:'تعذّر رفع إحدى الصور. حاول النشر مجدداً، وإذا تكرر الأمر احذف الصورة الأخيرة أو جرّب صورة أصغر — إعلانك لم يُنشر بعد.' };
+    if(['23514','23502','22P02','22001','PGRST204'].includes(code) || has('check constraint','not-null','invalid input','value too long','violates'))
+      return { kind:'validation', message:'بعض البيانات غير مقبولة كما هي (طول أو صيغة أحد الحقول). راجع الحقول وحاول مجدداً.' };
+    if(code.startsWith('5') || has('internal server','bad gateway','service unavailable'))
+      return { kind:'database', message:'حدث خلل مؤقت في الخادم ولم يُنشر إعلانك. بياناتك محفوظة في النموذج، حاول مجدداً بعد قليل.' };
+    return { kind:'unexpected', message:'حدث خطأ غير متوقع ولم يُنشر إعلانك. بياناتك ما زالت في النموذج، حاول مجدداً، وإذا تكرر تواصل معنا.' };
+  }
+
+  /* Phone is mandatory only when "contact by phone" is chosen.
+     Accepted: Syrian 09xxxxxxxx, +9639xxxxxxxx / 009639xxxxxxxx,
+     other local mobile 05xxxxxxxx, and international +/00 with 8–15 digits. */
+  function validatePhone(raw, contactMethod){
+    if(contactMethod !== 'phone') return { ok:true, normalized:'' };
+    const text = String(raw || '').trim();
+    if(!text) return { ok:false, normalized:'', message:'اخترت التواصل عبر الجوال — اكتب رقم جوالك، أو بدّل إلى «التواصل عبر الردود».' };
+    const ascii = text.replace(/[٠-٩۰-۹]/g, d=> toAsciiDigits(d));
+    const intlPrefix = ascii.startsWith('+') ? '+' : (ascii.startsWith('00') ? '00' : '');
+    const digits = toAsciiDigits(ascii);
+    if(intlPrefix){
+      const intl = intlPrefix === '00' ? digits.slice(2) : digits;
+      if(/^9639\d{8}$/.test(intl)) return { ok:true, normalized:'0' + intl.slice(3) };
+      if(/^[1-9]\d{7,14}$/.test(intl)) return { ok:true, normalized:'+' + intl };
+      return { ok:false, normalized:'', message:'رقم الجوال الدولي غير صحيح — اكتبه بصيغة مثل ‎+963 9xx xxx xxx‎.' };
+    }
+    if(/^09\d{8}$/.test(digits) || /^05\d{8}$/.test(digits)) return { ok:true, normalized:digits };
+    if(/^9639\d{8}$/.test(digits)) return { ok:true, normalized:'0' + digits.slice(3) };
+    return { ok:false, normalized:'', message:'رقم الجوال غير صحيح — اكتبه بصيغة سورية مثل 09xx xxx xxx، أو دولية تبدأ بـ +.' };
+  }
+  function showPhoneError(message){
+    const el = document.getElementById('phoneError');
+    const input = document.getElementById('phoneInput');
+    if(el){ el.textContent = message || ''; el.classList.toggle('show', !!message); }
+    if(input) input.classList.toggle('field-invalid', !!message);
+  }
+
+  let selectedCat = editingAd ? editingAd.category : 'realestate';
+  /* Each photo is a slot with an explicit state, so publishing can never
+     silently race ahead of processing: ready | processing | failed. */
+  let imageSeq = 0;
+  let imageSlots = editingAd ? (editingAd.images || []).map(src=>({ id:++imageSeq, status:'ready', src, file:null })) : [];
+  function readyImages(){ return imageSlots.filter(s=> s.status === 'ready' && s.src).map(s=> s.src); }
+  function processingCount(){ return imageSlots.filter(s=> s.status === 'processing').length; }
+  function failedCount(){ return imageSlots.filter(s=> s.status === 'failed').length; }
+  function syncSubmitForImages(){
+    const statusEl = document.getElementById('imageStatus');
+    const p = processingCount(), f = failedCount();
+    if(statusEl){
+      statusEl.textContent = p ? `جاري معالجة ${p} ${p===1?'صورة':'صور'}… انتظر اكتمالها قبل النشر.`
+        : f ? `تعذّرت معالجة ${f} ${f===1?'صورة':'صور'} — أعد المحاولة أو احذفها قبل النشر حتى لا يُنشر إعلانك بدونها بصمت.` : '';
+      statusEl.classList.toggle('show', !!(p || f));
+      statusEl.classList.toggle('is-error', !!f && !p);
+    }
+    if(isSubmitting) return;
+    submitBtn.disabled = p > 0;
+    submitBtn.textContent = p ? `جاري معالجة الصور (${p})…`
+      : (submitBtn.dataset.originalText || (editingAd ? 'حفظ التعديلات' : 'نشر الإعلان'));
+  }
+
+  document.getElementById('catPicker').innerHTML = `
+    <button type="button" class="cat-chip${selectedCat==='realestate'?' active':''}" data-cat="realestate">${ICONS.building}عقار</button>
+    <button type="button" class="cat-chip${selectedCat==='cars'?' active':''}" data-cat="cars">${ICONS.car}سيارات</button>
+    <button type="button" class="cat-chip${selectedCat==='mobiles'?' active':''}" data-cat="mobiles">${ICONS.device}موبايلات</button>
+    <button type="button" class="cat-chip${selectedCat==='furniture'?' active':''}" data-cat="furniture">${ICONS.sofa}أثاث</button>
+    <button type="button" class="cat-chip${selectedCat==='electronics'?' active':''}" data-cat="electronics">${ICONS.tv}إلكترونيات</button>
+    <button type="button" class="cat-chip${selectedCat==='misc'?' active':''}" data-cat="misc">غير مصنف</button>`;
+
+  if(editingAd){
+    document.getElementById('pageTitle').textContent = 'تعديل الإعلان';
+    document.getElementById('submitBtn').textContent = 'حفظ التعديلات';
+    document.getElementById('titleInput').value = editingAd.title;
+    document.getElementById('cityInput').value = editingAd.city;
+    document.getElementById('descInput').value = editingAd.description;
+    document.getElementById('phoneInput').value = editingAd.phone || '';
+    if(editingAd.price===null || editingAd.price===undefined){
+      document.getElementById('priceToggle').checked = false;
+    } else {
+      document.getElementById('priceInput').value = Number(editingAd.price).toLocaleString('en-US');
+    }
+    if(editingAd.contactMethod==='replies'){
+      document.getElementById('phoneToggle').checked = false;
+    }
+  }
+
+  document.getElementById('catPicker').addEventListener('click', e=>{
+    const btn = e.target.closest('.cat-chip');
+    if(!btn) return;
+    document.querySelectorAll('.cat-chip').forEach(c=>c.classList.remove('active'));
+    btn.classList.add('active');
+    selectedCat = btn.dataset.cat;
+    updatePreview();
+  });
+
+  const priceToggle = document.getElementById('priceToggle');
+  const priceInput = document.getElementById('priceInput');
+  function syncPriceField(){
+    priceInput.disabled = !priceToggle.checked;
+    if(!priceToggle.checked) priceInput.value = '';
+    updatePreview();
+  }
+  priceToggle.addEventListener('change', syncPriceField);
+  syncPriceField();
+  priceInput.addEventListener('input', ()=>{
+    const digits = toAsciiDigits(priceInput.value);
+    priceInput.value = digits ? Number(digits).toLocaleString('en-US') : '';
+  });
+
+  const phoneToggle = document.getElementById('phoneToggle');
+  const phoneToggleLabel = document.getElementById('phoneToggleLabel');
+  const phoneInput = document.getElementById('phoneInput');
+  function syncPhoneField(){
+    phoneToggleLabel.textContent = phoneToggle.checked ? 'التواصل عبر رقم الجوال' : 'التواصل عبر الردود';
+    phoneInput.disabled = !phoneToggle.checked;
+    if(!phoneToggle.checked){
+      phoneInput.value = '';
+      phoneInput.placeholder = 'التواصل عبر الردود';
+      showPhoneError('');
+    } else {
+      phoneInput.placeholder = '09xx xxx xxx';
+    }
+  }
+  phoneToggle.addEventListener('change', syncPhoneField);
+  syncPhoneField();
+  phoneInput.addEventListener('blur', ()=>{
+    if(!phoneToggle.checked) return;
+    const v = validatePhone(phoneInput.value, 'phone');
+    showPhoneError(v.ok ? '' : v.message);
+  });
+  phoneInput.addEventListener('input', ()=>{
+    if(document.getElementById('phoneError').classList.contains('show')){
+      const v = validatePhone(phoneInput.value, 'phone');
+      if(v.ok) showPhoneError('');
+    }
+  });
+
+  const uploadBox = document.getElementById('uploadBox');
+  const fileInput = document.getElementById('fileInput');
+  const MAX_PHOTOS = 6;
+  function syncUploadBoxState(){
+    const atMax = imageSlots.length >= MAX_PHOTOS;
+    uploadBox.classList.toggle('upload-box-disabled', atMax);
+    document.getElementById('uploadBoxTitle').textContent = atMax ? 'وصلت للحد الأقصى (6 صور)' : 'اضغط لرفع صور الإعلان';
+    document.getElementById('uploadBoxSub').textContent = atMax ? 'احذف صورة لإضافة صورة جديدة' : 'اختياري، حتى 6 صور — إعلانك بينشر حتى بدون صور';
+  }
+  uploadBox.addEventListener('click', ()=>{
+    if(imageSlots.length >= MAX_PHOTOS) return;
+    fileInput.click();
+  });
+
+  /* Distinct from toast(): the OS's own photo picker has no way for a
+     website to cap or gray out selections inside it, so this has to be
+     noticed the moment control returns to the page — pinned near the top
+     (never the bottom, clear of the نشر/إلغاء buttons), held longer than a
+     normal toast, and dismissed early only if the visitor taps it. */
+  function showUploadLimitBanner(message){
+    let el = document.querySelector('.upload-limit-banner');
+    if(!el){
+      el = document.createElement('div');
+      el.className = 'upload-limit-banner';
+      el.addEventListener('click', ()=> el.classList.remove('show'));
+      document.body.appendChild(el);
+    }
+    el.textContent = message;
+    requestAnimationFrame(()=> el.classList.add('show'));
+    clearTimeout(el._t);
+    el._t = setTimeout(()=> el.classList.remove('show'), 7000);
+  }
+
+  /* Keeps every uploaded photo at its own natural aspect ratio — portrait,
+     landscape, or square — only capping it at a maximum size (never
+     upscaling smaller photos), so nothing is ever cropped or padded with a
+     filler background. Encodes as WebP for better compression at equal
+     quality, then stamps the "ساحة" watermark near the bottom-right using
+     the same font and color as the site logo, with no background box. */
+  function processImage(file){
+    return new Promise((resolve, reject)=>{
+      const reader = new FileReader();
+      reader.onload = ev=>{
+        const img = new Image();
+        img.onload = async ()=>{
+          try{
+            const MAX_DIM = 1280;
+            let width = img.width, height = img.height;
+            if(width > MAX_DIM || height > MAX_DIM){
+              const scale = MAX_DIM / Math.max(width, height);
+              width = Math.round(width * scale);
+              height = Math.round(height * scale);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width; canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const margin = Math.max(16, Math.round(width * 0.03));
+            const fontSize = Math.max(20, Math.round(width * 0.06));
+            const label = 'ساحة';
+            const fontSpec = `900 ${fontSize}px AlwiSahafa, Cairo, sans-serif`;
+            try{ await document.fonts.load(fontSpec); }catch(e){ /* fall back to Cairo if AlwiSahafa fails to load */ }
+            ctx.direction = 'rtl';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'bottom';
+            ctx.font = fontSpec;
+            ctx.fillStyle = '#15264a';
+            // stretched 50% wider (not taller) for a bolder, more rectangular logo mark
+            ctx.save();
+            ctx.translate(width - margin, height - margin);
+            ctx.scale(1.5, 1);
+            ctx.fillText(label, 0, 0);
+            ctx.restore();
+
+            resolve(canvas.toDataURL('image/webp', 0.85));
+          }catch(err){ reject(err); }
+        };
+        img.onerror = reject;
+        img.src = ev.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function startProcessing(slot){
+    slot.status = 'processing'; slot.error = null;
+    renderPreviews(); updatePreview();
+    slot.promise = processImage(slot.file).then(dataUrl=>{
+      if(slot.removed) return;
+      slot.src = dataUrl; slot.status = 'ready';
+    }).catch(err=>{
+      if(slot.removed) return;
+      console.error('processImage failed:', err);
+      slot.status = 'failed'; slot.error = err;
+      toast('تعذّرت معالجة إحدى الصور — أعد المحاولة من صورتها أو احذفها قبل النشر', 'error', 7000);
+    }).finally(()=>{
+      if(slot.removed) return;
+      renderPreviews(); updatePreview();
+    });
+    return slot.promise;
+  }
+  /* Publish waits for every in-flight photo instead of racing it. */
+  async function waitForImages(){
+    while(processingCount()){
+      await Promise.allSettled(imageSlots.filter(s=> s.status === 'processing').map(s=> s.promise));
+    }
+    return failedCount() === 0;
+  }
+
+  fileInput.addEventListener('change', ()=>{
+    const files = [...fileInput.files];
+    const room = MAX_PHOTOS - imageSlots.length;
+    if(files.length > room){
+      showUploadLimitBanner(room > 0
+        ? `اخترت ${files.length} صور — مسموح ${room} ${room===1?'صورة':'صور'} فقط الآن، تم اختيار أول ${room}`
+        : `وصلت للحد الأقصى (${MAX_PHOTOS} صور) — احذف صورة لإضافة غيرها`);
+    }
+    files.slice(0, Math.max(room, 0)).forEach(file=>{
+      const slot = { id:++imageSeq, status:'processing', src:null, file };
+      imageSlots.push(slot);
+      startProcessing(slot);
+    });
+    fileInput.value = '';
+  });
+
+  function renderPreviews(){
+    const titleNow = escapeHTML(document.getElementById('titleInput').value.trim() || 'صورة المعاينة');
+    document.getElementById('uploadPreviews').innerHTML = imageSlots.map((slot,i)=>{
+      if(slot.status === 'processing') return `
+      <div class="up-thumb"><div class="up-thumb-state" role="status"><span class="up-spinner" aria-hidden="true"></span>جاري معالجة الصورة…</div><button type="button" data-action="remove" data-id="${slot.id}" aria-label="إزالة الصورة">✕</button></div>`;
+      if(slot.status === 'failed') return `
+      <div class="up-thumb"><div class="up-thumb-state is-failed" role="alert">تعذّرت معالجة الصورة<button type="button" class="up-retry" data-action="retry" data-id="${slot.id}">إعادة المحاولة</button></div><button type="button" data-action="remove" data-id="${slot.id}" aria-label="إزالة الصورة">✕</button></div>`;
+      return `
+      <div class="up-thumb"><img src="${slot.src}" alt="${titleNow} - صورة ${i+1}"><button type="button" data-action="remove" data-id="${slot.id}" aria-label="إزالة الصورة">✕</button></div>`;
+    }).join('');
+    document.querySelectorAll('.up-thumb button[data-action]').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const slot = imageSlots.find(x=> x.id === +b.dataset.id);
+        if(!slot) return;
+        if(b.dataset.action === 'retry' && slot.file){ startProcessing(slot); return; }
+        slot.removed = true;
+        imageSlots = imageSlots.filter(x=> x !== slot);
+        renderPreviews();
+        updatePreview();
+      });
+    });
+    syncUploadBoxState();
+    syncSubmitForImages();
+  }
+
+  ['titleInput','priceInput','cityInput','descInput'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', updatePreview);
+  });
+
+  async function currentDraft(){
+    const title = document.getElementById('titleInput').value.trim() || 'عنوان إعلانك سيظهر هنا';
+    const price = priceToggle.checked ? (toAsciiDigits(document.getElementById('priceInput').value) || null) : null;
+    const city = document.getElementById('cityInput').value.trim() || 'المدينة';
+    const desc = document.getElementById('descInput').value.trim() || 'سيظهر وصف إعلانك هنا بمجرد أن تبدأ الكتابة.';
+    const user = await getCurrentUser();
+    const name = (user && user.name) || 'اسمك';
+    return {
+      id:'draft', category:selectedCat, title, price, city, description:desc,
+      images: readyImages(),
+      seller:name, postedAgo:'الآن',
+    };
+  }
+
+  /* Saved only when the visitor actually tries to leave with unsaved work
+     (see the beforeunload handler below) — not continuously on every
+     keystroke, so nothing is written to storage until it's actually about
+     to matter. Separate from the sessionStorage login-redirect draft above. */
+  const AD_DRAFT_KEY = 'sahat_ad_draft';
+  const AD_DRAFT_MAX_AGE = 2 * 24 * 60 * 60 * 1000;
+  /* Set true the moment this form's content is safely handled some other
+     way — published, saved as an edit, or handed off to the login-redirect
+     pending draft — so nothing downstream (the exit warning, the
+     safety-net save) mistakes it for still-unsaved work. Without this,
+     even the success modal's own "تم" button counts as "leaving the page"
+     and re-triggers both the warning and a fresh (stale, already-published)
+     draft save, right on top of a just-published ad. */
+  let contentAlreadySaved = false;
+  function hasDraftableContent(){
+    if(editingAd || contentAlreadySaved) return false;
+    const title = document.getElementById('titleInput').value.trim();
+    const desc = document.getElementById('descInput').value.trim();
+    return !!(title || desc || imageSlots.length);
+  }
+  /* Returns {ok, imagesDropped} — quota failure is never silent: the text
+     is saved without photos and the caller/restore UI says so plainly. */
+  function saveAdDraft(opts){
+    opts = opts || {};
+    if(!opts.force && !hasDraftableContent()) return { ok:false, imagesDropped:false };
+    const base = {
+      ts: Date.now(), userId: currentUserForDraft ? currentUserForDraft.id : null, category: selectedCat,
+      title: document.getElementById('titleInput').value,
+      hasPrice: priceToggle.checked, price: document.getElementById('priceInput').value,
+      city: document.getElementById('cityInput').value,
+      desc: document.getElementById('descInput').value,
+      phone: document.getElementById('phoneInput').value,
+      contactMethod: phoneToggle.checked ? 'phone' : 'replies',
+      pendingLogin: !!opts.pendingLogin,
+      editId: editingAd ? editingAd.id : null,
+    };
+    const imgs = readyImages();
+    try{
+      localStorage.setItem(AD_DRAFT_KEY, JSON.stringify({ ...base, images: imgs, imagesDropped:false }));
+      return { ok:true, imagesDropped:false };
+    }catch(e){
+      try{
+        localStorage.setItem(AD_DRAFT_KEY, JSON.stringify({ ...base, images: [], imagesDropped: imgs.length > 0, imageCount: imgs.length }));
+        return { ok:true, imagesDropped: imgs.length > 0 };
+      }catch(e2){ return { ok:false, imagesDropped: imgs.length > 0 }; }
+    }
+  }
+  function clearAdDraft(){ localStorage.removeItem(AD_DRAFT_KEY); }
+  function loadAdDraft(){
+    try{
+      const d = JSON.parse(localStorage.getItem(AD_DRAFT_KEY) || 'null');
+      if(!d || Date.now() - d.ts > AD_DRAFT_MAX_AGE) return null;
+      return d;
+    }catch(e){ return null; }
+  }
+
+  /* Browsers only allow their own generic wording here — a custom "save
+     your draft?" dialog with real buttons isn't possible for an actual
+     page unload (refresh, back/forward, closing the tab, following any
+     link away from this page — this site has no client-side routing, so
+     every one of those is a real navigation). This still covers exactly
+     what was asked: a warning appears at the moment of leaving, and the
+     draft is captured as a safety net regardless of which choice is made. */
+  window.addEventListener('beforeunload', e=>{
+    if(!hasDraftableContent()) return;
+    saveAdDraft();
+    e.preventDefault();
+    e.returnValue = '';
+  });
+
+  /* beforeunload's dialog is fundamentally unreliable on mobile — many
+     mobile browsers, and the installed PWA app (same underlying engine),
+     don't show any confirmation at all for backgrounding, swiping the app
+     away, or the OS reclaiming it, unlike desktop tab-close. There's no
+     way to force a visible warning in that case, but visibilitychange and
+     pagehide DO still fire reliably when that happens, so the draft gets
+     captured silently either way — an accidental close still won't lose
+     it, even without a popup appearing first. */
+  function saveDraftSilently(){ if(hasDraftableContent()) saveAdDraft(); }
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.visibilityState === 'hidden') saveDraftSilently();
+  });
+  window.addEventListener('pagehide', saveDraftSilently);
+
+  async function updatePreview(){
+    document.getElementById('previewCard').innerHTML = adCardHTML(await currentDraft());
+    // preview card shows image on top, details below — and shouldn't navigate away
+    document.querySelectorAll('#previewCard .ad-card').forEach(c=>{
+      c.classList.add('preview-vertical');
+      c.addEventListener('click', e=>e.preventDefault());
+    });
+  }
+  renderPreviews();
+  updatePreview();
+
+  /* Lets a not-yet-logged-in visitor fill out the whole form before being
+     asked for identity — the draft (including processed images) is stashed
+     here across the redirect to login.html, then restored and auto-published
+     the moment they come back with a session (full login, sign-up, or the
+     lightweight "guest" option: name + phone only). */
+  const PENDING_KEY = 'sahat_pending_ad';
+  const PENDING_MAX_AGE = 2 * 60 * 60 * 1000; // login (incl. Google/guest) can take a while
+  /* Try sessionStorage with photos, then text-only, then localStorage
+     (survives a new tab / sessionStorage loss). Always report the outcome. */
+  function savePendingDraft(draft){
+    const full = { ...draft, ts: Date.now(), imagesDropped:false };
+    try{ sessionStorage.setItem(PENDING_KEY, JSON.stringify(full)); return { ok:true, imagesDropped:false }; }
+    catch(e){}
+    const textOnly = { ...draft, images: [], imageCount: (draft.images || []).length,
+      imagesDropped: (draft.images || []).length > 0, ts: Date.now() };
+    try{ sessionStorage.setItem(PENDING_KEY, JSON.stringify(textOnly)); return { ok:true, imagesDropped:textOnly.imagesDropped }; }
+    catch(e){}
+    try{ localStorage.setItem(PENDING_KEY, JSON.stringify(textOnly)); return { ok:true, imagesDropped:textOnly.imagesDropped }; }
+    catch(e){ return { ok:false, imagesDropped:textOnly.imagesDropped }; }
+  }
+  function loadPendingDraft(){
+    for(const store of [sessionStorage, localStorage]){
+      try{
+        const d = JSON.parse(store.getItem(PENDING_KEY) || 'null');
+        if(d && d.ts && Date.now() - d.ts <= PENDING_MAX_AGE) return d;
+      }catch(e){}
+    }
+    return null;
+  }
+  function clearPendingDraft(){
+    try{ sessionStorage.removeItem(PENDING_KEY); }catch(e){}
+    try{ localStorage.removeItem(PENDING_KEY); }catch(e){}
+  }
+  /* Shared exit to login (guest/Google/email unchanged): only leave once
+     the draft is really stored; warn first if photos could not be kept. */
+  function goToLoginWithDraft(fields, reason){
+    const saved = savePendingDraft({ category:selectedCat, ...fields, images: readyImages(),
+      editId: editingAd ? editingAd.id : null });
+    saveAdDraft({ force:true, pendingLogin:true });
+    if(!saved.ok){
+      showFormError('تعذّر حفظ مسودتك على هذا الجهاز، فلم ننقلك لتسجيل الدخول حتى لا تضيع تعبئتك. حرّر مساحة في المتصفح أو انسخ نص إعلانك ثم حاول مجدداً.');
+      return false;
+    }
+    if(saved.imagesDropped){
+      const proceed = confirm((reason ? reason + '\n\n' : '') +
+        'صور إعلانك كبيرة على حفظ المتصفح: سنحفظ نص الإعلان كاملاً، وستحتاج إعادة اختيار الصور بعد تسجيل الدخول قبل النشر. متابعة؟');
+      if(!proceed) return false;
+    }
+    contentAlreadySaved = true;
+    redirectingToLogin = true;
+    submitBtn.disabled = true;
+    const back = editingAd ? 'ads/add-ad.html?edit=' + encodeURIComponent(editingAd.id) : 'ads/add-ad.html';
+    const go = ()=>{ location.href = '../login.html?redirect=' + encodeURIComponent(back); };
+    if(reason && !saved.imagesDropped){ toast(reason, 'error', 6000); setTimeout(go, 1500); }
+    else go();
+    return true;
+  }
+
+  function handlePublishError(e, phase, fields){
+    console.error('publish failed (' + phase + '):', e);
+    const c = classifyError(e, phase);
+    if(c.kind === 'session'){ goToLoginWithDraft(fields, c.message); return; }
+    showFormError(c.message);
+  }
+
+  async function publishOrSaveDraft(fields){
+    const { title, hasPrice, price, city, desc, phone, contactMethod } = fields;
+    clearFormError();
+
+    let user;
+    try{ user = await withTimeout(getCurrentUser(), 15000, 'session-check'); }
+    catch(e){ showFormError(classifyError(e, 'session-check').message); return; }
+    if(!user){
+      /* New ad: the normal guest/Google/email gate. Edit: session expired —
+         never fall through to publishing a duplicate new ad. */
+      goToLoginWithDraft(fields, editingAd
+        ? 'انتهت جلستك قبل حفظ التعديلات. حفظنا تعبئتك — سجّل الدخول وسنعيدك لتعديل نفس الإعلان.'
+        : '');
+      return;
+    }
+    currentUserForDraft = user;
+
+    if(editingAd){
+      let images;
+      try{
+        const ready = readyImages();
+        images = ready.length ? await withTimeout(uploadAdImages(ready, user.id, title), 60000, 'image') : [];
+      }catch(e){ handlePublishError(e, 'image', fields); return; }
+      try{
+        await withTimeout(updateAd(editingAd.id, {
+          category: selectedCat, title, price, city,
+          description: desc, images,
+          seller: user.name, phone, contactMethod,
+        }), 30000, 'publish');
+      }catch(e){ handlePublishError(e, 'publish', fields); return; }
+      contentAlreadySaved = true;
+      clearPendingDraft();
+      toast('تم حفظ التعديلات بنجاح');
+      setTimeout(()=> location.href = 'listing.html?id=' + editingAd.id, 700);
+      return;
+    }
+
+    if(isPostingTooFast()){
+      showFormError('لقد نشرت عدة إعلانات خلال وقت قصير، الرجاء الانتظار قليلاً قبل نشر إعلان جديد.');
+      return;
+    }
+
+    let images;
+    try{
+      const ready = readyImages();
+      images = ready.length ? await withTimeout(uploadAdImages(ready, user.id, title), 60000, 'image') : [];
+    }catch(e){ handlePublishError(e, 'image', fields); return; }
+
+    let newAd;
+    try{
+      newAd = await withTimeout(addAd({
+        category: selectedCat,
+        title, price, city,
+        description: desc,
+        images,
+        seller: user.name,
+        phone,
+        contactMethod,
+        ownerId: user.id,
+      }), 30000, 'publish');
+    }catch(e){ handlePublishError(e, 'publish', fields); return; }
+    contentAlreadySaved = true;
+    recordSuccessfulPost();
+    // Meta Pixel — إعلان جديد انحفظ فعلاً (مو التعديل: التعديل مو تحويل جديد).
+    window.SiteStats?.event('post', { kind: 'ad' });
+    window.MetaPixel?.addListing({
+      type: 'ad', category: CATEGORY_LABELS[selectedCat] || selectedCat,
+      city, governorate: governorateOf(city), section: 'ads',
+    });
+    clearAdDraft();
+    clearPendingDraft();
+    showPublishedModal(newAd);
+  }
+
+  function showPublishedModal(newAd){
+    const listingUrl = location.origin + '/listing.html?id=' + newAd.id;
+    const modal = document.getElementById('publishedModal');
+    modal.classList.add('open');
+    document.getElementById('publishedShareBtn').onclick = ()=>{
+      if(navigator.share){
+        navigator.share({ title: newAd.title, text: newAd.title, url: listingUrl }).catch(()=>{});
+      } else {
+        navigator.clipboard.writeText(listingUrl).then(()=> toast('تم نسخ رابط الإعلان'));
+      }
+    };
+    document.getElementById('publishedDoneBtn').onclick = ()=>{
+      modal.classList.remove('open');
+      location.href = 'listing.html?id=' + newAd.id;
+    };
+  }
+
+  /* Gives real feedback that publishing is actually in progress (photo
+     uploads can take a few seconds) instead of the button just sitting
+     there looking clickable — which read as "stuck" and risked a second,
+     duplicate submit. Restores whatever text the button had before
+     (handles both the "نشر الإعلان"/new-ad and "حفظ التعديلات"/edit cases). */
+  function setSubmitLoading(loading){
+    isSubmitting = loading;
+    if(loading){
+      if(!submitBtn.dataset.originalText) submitBtn.dataset.originalText = editingAd ? 'حفظ التعديلات' : 'نشر الإعلان';
+      submitBtn.textContent = processingCount() ? `جاري معالجة الصور (${processingCount()})…` : 'جاري النشر...';
+      submitBtn.disabled = true;
+    } else if(redirectingToLogin){
+      submitBtn.disabled = true;
+    } else {
+      submitBtn.textContent = submitBtn.dataset.originalText || submitBtn.textContent;
+      submitBtn.disabled = false;
+      syncSubmitForImages(); // re-disable if photos are still processing
+    }
+  }
+
+  /* Points directly at whichever field actually failed instead of a single
+     blanket "fill in all fields" toast — a visible red outline, scrolled
+     into view and focused, so there's no need to hunt for what's wrong.
+     Clears itself the moment the visitor starts fixing that field. */
+  function clearFieldErrors(){
+    document.querySelectorAll('.field-invalid').forEach(el => el.classList.remove('field-invalid'));
+  }
+  function markFieldError(inputEl, message){
+    if(inputEl.id === 'phoneInput') showPhoneError(message);
+    inputEl.classList.add('field-invalid');
+    inputEl.scrollIntoView({ behavior:'smooth', block:'center' });
+    inputEl.focus({ preventScroll:true });
+    toast(message, 'error');
+    const clear = ()=>{ if(inputEl.id !== 'phoneInput') inputEl.classList.remove('field-invalid'); inputEl.removeEventListener('input', clear); };
+    inputEl.addEventListener('input', clear);
+  }
+
+  document.getElementById('adForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    if(isSubmitting || redirectingToLogin) return;
+    clearFieldErrors();
+    clearFormError();
+    const titleEl = document.getElementById('titleInput');
+    const cityEl = document.getElementById('cityInput');
+    const descEl = document.getElementById('descInput');
+    const priceEl = document.getElementById('priceInput');
+    const title = titleEl.value.trim();
+    const hasPrice = priceToggle.checked;
+    const price = hasPrice ? Number(toAsciiDigits(priceEl.value)) : null;
+    const city = cityEl.value.trim();
+    const desc = descEl.value.trim();
+    const contactMethod = phoneToggle.checked ? 'phone' : 'replies';
+    const phoneCheck = validatePhone(document.getElementById('phoneInput').value, contactMethod);
+    const phone = phoneCheck.normalized;
+
+    if(!title){ markFieldError(titleEl, 'الرجاء كتابة عنوان الإعلان'); return; }
+    if(!city){ markFieldError(cityEl, 'الرجاء كتابة المدينة / المنطقة'); return; }
+    if(!desc){ markFieldError(descEl, 'الرجاء كتابة وصف الإعلان'); return; }
+    if(hasPrice && !price){ markFieldError(priceEl, 'الرجاء كتابة السعر، أو أطفئ خيار "أضف السعر" إذا ما بدك تحدده'); return; }
+    if(title.length > 80){ markFieldError(titleEl, 'عنوان الإعلان يجب ألا يتجاوز 80 حرفاً'); return; }
+    if(desc.length > 2000){ markFieldError(descEl, 'وصف الإعلان يجب ألا يتجاوز 2000 حرف'); return; }
+    if(!phoneCheck.ok){ markFieldError(document.getElementById('phoneInput'), phoneCheck.message); return; }
+    showPhoneError('');
+    /* Gibberish check (looksLikeGibberish) removed from here — it kept
+       false-positiving on legitimate real content (e.g. short bulleted
+       feature lists like car specs), blocking real advertisers. The
+       function itself is still in app.js if a better heuristic replaces
+       this later; nothing calls it right now. */
+
+    setSubmitLoading(true);
+    try{
+      /* Wait for photos (button is also disabled meanwhile) and stop on a
+         failed one — never publish silently without a chosen photo. */
+      if(processingCount()){
+        toast('جاري معالجة الصور… سنكمل النشر فور اكتمالها', 'error', 4000);
+        await waitForImages();
+      }
+      if(failedCount()){
+        showFormError('تعذّرت معالجة إحدى الصور — أعد المحاولة من صورتها أو احذفها، ثم انشر. لم يُنشر إعلانك بعد.');
+        document.getElementById('uploadPreviews').scrollIntoView({ behavior:'smooth', block:'center' });
+        return;
+      }
+      let duplicate;
+      try{
+        duplicate = await withTimeout(
+          isDuplicateAd(title, desc, editingAd ? editingAd.id : null), 15000, 'duplicate-check');
+      }catch(err){
+        showFormError(classifyError(err, 'duplicate-check').message);
+        return;
+      }
+      if(duplicate){
+        showFormError('يوجد إعلان آخر بنفس العنوان والوصف تماماً، فلم ننشر نسخة مكررة.');
+        return;
+      }
+      await publishOrSaveDraft({ title, hasPrice, price, city, desc, phone, contactMethod });
+    } catch(err){
+      /* Last-resort guard: no failure path may end silently. */
+      handlePublishError(err, 'publish', { title, hasPrice, price, city, desc, phone, contactMethod });
+    } finally {
+      setSubmitLoading(false);
+    }
+  });
+
+  function applyDraftFields(d){
+    selectedCat = d.category || selectedCat;
+    document.querySelectorAll('.cat-chip').forEach(c=> c.classList.toggle('active', c.dataset.cat===selectedCat));
+    document.getElementById('titleInput').value = d.title || '';
+    document.getElementById('cityInput').value = d.city || '';
+    document.getElementById('descInput').value = d.desc || '';
+    priceToggle.checked = !!d.hasPrice;
+    syncPriceField();
+    if(d.hasPrice && d.price !== null && d.price !== undefined && d.price !== '')
+      document.getElementById('priceInput').value =
+        typeof d.price === 'number' ? d.price.toLocaleString('en-US') : d.price;
+    phoneToggle.checked = d.contactMethod === 'phone';
+    syncPhoneField();
+    if(phoneToggle.checked) document.getElementById('phoneInput').value = d.phone || '';
+    imageSlots = (d.images || []).map(src=>({ id:++imageSeq, status:'ready', src, file:null }));
+    renderPreviews();
+    updatePreview();
+  }
+
+  // returning from login/signup/guest with a saved draft — restore it and publish immediately
+  let restoredFromPendingLogin = false;
+  let loggedInNow = false;
+  try{
+    const u = await withTimeout(getCurrentUser(), 15000, 'session-check');
+    loggedInNow = !!u;
+    if(u) currentUserForDraft = u;
+  }catch(e){
+    /* Keep any pending draft untouched for the next load; say what happened. */
+    if(loadPendingDraft()) showFormError(classifyError(e, 'session-check').message + ' مسودتك ما زالت محفوظة.');
+  }
+  if(loggedInNow){
+    const pending = loadPendingDraft();
+    const pendingMatches = pending && (!pending.editId || (editingAd && pending.editId === editingAd.id));
+    if(pendingMatches){
+      restoredFromPendingLogin = true;
+      applyDraftFields(pending);
+      clearPendingDraft();
+
+      const phoneCheck = validatePhone(pending.phone, pending.contactMethod);
+      if(pending.imagesDropped){
+        /* Text restored for real; photos must be re-picked — do NOT
+           auto-publish an ad stripped of its photos. */
+        showFormError('استعدنا نص إعلانك بعد تسجيل الدخول، لكن صوره كانت كبيرة على حفظ المتصفح — أعد اختيار الصور ثم اضغط «نشر الإعلان».');
+        document.getElementById('uploadBox').scrollIntoView({ behavior:'smooth', block:'center' });
+        saveAdDraft({ force:true, pendingLogin:true });
+      } else if(!phoneCheck.ok){
+        markFieldError(document.getElementById('phoneInput'), phoneCheck.message);
+        saveAdDraft({ force:true, pendingLogin:true });
+      } else if(pending.editId){
+        toast('استعدنا تعديلاتك بعد تسجيل الدخول — راجعها واضغط «حفظ التعديلات»');
+        saveAdDraft({ force:true, pendingLogin:true });
+      } else {
+        setSubmitLoading(true);
+        try{
+          await publishOrSaveDraft({
+            title: pending.title, hasPrice: pending.hasPrice, price: pending.price,
+            city: pending.city, desc: pending.desc, phone: phoneCheck.normalized,
+            contactMethod: pending.contactMethod,
+          });
+        } catch(err){
+          handlePublishError(err, 'publish', {
+            title: pending.title, hasPrice: pending.hasPrice, price: pending.price,
+            city: pending.city, desc: pending.desc, phone: phoneCheck.normalized,
+            contactMethod: pending.contactMethod,
+          });
+        } finally {
+          setSubmitLoading(false);
+        }
+      }
+    }
+  }
+
+  if(!editingAd && !restoredFromPendingLogin){
+    const draft = loadAdDraft();
+    /* A draft saved under a different account must never resurface here —
+       except one explicitly saved on the way to login (pendingLogin),
+       which is this visitor's own pre-login draft awaiting completion. */
+    const draftUserId = draft ? (draft.userId || null) : null;
+    const currentIdForCheck = currentUserForDraft ? currentUserForDraft.id : null;
+    if(draft && draft.editId){
+      /* An edit draft belongs to that ad's edit page, not a new ad. */
+    } else if(draft && draftUserId !== currentIdForCheck && !draft.pendingLogin){
+      clearAdDraft();
+    } else if(draft){
+      const draftBox = document.getElementById('draftRestoreBox');
+      if(draft.imagesDropped)
+        document.getElementById('draftRestoreText').textContent =
+          'عندك مسودة إعلان محفوظة (النص فقط — الصور كانت كبيرة على الحفظ وتحتاج إعادة اختيار)، تريد استكمالها؟';
+      draftBox.style.display = 'flex';
+      document.getElementById('draftRestoreBtn').addEventListener('click', ()=>{
+        applyDraftFields(draft);
+        draftBox.style.display = 'none';
+        if(draft.imagesDropped)
+          showFormError('استعدنا نص مسودتك — أعد اختيار صور الإعلان قبل النشر.');
+      });
+      document.getElementById('draftDismissBtn').addEventListener('click', ()=>{
+        clearAdDraft();
+        draftBox.style.display = 'none';
+      });
+    }
+  }
+})();
+</script>
+<script src="../js/feedback.js?v=20261231-full"></script>
+</body>
+</html>

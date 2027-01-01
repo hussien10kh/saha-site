@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<link rel="canonical" href="https://saaha.net/contact.html">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تواصل معنا | ساحة</title>
+<meta name="description" content="تواصل مع فريق منصة ساحة لأي استفسار أو ملاحظة أو إبلاغ عن مشكلة.">
+<link rel="preconnect" href="https://uijijqkbctemcfdzoxlg.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="manifest" href="/manifest.json">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#15264a">
+<link rel="icon" href="/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ساحة">
+<link rel="stylesheet" href="../css/bottom-bar.css?v=20261231-full">
+</head>
+<body class="saaha-ads saaha-sec-home">
+
+<div id="site-header"></div>
+
+<main class="page-body">
+  <div class="container">
+    <section class="panel" style="max-width:640px;margin:0 auto;">
+      <h2 class="panel-title">تواصل معنا</h2>
+      <p style="color:var(--muted);font-size:14px;margin-top:-8px;margin-bottom:20px;">
+        لأي استفسار أو ملاحظة أو للإبلاغ عن إعلان مخالف، يسعدنا تواصلك معنا عبر البريد الإلكتروني أو حساباتنا على وسائل التواصل الاجتماعي في أسفل الصفحة.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="mailto:saahasyria@gmail.com" class="btn btn-primary" style="display:inline-flex;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 6.5 8 6 8-6"/></svg>
+          saahasyria@gmail.com
+        </a>
+        <!-- واتساب: مخفي ما دام الرقم فارغًا، ويظهر تلقائيًا متى وُضع رقم بـdata-whatsapp-number -->
+        <a id="contactWhatsappBtn" href="#" class="btn btn-outline" data-whatsapp-number="" hidden>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2Zm0 18.2a8.1 8.1 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.7.8-.8 1-.2.2-.3.2-.5.1-.2-.1-1-.4-2-1.2-.7-.6-1.2-1.4-1.4-1.6-.1-.2 0-.4.1-.5l.4-.4.2-.4c.1-.1 0-.3 0-.4L9 8.2c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s1 2.5 1.1 2.7c.1.2 2 3 4.7 4.2.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1-.1-.1-.2-.2-.4-.3Z"/></svg>
+          واتساب
+        </a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<div id="mobile-nav"></div>
+
+<script src="../js/vendor/supabase.js"></script>
+<script src="../js/supabase-client.js"></script>
+<script src="../js/meta-pixel.js"></script>
+<script src="../js/consent-banner.js"></script>
+<script src="../js/site-stats.js"></script>
+<script src="../js/app.js"></script>
+<script>
+  (async()=>{
+    await renderHeader('');
+    renderFooter();
+    renderMobileNav('');
+  })();
+</script>
+<script>
+  (function(){
+    var btn = document.getElementById('contactWhatsappBtn');
+    if(!btn) return;
+    var digits = (btn.getAttribute('data-whatsapp-number') || '').replace(/\D/g, '');
+    if(digits){
+      btn.href = 'https://wa.me/' + digits;
+      btn.target = '_blank';
+      btn.rel = 'noopener';
+      btn.style.display = 'inline-flex';
+      btn.hidden = false;
+    }
+  })();
+</script>
+<script src="../js/feedback.js?v=20261231-full"></script>
+</body>
+</html>

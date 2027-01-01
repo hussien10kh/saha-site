@@ -4,15 +4,18 @@
 <meta charset="UTF-8">
 <link rel="canonical" id="canonicalLink" href="">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تفاصيل الفعالية - ملعبك</title>
-<meta name="description" content="تفاصيل الفعالية: النوع، المكان، والتسجيل على ملعبك.">
+<title>تفاصيل الفعالية - ملاعب</title>
+<meta name="description" content="تفاصيل الفعالية: النوع، المكان، والتسجيل على ملاعب.">
 <link rel="preconnect" href="https://uijijqkbctemcfdzoxlg.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20270101-logo-clamp">
+<link rel="stylesheet" href="../css/bottom-bar.css">
+<link rel="icon" href="favicon-192.png?v=20270101" type="image/png">
+<link rel="apple-touch-icon" href="favicon-192.png?v=20270101">
 </head>
-<body>
+<body class="saaha-malaab saaha-sec-malaab">
 
 <div id="siteHeader"></div>
 
@@ -21,13 +24,13 @@
 <div id="siteFooter"></div>
 
 
-<script src="site-core.js"></script>
-<script src="data.js"></script>
-<script src="detail-core.js"></script>
+<script src="site-core.js?v=20261231-full"></script>
+<script src="data.js?v=20261231-full"></script>
+<script src="detail-core.js?v=20261231-full"></script>
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/supabase-client.js"></script>
-<script src="malaabak-api.js"></script>
-<script src="data-bridge.js"></script>
+<script src="malaabak-api.js?v=20261231-full"></script>
+<script src="data-bridge.js?v=20261231-full"></script>
 <script src="../js/meta-pixel.js"></script>
 <script src="../js/consent-banner.js"></script>
 <script src="../js/site-stats.js"></script>
@@ -42,7 +45,7 @@
   const ev = DetailCore.fromQuery(approved);
   if (!ev) { document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex">'); root.innerHTML = DetailCore.notFoundHTML("events.html", "رجوع للفعاليات"); return; }
 
-  document.title = `${ev.title} - ملعبك`;
+  document.title = `${ev.title} - ملاعب`;
   document.getElementById('canonicalLink').href = location.origin + location.pathname + '?id=' + encodeURIComponent(ev.id);
 
   /* Meta Pixel — ViewContent + أزرار التواصل. wireContactLinks شغّالة بالـdelegation
@@ -55,22 +58,22 @@
   };
   window.MetaPixel?.viewContent({ ..._mpCtx, name: ev.title, price: ev.fee });
   window.MetaPixel?.wireContactLinks(document, _mpCtx);
-  const isFull = ev.teams >= ev.maxTeams;
-  const spots = Math.max(0, ev.maxTeams - ev.teams);
-  const pct = Math.round((ev.teams / ev.maxTeams) * 100);
-  const feeText = ev.fee === 0 ? "مجاني" : `${ev.fee.toLocaleString("en-US")} ل.س`;
+  const isFull = Number(ev.maxTeams) > 0 && Number(ev.teams || 0) >= Number(ev.maxTeams);
+  const spots = Number(ev.maxTeams) > 0 ? Math.max(0, Number(ev.maxTeams) - Number(ev.teams || 0)) : null;
+  const pct = Number(ev.maxTeams) > 0 ? Math.min(100, Math.round((Number(ev.teams || 0) / Number(ev.maxTeams)) * 100)) : 0;
+  const feeText = Number(ev.fee) > 0 ? `${Number(ev.fee).toLocaleString("en-US")} ل.س` : "مجاني";
   const near = DetailCore.related(ev, approved);
 
   const nearHTML = near.map((x) => {
-    const full = x.teams >= x.maxTeams;
-    const xFee = x.fee === 0 ? "مجاني" : `${x.fee.toLocaleString("en-US")} ل.س`;
+    const full = Number(x.maxTeams) > 0 && Number(x.teams || 0) >= Number(x.maxTeams);
+    const xFee = Number(x.fee) > 0 ? `${Number(x.fee).toLocaleString("en-US")} ل.س` : "مجاني";
     return `
       <a href="event-detail.html?id=${x.id}" class="venue-card">
-        <div class="venue-card-image"><span class="venue-card-emoji">${x.image}</span><span class="venue-card-badge${full ? " unavailable" : ""}">${full ? "اكتمل" : x.dateLabel}</span></div>
+        <div class="venue-card-image"><span class="venue-card-emoji">${x.image}</span>${(full || x.dateLabel) ? `<span class="venue-card-badge${full ? " unavailable" : ""}">${full ? "اكتمل" : x.dateLabel}</span>` : ""}</div>
         <div class="venue-card-body">
           <div class="venue-card-title-row"><h3>${x.title}</h3><span class="badge">${x.type}</span></div>
           <p class="muted">${x.venueName} - ${x.city}</p>
-          <p class="muted">${x.day} · ${x.time}</p>
+          ${(x.day || x.time) ? `<p class="muted">${[x.day, x.time].filter(Boolean).join(" · ")}</p>` : ""}
           <div class="venue-card-footer">
             <span class="price">${xFee}</span>
             <span class="btn btn-primary">التفاصيل</span>
@@ -89,7 +92,7 @@
           <span class="detail-rating-badge">${ev.type}</span>
         </div>
         <p class="detail-sport">${feeText === "مجاني" ? "دخول مجاني" : `رسوم المشاركة ${feeText}`}</p>
-        <p class="detail-address">📍 ${ev.venueName} - ${ev.governorate} · ${ev.city}<br>🗓️ ${ev.day} · ${ev.dateLabel}<br>🕐 ${ev.time}</p>
+        <p class="detail-address">📍 ${[ev.venueName, ev.governorate, ev.city].filter(Boolean).join(" - ")}${(ev.day || ev.dateLabel) ? `<br>🗓️ ${[ev.day, ev.dateLabel].filter(Boolean).join(" · ")}` : ""}${ev.time ? `<br>🕐 ${ev.time}` : ""}</p>
         <div class="detail-actions">
           <a href="#join" class="btn btn-primary">${isFull ? "اكتمل التسجيل" : "سجّل الآن"}</a>
           <button type="button" class="btn btn-outline" id="shareBtn">مشاركة</button>
@@ -101,24 +104,24 @@
     </div>
 
     ${DetailCore.specsHTML([
-      { icon: "🏆", label: "نوع الفعالية", value: ev.type },
-      { icon: "📅", label: "التاريخ", value: ev.dateLabel },
-      { icon: "👥", label: "المشاركون", value: `${ev.teams}/${ev.maxTeams}` },
-      { icon: "🕐", label: "التوقيت", value: ev.time },
+      ev.type ? { icon: "🏆", label: "نوع الفعالية", value: ev.type } : null,
+      ev.dateLabel ? { icon: "📅", label: "التاريخ", value: ev.dateLabel } : null,
+      Number(ev.maxTeams) > 0 ? { icon: "👥", label: "المشاركون", value: `${Number(ev.teams || 0)}/${ev.maxTeams}` } : null,
+      ev.time ? { icon: "🕐", label: "التوقيت", value: ev.time } : null,
       { icon: "💰", label: "الرسوم", value: feeText },
-    ])}
+    ].filter(Boolean))}
 
     <div class="detail-body">
       <div class="detail-col-main">
         <div class="detail-panel" id="join">
           <h3>التسجيل بالفعالية</h3>
-          <div class="review-bar-row" style="margin-bottom:0.6em;">
-            <span>${ev.teams}/${ev.maxTeams} مشارك</span>
+          ${Number(ev.maxTeams) > 0 ? `<div class="review-bar-row" style="margin-bottom:0.6em;">
+            <span>${Number(ev.teams || 0)}/${ev.maxTeams} مشارك</span>
             <span class="review-bar"><span class="review-bar-fill" style="width:${pct}%"></span></span>
             <span>${isFull ? "اكتمل" : `باقي ${spots}`}</span>
-          </div>
+          </div>` : ""}
           <p class="muted" style="font-size:0.85em;line-height:1.8;">
-            ${ev.type} على ${ev.venueName}، ${ev.day} ${ev.dateLabel} (${ev.time}).
+            ${ev.type}${ev.venueName ? ` على ${ev.venueName}` : ""}${(ev.day || ev.dateLabel) ? `، ${[ev.day, ev.dateLabel].filter(Boolean).join(" ")}` : ""}${ev.time ? ` (${ev.time})` : ""}.
             ${feeText === "مجاني" ? "الدخول مجاني للجميع." : `رسوم المشاركة ${feeText}.`}
           </p>
           <button type="button" class="btn btn-primary" id="joinBtn"${isFull ? " disabled" : ""} style="display:block;width:100%;margin-top:0.9em;">${isFull ? "اكتمل التسجيل" : "سجّل بالفعالية"}</button>
@@ -132,7 +135,7 @@
             ${ev.title} — ${ev.type} تُقام في ${ev.governorate}. ${feeText === "مجاني" ? "فعالية مفتوحة بدون رسوم." : `رسوم المشاركة ${feeText}.`}
           </p>
         </div>
-        ${DetailCore.mapPanelHTML(`${ev.venueName} - ${ev.governorate} · ${ev.city}`)}
+        ${(Number.isFinite(Number(ev.lat)) && Number.isFinite(Number(ev.lng)) && (Number(ev.lat) || Number(ev.lng))) ? DetailCore.mapPanelHTML([ev.venueName, ev.governorate, ev.city].filter(Boolean).join(" - "), ev.lat, ev.lng) : ""}
       </div>
     </div>
 
@@ -159,12 +162,13 @@
           joinBtn.textContent = "✓ مسجّل بالفعل"; joinHint.textContent = "أنت مسجّل بهذه الفعالية.";
         } else {
           joinBtn.disabled = false; joinBtn.textContent = "سجّل بالفعالية";
-          joinHint.textContent = "تعذّر التسجيل: " + err.message;
+          joinHint.textContent = "تعذّر إرسال الطلب هلق. حاول مرة تانية بعد شوي.";
         }
       }
     });
   }
 })();
 </script>
+<script src="../js/feedback.js"></script>
 </body>
 </html>

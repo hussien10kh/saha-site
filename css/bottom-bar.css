@@ -1,0 +1,503 @@
+/* =========================================================
+   ساحة — الشريط السفلي للجوال + زر اقتراح أو شكوى
+   عزل الأقسام 2026-12-31 (طلب حسين): كل قسم لحال بكلاس صريح على body:
+     الرئيسية saaha-sec-home / الإعلانات saaha-sec-ads /
+     السياحة saaha-sec-tourism / الملاعب saaha-sec-malaab
+   (الكلاسات القديمة saaha-home/saaha-ads/saaha-tourism/saaha-malaab
+   باقية على body للتوافق، والقواعد هنا مقيدة بكلاسات saaha-sec-* فقط.)
+   قيم حسين 2026-12-31: أيقونة 22، ارتفاع 59، خط 14، رفع
+   الوسط 24، زوايا علوية 10/10، فراغ 8، إضافة إزاحة 18
+   وحجم 63% من قاعدة 35 (=22)، خط AlwiSahafa من الملفات.
+   الزر العائم: بالسياحة والملاعب فقط يسارًا؛ الرئيسية من الـnav
+   العلوية (home-header-feedback)، والإعلانات من الهيدر جنب
+   «أضف إعلانك» بينه وبين زر الداكن/الفاتح (ads-header-feedback)
+   ومن فوتر الإعلانات تحت عمود «حمّل تطبيق ساحة/تثبيت التطبيق»
+   (ads-footer-feedback) — ولا عائم بالرئيسية ولا بالإعلانات.
+   ألوان القسم:
+   رئيسية/إعلانات فوتر كحلي غامق #182333 ← زر #24344d
+   سياحة فوتر أبيض ← زر أخضر مزرقّ غامق #0f766e
+   ملاعب فوتر أخضر غامق ← زر أخضر أفتح #177245
+   ========================================================= */
+@font-face{
+  font-family:'AlwiSahafa';
+  src:url('../fonts/Elgharib-AlwiSahafa.ttf') format('truetype');
+  font-display:swap;
+}
+
+/* متغيرات كل قسم لحال — لا قاعدة عامة بلا كلاس قسم */
+body.saaha-sec-home,
+body.saaha-sec-ads{
+  --saaha-fb:#24344d;        /* زر الاقتراحات */
+  --saaha-fb-dark:#182333;   /* عند المرور/الضغط */
+  --saaha-bar:#24344d;
+  --saaha-bar-dark:#182333;
+}
+body.saaha-sec-tourism{
+  --saaha-fb:#0f766e;
+  --saaha-fb-dark:#0b5a54;
+  --saaha-bar:#0f766e;
+  --saaha-bar-dark:#0b5a54;
+}
+body.saaha-sec-malaab{
+  --saaha-fb:#177245;
+  --saaha-fb-dark:#0f5a35;
+  --saaha-bar:#14532d;
+  --saaha-bar-dark:#0b3d20;
+}
+
+/* الزر العائم الثابت: سياحة فقط، يسار منظم. الملاعب لا fixed
+   ولا sticky (طلب حسين 2026-12-31) — قاعدته بآخر الملف absolute. */
+body.saaha-sec-tourism #saahaFbBtn{
+  position:fixed !important; left:16px !important; right:auto !important;
+  inset-inline-start:auto !important; bottom:13px !important; z-index:9985;
+  display:inline-flex; flex-direction:row; align-items:center; gap:8px;
+  background:var(--saaha-fb) !important; color:#fff; border:none;
+  border-radius:999px; padding:10px 16px; cursor:pointer;
+  font-family:'AlwiSahafa',inherit; font-size:14px; font-weight:700;
+  box-shadow:0 4px 16px rgba(0,0,0,.28);
+}
+body.saaha-sec-tourism #saahaFbBtn:hover{ background:var(--saaha-fb-dark) !important; }
+body.saaha-sec-malaab #saahaFbBtn:hover{ background:var(--saaha-fb-dark) !important; }
+/* الرئيسية والإعلانات: لا زر عائم أبدًا (مكانهما الهيدر/الفوتر) */
+:is(body.saaha-sec-home,body.saaha-sec-ads) #saahaFbBtn{ display:none !important; }
+@media (max-width:800px){
+  body.saaha-sec-tourism #saahaFbBtn{ left:14px !important; bottom:14px !important; }
+}
+@media (max-width:720px){
+  body.saaha-sec-tourism #saahaFbBtn{ bottom:calc(59px + 14px + env(safe-area-inset-bottom)) !important; }
+}
+@media (max-width:500px){
+  body.saaha-sec-tourism #saahaFbBtn{ left:10px !important; padding:9px 13px; font-size:13px; }
+  body.saaha-sec-malaab #saahaFbBtn{ padding:9px 13px; font-size:13px; }
+}
+@media (max-width:400px){
+  body.saaha-sec-tourism #saahaFbBtn{ left:8px !important; bottom:calc(59px + 10px + env(safe-area-inset-bottom)) !important; font-size:12px; }
+  body.saaha-sec-malaab #saahaFbBtn{ font-size:12px; }
+}
+/* سياحة فقط: خط يعادل 10px ويسار يعادل 50px على شاشة 1280، ويتناسب مع العرض.
+   مقيدة بـsaaha-sec-tourism وحدها — لا تسرب للإعلانات/الملاعب/الرئيسية */
+body.saaha-sec-tourism #saahaFbBtn{
+  font-size:clamp(9px,.78vw,13px) !important;
+  left:clamp(24px,3.9vw,72px) !important;
+}
+/* نموذج الاقتراحات: لونه من متغير قسمه، بكل الأقسام الأربعة صراحة */
+:is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) .saahaFbType.active{ background:var(--saaha-fb); border-color:var(--saaha-fb); }
+:is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) #saahaFbSend{ background:var(--saaha-fb); }
+
+/* ===== زر الإعلانات بالهيدر (إعلانات فقط): جنب «أضف إعلانك»
+   بينه وبين زر الداكن/الفاتح، بلون حسين #023108 (2026-12-31) ===== */
+body.saaha-sec-ads .ads-header-feedback{
+  display:inline-flex; flex-direction:row; align-items:center; gap:8px;
+  background:#023108 !important; color:#fff; border:none;
+  border-radius:999px; padding:8px 14px; cursor:pointer;
+  font-family:'AlwiSahafa',inherit; font-size:14px; font-weight:700;
+  box-shadow:0 3px 12px rgba(0,0,0,.20); white-space:nowrap;
+}
+body.saaha-sec-ads .ads-header-feedback:hover{ background:#182333; }
+@media (max-width:720px){
+  body.saaha-sec-ads .ads-header-feedback{ padding:7px 10px; font-size:12px; }
+}
+@media (max-width:400px){
+  body.saaha-sec-ads .ads-header-feedback{ padding:6px 8px; font-size:11px; }
+}
+
+/* ===== زر الإعلانات بالفوتر (إعلانات فقط): تحت عمود
+   «حمّل تطبيق ساحة/تثبيت التطبيق» بفراغ، وخلفيته من خلفية
+   أيقونات التواصل بالفوتر var(--footer-light) ===== */
+body.saaha-sec-ads .ads-footer-feedback{
+  display:inline-flex; flex-direction:row; align-items:center; justify-content:center; gap:8px;
+  width:100%; margin-top:8px;
+  background:var(--footer-light,#233866); color:#fff; border:none;
+  border-radius:10px; padding:9px 12px; cursor:pointer;
+  font-family:'AlwiSahafa',inherit; font-size:13px; font-weight:700;
+  white-space:nowrap;
+}
+body.saaha-sec-ads .ads-footer-feedback:hover{ background:var(--footer-lighter,#324a7e); }
+
+:is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) #saahaBottomBar{ display:none; }
+
+/* جوال: الشريط السفلي + الزر العائم مرتفع فوقه يسار (سياحة/ملاعب) */
+@media (max-width:720px){
+  :is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab){ padding-bottom:calc(59px + 24px + env(safe-area-inset-bottom)); }
+  :is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) .mobile-nav{ display:none !important; }
+  :is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) .mnav-popup{ z-index:9985; bottom:calc(59px + 18px); }
+  :is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) #saahaBottomBar{
+    display:flex; position:fixed; bottom:0; right:0; left:0; z-index:9980;
+    height:calc(59px + env(safe-area-inset-bottom));
+    padding:0 8px env(safe-area-inset-bottom);
+    gap:8px; align-items:center; direction:rtl; background:var(--saaha-bar);
+    border-radius:10px 10px 0 0;
+    box-shadow:0 -5px 18px rgba(0,0,0,.28);
+    font-family:'AlwiSahafa',inherit;
+  }
+  :is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) #saahaBottomBar .sbb-item{
+    flex:1 1 0; min-width:0; height:44px;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    background:none; border:none; border-radius:999px; color:#fff;
+    cursor:pointer; text-decoration:none; padding:0 4px;
+    transition:flex .25s ease, background .25s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  :is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) #saahaBottomBar .sbb-item img{
+    width:22px; height:22px; flex:0 0 auto;
+    filter:invert(1); transition:transform .25s ease;
+  }
+  :is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) #saahaBottomBar .sbb-label{
+    font-size:14px; line-height:1; white-space:nowrap;
+    max-width:0; opacity:0; overflow:hidden;
+    transition:max-width .25s ease, opacity .2s ease;
+  }
+  :is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) #saahaBottomBar .sbb-item.active{ flex:1.7 1 0; background:var(--saaha-bar-dark); }
+  :is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) #saahaBottomBar .sbb-item.active .sbb-label{ max-width:90px; opacity:1; }
+  :is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) #saahaBottomBar .sbb-add.active{ background:none; }
+  :is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) #saahaBottomBar .sbb-add{
+    flex:1.15 1 0; flex-direction:column; gap:2px;
+    height:59px; align-self:flex-start;
+  }
+  :is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) #saahaBottomBar .sbb-add-circle{
+    width:48px; height:48px; border-radius:50%; background:var(--saaha-bar-dark);
+    border:3px solid var(--saaha-bar);
+    display:flex; align-items:center; justify-content:center;
+    transform:translateY(-24px); margin-bottom:-24px;
+    box-shadow:0 6px 16px rgba(0,0,0,.35);
+  }
+  :is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) #saahaBottomBar .sbb-add-circle img{ width:calc(35px * .63); height:calc(35px * .63); }
+  :is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) #saahaBottomBar .sbb-add .sbb-label{ max-width:none; opacity:1; font-size:14px; margin-top:18px; }
+}
+
+/* جوال صغير: الزر والشريط أضيق بلا زحمة */
+@media (max-width:500px){
+  :is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) #saahaBottomBar{ padding:0 4px env(safe-area-inset-bottom); gap:4px; }
+  :is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) #saahaBottomBar .sbb-item{ gap:5px; }
+  :is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) #saahaBottomBar .sbb-label{ font-size:13px; }
+  :is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) #saahaBottomBar .sbb-add .sbb-label{ font-size:13px; }
+}
+@media (max-width:400px){
+  :is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) #saahaBottomBar .sbb-item img{ width:20px; height:20px; }
+  :is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) #saahaBottomBar .sbb-add-circle{ width:44px; height:44px; }
+  :is(body.saaha-sec-home,body.saaha-sec-ads,body.saaha-sec-tourism,body.saaha-sec-malaab) #saahaBottomBar .sbb-item.active .sbb-label{ max-width:74px; }
+}
+
+/* زر اقتراح أو شكوى بنافذة الرئيسية العلوية (رئيسية فقط) — شاشات الكمبيوتر أكبر من 800:
+   #18b56b، margin 40، gap 10، inline-flex row flex-start، الكلام أولًا ثم الأيقونة */
+body.saaha-sec-home .home-header-feedback{display:none;}
+@media (min-width:801px){
+  body.saaha-sec-home .home-header-feedback{
+    display:inline-flex; flex-direction:row; align-items:flex-start; gap:10px; margin-inline-start:40px;
+    background:#18b56b; color:#fff; border:1px solid rgba(255,255,255,.22);
+    border-radius:999px; padding:8px 14px; cursor:pointer;
+    font-family:'AlwiSahafa',inherit; font-size:14px; font-weight:700;
+    box-shadow:0 3px 12px rgba(0,0,0,.20); white-space:nowrap;
+  }
+  body.saaha-sec-home .home-header-feedback:hover{ background:var(--saaha-fb-dark); }
+  body.saaha-sec-home .home-header-feedback img{ width:20px; height:20px; filter:invert(1); }
+}
+
+/* ===== ملاعب فقط (2026-12-31، طلب حسين): زر اقتراح أو شكوى
+   برا الشريط الأخضر .stats-bar تمامًا — كان محشورًا داخله فما
+   تحرك. صار عنصرًا طبيعيًا بتدفق الصفحة (static) بصف لحاله بعد
+   الشريط، يمشي مع التمرير طالعًا نازلًا، لا fixed ولا sticky
+   ولا absolute. بعده من اليسار padding-left بصيغة vw على صفّه
+   (direction:ltr)، فبعده من يسار الشاشة تفاعلي متناسب:
+   max(24px, calc((100vw - 1100px) / 2)) — على عرض 1198 يساوي
+   49px كما ضبطها حسين، ويكبر/يصغر مع الشاشة. معزول بالملاعب. ===== */
+body.saaha-sec-malaab.malaab-home .malaab-feedback-row{
+  position:static !important; direction:ltr; text-align:left;
+  width:100%; margin:10px 0 0; box-sizing:border-box;
+  padding-left:max(24px, calc((100vw - 1100px) / 2));
+}
+body.saaha-sec-malaab.malaab-home .malaab-home-feedback{
+  position:static !important;
+  display:inline-flex; flex-direction:row; align-items:center; gap:8px;
+  background:var(--saaha-fb); color:#fff; border:none;
+  border-radius:999px; padding:8px 14px; cursor:pointer;
+  font-family:'AlwiSahafa',inherit; font-size:13px; font-weight:700;
+  box-shadow:0 4px 16px rgba(0,0,0,.28); white-space:nowrap;
+}
+body.saaha-sec-malaab.malaab-home .malaab-home-feedback:hover{ background:var(--saaha-fb-dark); }
+/* الرئيسية بالملاعب: لا زر عائم، مكانه صفّه الطبيعي بعد الشريط */
+body.saaha-sec-malaab.malaab-home #saahaFbBtn{ display:none !important; }
+/* باقي صفحات الملاعب (بلا stats-bar) — تصحيح حسين 2026-12-31:
+   الزر لا fixed ولا sticky أبدًا، يتحرك مع الصفحة طالعًا نازلًا
+   (absolute يبدأ قرب أسفل أول شاشة ثم يمشي مع التمرير)،
+   وبعده من اليسار تفاعلي متناسب max(24px, calc((100vw - 1100px) / 2))
+   فعلى عرض 1198 يساوي 49px كما ضبطها حسين، ويكبر/يصغر مع العرض. */
+body.saaha-sec-malaab{ position:relative; }
+body.saaha-sec-malaab:not(.malaab-home) #saahaFbBtn{
+  display:inline-flex; flex-direction:row; align-items:center; gap:8px;
+  background:var(--saaha-fb) !important; color:#fff; border:none;
+  border-radius:999px; padding:10px 16px; cursor:pointer; z-index:9985;
+  font-family:'AlwiSahafa',inherit; font-size:14px; font-weight:700;
+  box-shadow:0 4px 16px rgba(0,0,0,.28);
+  position:absolute !important;
+  left:max(24px, calc((100vw - 1100px) / 2)) !important;
+  right:auto !important; bottom:auto !important;
+  top:calc(100vh - 56px) !important;
+}
+@media (max-width:720px){
+  body.saaha-sec-malaab:not(.malaab-home) #saahaFbBtn{
+    top:calc(100vh - 59px - 54px) !important;
+  }
+}
+@media (max-width:500px){
+  body.saaha-sec-malaab.malaab-home .malaab-home-feedback{ padding:7px 11px; font-size:12px; }
+}
+
+/* ===== تأكيد أخير ملاعب (2026-12-31): feedback.js كان يحقن
+   position:fixed !important للملاعب فيغلب/يُبقي الزر ثابتًا،
+   خصوصًا مع نسخة CSS/JS مخزنة بالمتصفح. هالقواعد آخر الملف
+   وبأعلى خصوصية: لا fixed ولا sticky بالملاعب أبدًا. ===== */
+html body.saaha-sec-malaab.malaab-home #saahaFbBtn{ display:none !important; }
+html body.saaha-sec-malaab.malaab-home .malaab-feedback-row{ position:static !important; }
+html body.saaha-sec-malaab.malaab-home .malaab-home-feedback{ position:static !important; }
+html body.saaha-sec-malaab:not(.malaab-home) #saahaFbBtn{
+  position:absolute !important;
+  left:max(24px, calc((100vw - 1100px) / 2)) !important;
+  right:auto !important; bottom:auto !important;
+  top:calc(100vh - 56px) !important;
+}
+@media (max-width:720px){
+  html body.saaha-sec-malaab:not(.malaab-home) #saahaFbBtn{
+    top:calc(100vh - 59px - 54px) !important;
+  }
+}
+
+/* ===== ملاعب فقط — قرار حسين الأخير 2026-12-31 مساءً =====
+   الزر عائم أسفل الشاشة مرتفع من تحت، يظل أسفل الشاشة مع
+   التمرير (position:fixed) لا ثابتًا بمكانه بالصفحة، يسارًا
+   ببعد تفاعلي متناسب ضبطه حسين: max(24px, calc((89vw - 1100px) / 2))
+   على عرض 1198 يأخذ حد 24px كما اعتمده حسين ويكبر بعد 1290. يشمل رئيسية الملاعب وكل صفحاتها،
+   ويلغي صف التدفق تحت الشريط وقواعد absolute/static أعلاه
+   وقواعد feedback.js المحقونة (خصوصية html body أعلى).
+   جوال ≤720: مرتفع فوق الشريط السفلي حتى لا يغطيه. */
+html body.saaha-sec-malaab .malaab-feedback-row,
+html body.saaha-sec-malaab .malaab-home-feedback{ display:none !important; }
+html body.saaha-sec-malaab.malaab-home #saahaFbBtn,
+html body.saaha-sec-malaab:not(.malaab-home) #saahaFbBtn{
+  position:fixed !important;
+  left:max(24px, calc((89vw - 1100px) / 2)) !important;
+  right:auto !important; inset-inline-start:auto !important;
+  bottom:16px !important; top:auto !important; z-index:9985;
+  display:inline-flex !important; flex-direction:row; align-items:center; gap:8px;
+  background:var(--saaha-fb) !important; color:#fff; border:none;
+  border-radius:999px; padding:10px 16px; cursor:pointer;
+  font-family:'AlwiSahafa',inherit; font-size:14px; font-weight:700;
+  box-shadow:0 4px 16px rgba(0,0,0,.28); white-space:nowrap;
+}
+html body.saaha-sec-malaab #saahaFbBtn:hover{ background:var(--saaha-fb-dark) !important; }
+@media (max-width:720px){
+  html body.saaha-sec-malaab.malaab-home #saahaFbBtn,
+  html body.saaha-sec-malaab:not(.malaab-home) #saahaFbBtn{
+    bottom:calc(59px + 14px + env(safe-area-inset-bottom)) !important;
+  }
+}
+@media (max-width:500px){
+  html body.saaha-sec-malaab.malaab-home #saahaFbBtn,
+  html body.saaha-sec-malaab:not(.malaab-home) #saahaFbBtn{ padding:9px 13px; font-size:13px; }
+}
+@media (max-width:400px){
+  html body.saaha-sec-malaab.malaab-home #saahaFbBtn,
+  html body.saaha-sec-malaab:not(.malaab-home) #saahaFbBtn{
+    bottom:calc(59px + 10px + env(safe-area-inset-bottom)) !important; font-size:12px;
+  }
+}
+
+/* ===== الشريط السفلي بالإعلانات فقط — قرار حسين 2026-12-31 =====
+   navigation السفلية بقسم الإعلانات وحده، وباقي الأقسام
+   (الرئيسية/السياحة/الملاعب) بلا navigation أبدًا: لا الشريط
+   الجديد ولا .mobile-nav القديم، ولا مساحة محجوزة أسفل الصفحة.
+   زر اقتراح أو شكوى العائم بالسياحة والملاعب يرجع لأسفل الشاشة
+   مباشرة على الجوال لأنه ما عاد في شريط يرتفع فوقه.
+   خصوصية html body + !important لتغلب ستايل feedback.js المحقون. */
+html body:is(.saaha-sec-home,.saaha-sec-tourism,.saaha-sec-malaab) #saahaBottomBar{ display:none !important; }
+html body:is(.saaha-sec-home,.saaha-sec-tourism,.saaha-sec-malaab) .mobile-nav{ display:none !important; }
+@media (max-width:720px){
+  html body:is(.saaha-sec-home,.saaha-sec-tourism,.saaha-sec-malaab){ padding-bottom:0 !important; }
+  html body.saaha-sec-tourism #saahaFbBtn{ bottom:calc(14px + env(safe-area-inset-bottom)) !important; }
+  html body.saaha-sec-malaab.malaab-home #saahaFbBtn,
+  html body.saaha-sec-malaab:not(.malaab-home) #saahaFbBtn{ bottom:calc(16px + env(safe-area-inset-bottom)) !important; }
+}
+@media (max-width:400px){
+  html body.saaha-sec-tourism #saahaFbBtn{ bottom:calc(10px + env(safe-area-inset-bottom)) !important; }
+  html body.saaha-sec-malaab.malaab-home #saahaFbBtn,
+  html body.saaha-sec-malaab:not(.malaab-home) #saahaFbBtn{ bottom:calc(10px + env(safe-area-inset-bottom)) !important; }
+}
+
+/* ===== إصلاح كسر هيدر الإعلانات على الجوال — 2026-12-31 =====
+   «أضف إعلانك» كان متمركزًا مطلقًا بوسط الهيدر (style.css)
+   فتداخل مع زر اقتراح أو شكوى الجديد بالهيدر. بالإعلانات
+   فقط وعلى الجوال يرجع بتدفق الهيدر جنب باقي الأزرار. */
+@media (max-width:720px){
+  html body.saaha-sec-ads .header-actions{ gap:5px; }
+  html body.saaha-sec-ads .header-actions .cta-add{
+    position:static !important; transform:none !important; margin:0;
+    white-space:nowrap;
+  }
+  html body.saaha-sec-ads .ads-header-feedback{ padding:7px 8px; font-size:11.5px; }
+}
+@media (max-width:400px){
+  html body.saaha-sec-ads .header-actions .btn{ padding:7px 7px; font-size:10.5px; }
+  html body.saaha-sec-ads .ads-header-feedback{ padding:6px 7px; font-size:10.5px; }
+}
+
+/* ===== شريط إعلانات الجوال — حسين 2026-12-31 =====
+   الارتفاع 70 بدل 59، وبلا gap أبيض بين الشريط والـbody:
+   مساحة أسفل الصفحة تساوي ارتفاع الشريط بالضبط لا زيادة. */
+@media (max-width:720px){
+  /* أحجام تفاعلية تصغر بالمقاسات الصغيرة — حسين 2026-12-31:
+     عند 720 الارتفاع 70، وعند 390 نحو 56، و375 نحو 55.6،
+     و320 نحو 53.3، فلا تبقى ضخمة بنفس الحجم. */
+  /* ★ تحكم ارتفاع زر «أضف إعلانك» — حسين: غيّر هالرقم بس.
+     --ads-add-top هو بعد أعلى الزر عن أعلى الشريط:
+     زيادة الرقم تنزّل الزر (مثلًا 0 أو 4px)، ونقصانه ترفعه
+     (مثلًا -14px). القيمة ثابتة لا تتغير مع عرض الشاشة،
+     فموقع الزر شبه ثابت عند التكبير والتصغير. */
+  html body.saaha-sec-ads{ --ads-add-top:-8px; --ads-bar-h:clamp(50px,calc(40px + 4.167vw),70px); padding-bottom:calc(var(--ads-bar-h) + env(safe-area-inset-bottom)) !important; margin-bottom:0 !important; }
+  html body.saaha-sec-ads #saahaBottomBar{
+    height:calc(var(--ads-bar-h) + env(safe-area-inset-bottom)) !important;
+    bottom:0 !important; margin:0 !important;
+  }
+  html body.saaha-sec-ads #saahaBottomBar .sbb-add{ height:var(--ads-bar-h) !important; }
+  html body.saaha-sec-ads #saahaBottomBar .sbb-item{ height:clamp(36px,calc(32px + 1.667vw),44px) !important; }
+  html body.saaha-sec-ads #saahaBottomBar .sbb-label{ font-size:clamp(11px,calc(10px + .556vw),14px) !important; }
+  /* أيقونات الشريط تفاعلية متناسبة — حسين 2026-12-31:
+     عند 720 تساوي 28x32 بالضبط (28/720=3.889vw، 32/720=4.444vw)،
+     وتصغر مع العرض تحت 720 حتى حد أدنى 22x25 حتى لا تصغر
+     زيادة على الجوال الصغير (500/400/390). */
+  html body.saaha-sec-ads #saahaBottomBar .sbb-item img,
+  html body.saaha-sec-ads #saahaBottomBar .sbb-add-circle img{
+    width:clamp(18px,calc(16px + 1.667vw),28px) !important;
+    height:clamp(20px,calc(18px + 1.944vw),32px) !important;
+  }
+  /* أيقونة أضف إعلانك عائمة — حسين 2026-12-31:
+     border-radius 25% شكل مربع بزوايا دائرية لا دائرة، وظل
+     واضح تحتها. موقعها مربوط بأعلى الشريط بمتغير
+     --ads-add-top بأعلى هالكتلة (زيادة تنزّل، نقصان ترفع)،
+     بلا translateY ولا margin سالب يتغير مع العرض. */
+  html body.saaha-sec-ads #saahaBottomBar .sbb-add{
+    position:relative !important;
+    height:var(--ads-bar-h) !important;
+    align-self:flex-start !important;
+    justify-content:flex-end !important;
+    padding-bottom:4px !important;
+  }
+  html body.saaha-sec-ads #saahaBottomBar .sbb-add-circle{
+    position:absolute !important;
+    top:var(--ads-add-top) !important;
+    left:50% !important;
+    transform:translateX(-50%) !important;
+    margin:0 !important;
+    width:clamp(38px,calc(32px + 2.222vw),48px) !important;
+    height:clamp(38px,calc(32px + 2.222vw),48px) !important;
+    border-radius:25% !important;
+    box-shadow:0 10px 22px rgba(0,0,0,.45), 0 4px 8px rgba(0,0,0,.35) !important;
+  }
+  /* عناصر الشريط — حسين 2026-12-31: زوايا العنصر 18px بدل 999.
+     المسافة بين الأيقونة والكلام وجسم الخلفية: مصدرها ما كان
+     padding (0 4px) بل justify-content:space-evenly الذي يوزع
+     الفراغ الحر حول الأيقونة والكلام، مع flex:1.7 للعنصر النشط
+     الذي يوسع الخلفية. صارت center مع gap صغير وpadding جانبي
+     محدد، والنشط أضيق (1.4) فتقترب الأيقونة والكلام من بعضهما
+     ومن حافتي الخلفية بمسافة صغيرة متناسقة. */
+  /* gap العناصر 6 كما اعتمده حسين، والزر الأوسط مفصول عنه
+     تمامًا (gap:2px بين أيقونته وكلامه) لأنه يحمل كلاس
+     sbb-item نفسه فكان يتأثر بـgap العناصر. */
+  html body.saaha-sec-ads #saahaBottomBar .sbb-item:not(.sbb-add){
+    justify-content:center !important;
+    gap:6px !important;
+    padding:0 10px !important;
+    border-radius:18px !important;
+  }
+  html body.saaha-sec-ads #saahaBottomBar .sbb-add{
+    gap:2px !important;
+  }
+  html body.saaha-sec-ads #saahaBottomBar .sbb-add .sbb-label{
+    margin-top:0 !important;
+  }
+  html body.saaha-sec-ads #saahaBottomBar .sbb-item.active:not(.sbb-add){
+    flex:1.4 1 0 !important;
+  }
+  /* حسابي وإشعاراتي — حسين 2026-12-31: الكلام من الطرف اليمين
+     عكس الحالي (الأيقونة يسار والكلام يمينها)، والرئيسية
+     واقتراح كما هما بلا تغيير. */
+  html body.saaha-sec-ads #saahaBottomBar .sbb-item[data-act="bell"],
+  html body.saaha-sec-ads #saahaBottomBar .sbb-item[data-act="user"]{
+    flex-direction:row-reverse !important;
+  }
+}
+@media (max-width:400px){
+  html body.saaha-sec-ads #saahaBottomBar .sbb-item:not(.sbb-add){ padding:0 6px !important; }
+  html body.saaha-sec-ads #saahaBottomBar .sbb-item.active:not(.sbb-add){ flex:1.7 1 0 !important; }
+}
+
+/* ===== حارس العزل الأخير — 2026-12-31 (v=20261231-full) =====
+   الشريط السفلي وزرا اقتراح هيدر/فوتر الإعلانات بالإعلانات فقط
+   فعلًا: أي تسرب DOM/كلاس لغير saaha-sec-ads يُخفى هنا، وتصنيف
+   feedback.js بالمسار الصريح هو الأساس. */
+html body:is(.saaha-sec-home,.saaha-sec-tourism,.saaha-sec-malaab) #saahaBottomBar{ display:none !important; }
+html body:not(.saaha-sec-ads) .ads-header-feedback,
+html body:not(.saaha-sec-ads) .ads-footer-feedback{ display:none !important; }
+
+/* لوغو هيدر الإعلانات فقط — تصحيح حسين 2027-01-01: نفس الترتيب
+   جنب بعض، ساحة صغيرة 32 (نحو 67% من 48) وإعلانات كبيرة نحو 57.
+   ارتفاع اللوغو = ارتفاع سطر اللوغو الأصلي تمامًا (60×1.495 خط
+   AlwiSahafa) وpadding-bottom للهيدر كما الأصلي (0 كمبيوتر،
+   3px جوال)، فترجع المسافة بين الشعار ومستطيل البحث كما كانت. */
+html body.saaha-sec-ads .site-header .header-top{ padding-bottom:0; }
+html body.saaha-sec-ads .site-header .logo{
+  display:inline-flex !important;
+  flex-direction:row !important;
+  align-items:center !important;
+  gap:.16em;
+  height:89.7px;
+  font-size:32px !important;
+  line-height:1 !important;
+  white-space:nowrap;
+}
+html body.saaha-sec-ads .site-header .logo::after{
+  content:"إعلانات";
+  font-family:inherit;
+  font-size:1.78em;
+  font-weight:inherit;
+  line-height:1;
+  letter-spacing:0;
+}
+@media (max-width:720px){
+  html body.saaha-sec-ads .site-header .header-top{ padding-bottom:3px; }
+  html body.saaha-sec-ads .site-header .logo{ height:44.9px; font-size:16px !important; }
+}
+@media (max-width:480px){
+  html body.saaha-sec-ads .site-header .logo{ height:37.4px; font-size:14px !important; }
+}
+
+/* لوغو إعلانات ساحة صورة شفافة — حسين 2027-01-01: نفس الأحجام
+   والمسافات المعتمدة، بكل أماكن اللوغو بالقسم (هيدر وفوتر). */
+html body.saaha-sec-ads .site-header .logo,
+html body.saaha-sec-ads .footer-logo{
+  color:transparent !important;
+  background:url(../ads/logo-ads.png?v=20270101) center/contain no-repeat;
+}
+html body.saaha-sec-ads .site-header .logo{ width:6.25em; }
+html body.saaha-sec-ads .site-header .logo::after{ content:none !important; }
+html body.saaha-sec-ads .footer-logo{
+  filter:brightness(0) invert(1); width:3.35em; height:1.5em;
+}
+
+@media (prefers-color-scheme:dark){
+  html body.saaha-sec-ads .site-header .logo{ filter:brightness(2.4) saturate(.65); }
+}
+html[data-theme="dark"] body.saaha-sec-ads .site-header .logo{ filter:brightness(2.4) saturate(.65); }
+html[data-theme="light"] body.saaha-sec-ads .site-header .logo{ filter:none; }
+
+/* أحجام لوغو الإعلانات تفاعلية clamp/vw — حسين 2027-01-01:
+   نفس الحجم المعتمد عند 1280 و720، وتتدرج مع الشاشة بلا قفز. */
+html body.saaha-sec-ads .site-header .logo{
+  height:clamp(56px,7.01vw,89.7px);
+  font-size:clamp(20px,2.5vw,32px) !important;
+}
+@media (max-width:720px){
+  html body.saaha-sec-ads .site-header .logo{
+    height:clamp(37.4px,6.24vw,44.9px);
+    font-size:clamp(14px,2.22vw,16px) !important;
+  }
+}

@@ -1,5 +1,5 @@
-// ===== طبقة Supabase لملعبك =====
-// طبقة الوصول لبيانات ملعبك على Supabase (القوائم، الإنشاء، المراجعة، الرفع، الحجز، التقييمات).
+// ===== طبقة Supabase لملاعب =====
+// طبقة الوصول لبيانات ملاعب على Supabase (القوائم، الإنشاء، المراجعة، الرفع، الحجز، التقييمات).
 // تعتمد على `sb` من js/supabase-client.js الموجود بساحة (نفس Supabase project).
 //
 // الاستخدام بالفورمات:
@@ -107,11 +107,11 @@ const MalaabakAPI = (() => {
     return data.publicUrl;
   }
 
-  // -------- رفع صورة مع ضغط + علامة مائية "ملعبك" (نفس منطق ساحة) --------
+  // -------- رفع صورة مع ضغط + علامة مائية "ملاعب" (نفس منطق ساحة) --------
   // baseName مثال: 'venues/aleppo-stadium' (بلا امتداد — نضيف .webp)
   async function uploadImage(file, baseName, label) {
     if (!window.MediaProcessor) throw new Error('MediaProcessor غير محمّل — أضف <script src="../js/media-processor.js"></script>');
-    const blob = await MediaProcessor.processImage(file, { label: label || 'ملعبك', output: 'blob' });
+    const blob = await MediaProcessor.processImage(file, { label: label || 'ملاعب', output: 'blob' });
     return upload(blob, `${baseName}.webp`, 'image/webp');
   }
 

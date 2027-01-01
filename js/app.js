@@ -336,6 +336,7 @@ const ARABIC_MONTHS = ['يناير','فبراير','مارس','أبريل','ما
 function memberSinceLabel(dateInput){
   if(!dateInput) return '';
   const d = new Date(dateInput);
+  if(isNaN(d.getTime())) return ''; /* بلا تاريخ صالح = بلا «عضو منذ» */
   return `${ARABIC_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 }
 function isExpired(ad){
@@ -619,7 +620,7 @@ async function signInWithEmail(email, password){
   return data;
 }
 async function sendPasswordReset(email){
-  const redirectTo = new URL('reset-password.html', location.href).href;
+  const redirectTo = new URL('/reset-password.html', location.href).href;
   const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
   if(error) throw error;
 }
@@ -672,13 +673,13 @@ async function findAvailableNameVariant(name, excludeUserId){
    The form itself only asks the visitor to sign in (or continue as a
    guest) at the moment they actually try to publish. */
 function addAdHref(){
-  return 'add-ad.html';
+  return '/add-ad.html';
 }
 /* "تسجيل الدخول" turns into "حسابي" everywhere once a session exists. */
 async function authLinkHTML(){
   return (await isLoggedIn())
-    ? { href:'account.html', label:'حسابي' }
-    : { href:'login.html', label:'تسجيل الدخول' };
+    ? { href:'/account.html', label:'حسابي' }
+    : { href:'/login.html', label:'تسجيل الدخول' };
 }
 
 /* ---------------------------------------------------------
@@ -700,7 +701,7 @@ async function isAdminLoggedIn(){
 }
 async function adminLogout(){ await logout(); }
 async function requireAdmin(){
-  if(!(await isAdminLoggedIn())){ location.href = 'admin-login.html'; return false; }
+  if(!(await isAdminLoggedIn())){ location.href = '/admin-login.html'; return false; }
   return true;
 }
 /* Generic — works for any signed-in account (admin or regular user), since
@@ -927,7 +928,7 @@ function toast(msg, type, duration){
    "حسابي", which self-corrects on the next successful page load. */
 async function safeAuthLinkHTML(){
   try{ return await authLinkHTML(); }
-  catch(e){ console.error('authLinkHTML failed:', e); return { href:'login.html', label:'تسجيل الدخول' }; }
+  catch(e){ console.error('authLinkHTML failed:', e); return { href:'/login.html', label:'تسجيل الدخول' }; }
 }
 async function safeIsLoggedIn(){
   try{ return await isLoggedIn(); }
@@ -947,7 +948,7 @@ async function renderHeader(activeCategory){
   <header class="site-header">
     <div class="container">
       <div class="header-top">
-        <a class="logo" href="ads.html">ساحة</a>
+        <a class="logo" href="/ads.html">ساحة</a>
         <div class="header-actions">
           <button class="theme-toggle-btn" id="themeToggleBtn" type="button" aria-label="تبديل الوضع الليلي"></button>
           <a class="btn btn-outline cta-add" href="${addAdHref()}">أضف إعلانك</a>
@@ -957,20 +958,20 @@ async function renderHeader(activeCategory){
               ${ICONS.bell}<span class="header-bell-badge"></span>
             </button>
             <div class="header-bell-dropdown" id="headerBellDropdown">
-              ${notes.map(n=>`<a href="listing.html?id=${n.adId}">${escapeHTML(n.text)}</a>`).join('')}
+              ${notes.map(n=>`<a href="/listing.html?id=${n.adId}">${escapeHTML(n.text)}</a>`).join('')}
             </div>
           </div>` : ''}
           <a class="btn btn-primary cta-auth" href="${auth.href}">${auth.label}</a>
           <div class="hamburger-wrap">
             <button class="hamburger" id="hamburgerBtn" aria-label="القائمة">${ICONS.menu}</button>
             <div class="hamburger-dropdown" id="hamburgerDropdown">
-              <a data-cat="" href="ads.html">${ICONS.home}<span>الرئيسية</span></a>
-              <a data-cat="realestate" href="ads.html?cat=realestate">${ICONS.building}<span>عقار</span></a>
-              <a data-cat="cars" href="ads.html?cat=cars">${ICONS.car}<span>سيارات</span></a>
-              <a data-cat="mobiles" href="ads.html?cat=mobiles">${ICONS.device}<span>موبايلات</span></a>
-              <a data-cat="furniture" href="ads.html?cat=furniture">${ICONS.sofa}<span>أثاث</span></a>
-              <a data-cat="electronics" href="ads.html?cat=electronics">${ICONS.tv}<span>إلكترونيات</span></a>
-              <a data-cat="misc" href="ads.html?cat=misc">${ICONS.grid}<span>غير مصنف</span></a>
+              <a data-cat="" href="/ads.html">${ICONS.home}<span>الرئيسية</span></a>
+              <a data-cat="realestate" href="/ads.html?cat=realestate">${ICONS.building}<span>عقار</span></a>
+              <a data-cat="cars" href="/ads.html?cat=cars">${ICONS.car}<span>سيارات</span></a>
+              <a data-cat="mobiles" href="/ads.html?cat=mobiles">${ICONS.device}<span>موبايلات</span></a>
+              <a data-cat="furniture" href="/ads.html?cat=furniture">${ICONS.sofa}<span>أثاث</span></a>
+              <a data-cat="electronics" href="/ads.html?cat=electronics">${ICONS.tv}<span>إلكترونيات</span></a>
+              <a data-cat="misc" href="/ads.html?cat=misc">${ICONS.grid}<span>غير مصنف</span></a>
             </div>
           </div>
         </div>
@@ -984,13 +985,13 @@ async function renderHeader(activeCategory){
         <button type="submit" class="search-submit">${ICONS.search}<span>بحث</span></button>
       </form>
       <nav class="tabs" id="tabsNav">
-        <a class="tab" data-cat="" href="ads.html">${ICONS.home}<span>الرئيسية</span></a>
-        <a class="tab" data-cat="realestate" href="ads.html?cat=realestate">${ICONS.building}<span>عقار</span></a>
-        <a class="tab" data-cat="cars" href="ads.html?cat=cars">${ICONS.car}<span>سيارات</span></a>
-        <a class="tab" data-cat="mobiles" href="ads.html?cat=mobiles">${ICONS.device}<span>موبايلات</span></a>
-        <a class="tab" data-cat="furniture" href="ads.html?cat=furniture">${ICONS.sofa}<span>أثاث</span></a>
-        <a class="tab" data-cat="electronics" href="ads.html?cat=electronics">${ICONS.tv}<span>إلكترونيات</span></a>
-        <a class="tab" data-cat="misc" href="ads.html?cat=misc">${ICONS.grid}<span>غير مصنف</span></a>
+        <a class="tab" data-cat="" href="/ads.html">${ICONS.home}<span>الرئيسية</span></a>
+        <a class="tab" data-cat="realestate" href="/ads.html?cat=realestate">${ICONS.building}<span>عقار</span></a>
+        <a class="tab" data-cat="cars" href="/ads.html?cat=cars">${ICONS.car}<span>سيارات</span></a>
+        <a class="tab" data-cat="mobiles" href="/ads.html?cat=mobiles">${ICONS.device}<span>موبايلات</span></a>
+        <a class="tab" data-cat="furniture" href="/ads.html?cat=furniture">${ICONS.sofa}<span>أثاث</span></a>
+        <a class="tab" data-cat="electronics" href="/ads.html?cat=electronics">${ICONS.tv}<span>إلكترونيات</span></a>
+        <a class="tab" data-cat="misc" href="/ads.html?cat=misc">${ICONS.grid}<span>غير مصنف</span></a>
       </nav>
     </div>
   </header>`;
@@ -1036,7 +1037,7 @@ async function renderHeader(activeCategory){
   let selectedCity = new URLSearchParams(location.search).get('city') || '';
   if(cityBtn && cityDropdown){
     const cityHref = c => {
-      const url = new URL('ads.html', location.href);
+      const url = new URL('/ads.html', location.href);
       if(activeCategory) url.searchParams.set('cat', activeCategory);
       if(c) url.searchParams.set('city', c);
       return url.pathname + url.search;
@@ -1069,7 +1070,7 @@ async function renderHeader(activeCategory){
     searchForm.addEventListener('submit', e=>{
       e.preventDefault();
       const q = document.getElementById('searchInput').value.trim();
-      const url = new URL('ads.html', location.href);
+      const url = new URL('/ads.html', location.href);
       if(q) url.searchParams.set('q', q);
       if(activeCategory) url.searchParams.set('cat', activeCategory);
       if(selectedCity) url.searchParams.set('city', selectedCity);
@@ -1083,7 +1084,7 @@ async function renderFooter(){
   if(!mount) return;
   const auth = await safeAuthLinkHTML();
   mount.innerHTML = `
-  <div class="saaha-portal"><div class="orbit"><div class="orbit-row"><a class="oside k-tour" href="tourism/index.html"><span class="oic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.1 7 13 7 13s7-7.9 7-13a7 7 0 0 0-7-7Z"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg></span><div class="otxt"><div class="onm">سياحة</div><div class="ods">اكتشف كل الجمال في سوريا</div></div><span class="ochev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></a><span class="oconn"><i class="cdot" style="background:#0d9488"></i></span><div class="ocenter"><div class="odisc">ساحة</div></div><span class="oconn"><i class="cdot" style="background:#16803c"></i></span><a class="oside k-sport" href="malaab/index.html"><span class="ochev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span><div class="otxt"><div class="onm">ملعبك</div><div class="ods">صاحب موهبة أو رياضي</div></div><span class="oic"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="14.2" cy="3.7" r="1.9"/><path d="M12.4 6 8.6 7.7 5 9l.6 1.9 3.9-1.4 1-.6-.7 2.8-3.2 4.3 1.6 1.1 2.7-3.4 1.1 3 1.7-.5-1.2-3.2.9-1.3 1.9 2.4 2.6-.6-2.2-3.2-1.3-2.6 2-1.1z"/><circle cx="18.6" cy="19" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span></a></div></div></div>
+  <div class="saaha-portal"><div class="orbit"><div class="orbit-row"><a class="oside k-tour" href="/tourism/index.html"><span class="oic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.1 7 13 7 13s7-7.9 7-13a7 7 0 0 0-7-7Z"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg></span><div class="otxt"><div class="onm">سياحة</div><div class="ods">اكتشف كل الجمال في سوريا</div></div><span class="ochev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></a><span class="oconn"><i class="cdot" style="background:#0d9488"></i></span><div class="ocenter"><div class="odisc">ساحة</div></div><span class="oconn"><i class="cdot" style="background:#16803c"></i></span><a class="oside k-sport" href="/malaab/index.html"><span class="ochev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span><div class="otxt"><div class="onm">ملاعب</div><div class="ods">صاحب موهبة أو رياضي</div></div><span class="oic"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="14.2" cy="3.7" r="1.9"/><path d="M12.4 6 8.6 7.7 5 9l.6 1.9 3.9-1.4 1-.6-.7 2.8-3.2 4.3 1.6 1.1 2.7-3.4 1.1 3 1.7-.5-1.2-3.2.9-1.3 1.9 2.4 2.6-.6-2.2-3.2-1.3-2.6 2-1.1z"/><circle cx="18.6" cy="19" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span></a></div></div></div>
   <footer class="site-footer">
     <div class="container footer-top">
       <div class="footer-logo">ساحة</div>
@@ -1091,10 +1092,10 @@ async function renderFooter(){
         <div class="footer-col">
           <h4>الدعم</h4>
           <ul>
-            <li><a href="faq.html">الأسئلة الشائعة</a></li>
-            <li><a href="privacy.html">سياسة الخصوصية</a></li>
-            <li><a href="terms.html">شروط الاستخدام</a></li>
-            <li><a href="contact.html">الإبلاغ عن مشكلة</a></li>
+            <li><a href="/faq.html">الأسئلة الشائعة</a></li>
+            <li><a href="/privacy.html">سياسة الخصوصية</a></li>
+            <li><a href="/terms.html">شروط الاستخدام</a></li>
+            <li><a href="/contact.html">الإبلاغ عن مشكلة</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -1102,19 +1103,19 @@ async function renderFooter(){
           <ul>
             <li><a href="${addAdHref()}">أضف إعلانك</a></li>
             <li><a href="${auth.href}">${auth.label}</a></li>
-            <li><a href="about.html">عن ساحة</a></li>
-            <li><a href="contact.html">تواصل معنا</a></li>
+            <li><a href="/about.html">عن ساحة</a></li>
+            <li><a href="/contact.html">تواصل معنا</a></li>
           </ul>
         </div>
         <div class="footer-col footer-categories-col">
           <h4>التصنيفات</h4>
           <ul>
-            <li><a href="ads.html?cat=realestate">عقار</a></li>
-            <li><a href="ads.html?cat=cars">سيارات</a></li>
-            <li><a href="ads.html?cat=mobiles">موبايلات</a></li>
-            <li><a href="ads.html?cat=furniture">أثاث</a></li>
-            <li><a href="ads.html?cat=electronics">إلكترونيات</a></li>
-            <li><a href="ads.html?cat=misc">غير مصنف</a></li>
+            <li><a href="/ads.html?cat=realestate">عقار</a></li>
+            <li><a href="/ads.html?cat=cars">سيارات</a></li>
+            <li><a href="/ads.html?cat=mobiles">موبايلات</a></li>
+            <li><a href="/ads.html?cat=furniture">أثاث</a></li>
+            <li><a href="/ads.html?cat=electronics">إلكترونيات</a></li>
+            <li><a href="/ads.html?cat=misc">غير مصنف</a></li>
           </ul>
         </div>
         <div class="footer-app-promo">
@@ -1129,11 +1130,11 @@ async function renderFooter(){
           <a href="https://www.instagram.com/saahasyria/" target="_blank" rel="noopener" aria-label="إنستغرام">${ICONS.ig}</a>
           <a href="https://x.com/saahasyria" target="_blank" rel="noopener" aria-label="تويتر">${ICONS.tw}</a>
           <a href="https://www.youtube.com/@saahasyria" target="_blank" rel="noopener" aria-label="يوتيوب">${ICONS.yt}</a>
-          <a href="contact.html" aria-label="تواصل معنا">${ICONS.mail}</a>
+          <a href="/contact.html" aria-label="تواصل معنا">${ICONS.mail}</a>
         </div>
       </div>
     </div>
-    <div class="saaha-copy-wrap"><div class="saaha-copy"><a class="saaha-copy-name" href="index.html" style="text-decoration:none;color:inherit;">ساحة — 2026</a><span class="saaha-copy-slogan">كل شي جميل بيبدا من ساحة</span></div></div>
+    <div class="saaha-copy-wrap"><div class="saaha-copy"><a class="saaha-copy-name" href="/index.html" style="text-decoration:none;color:inherit;">ساحة — 2026</a><span class="saaha-copy-slogan">كل شي جميل بيبدا من ساحة</span></div></div>
   </footer>`;
   syncInstallButtons();
 }
@@ -1179,7 +1180,7 @@ async function renderMobileNav(active){
   const mount = document.getElementById('mobile-nav');
   if(!mount) return;
   const loggedIn = await safeIsLoggedIn();
-  const accountHref = loggedIn ? 'account.html' : ('login.html?redirect=' + encodeURIComponent('account.html'));
+  const accountHref = loggedIn ? '/account.html' : ('/login.html?redirect=' + encodeURIComponent('account.html'));
   const accountLabel = loggedIn ? 'حسابي' : 'دخول';
   const notes = await safeGetUserNotifications();
 
@@ -1188,7 +1189,7 @@ async function renderMobileNav(active){
   mount.innerHTML = `
   <nav class="mobile-nav mnav-hidden">
     <div class="mnav-side mnav-right">
-      <a href="ads.html" class="mnav-tab ${active==='home'?'active':''}">${ICONS.home}<span>الرئيسية</span></a>
+      <a href="/ads.html" class="mnav-tab ${active==='home'?'active':''}">${ICONS.home}<span>الرئيسية</span></a>
       <span class="mnav-vdiv"></span>
       <button type="button" class="mnav-tab" id="mnavSearchBtn">${ICONS.search}<span>بحث</span></button>
     </div>
@@ -1211,7 +1212,7 @@ async function renderMobileNav(active){
   <div class="mnav-popup" id="mnavAlertsPanel">
     ${notes.length
       ? `<div style="display:flex;flex-direction:column;gap:10px;">${notes.map(n=>`
-          <a href="listing.html?id=${n.adId}" style="display:block;font-size:13.5px;color:var(--text);font-weight:600;line-height:1.6;padding:10px;background:var(--bg);border-radius:10px;">${escapeHTML(n.text)}</a>
+          <a href="/listing.html?id=${n.adId}" style="display:block;font-size:13.5px;color:var(--text);font-weight:600;line-height:1.6;padding:10px;background:var(--bg);border-radius:10px;">${escapeHTML(n.text)}</a>
         `).join('')}</div>`
       : `<p style="margin:0;color:var(--muted);font-size:13.5px;text-align:center;">لا توجد إشعارات حالياً</p>`}
   </div>`;
@@ -1255,7 +1256,7 @@ async function renderMobileNav(active){
   document.getElementById('mnavSearchForm').addEventListener('submit', e=>{
     e.preventDefault();
     const q = document.getElementById('mnavSearchInput').value.trim();
-    location.href = 'ads.html' + (q ? '?q=' + encodeURIComponent(q) : '');
+    location.href = '/ads.html' + (q ? '?q=' + encodeURIComponent(q) : '');
   });
 
   /* The nav stays hidden while the category tabs are visible at the top of
@@ -1324,7 +1325,7 @@ function adCardHTML(ad){
   const seller = escapeHTML(ad.seller), city = escapeHTML(ad.city);
   const hasImage = ad.images && ad.images.length > 0;
   return `
-  <a class="ad-card" href="listing.html?id=${ad.id}">
+  <a class="ad-card" href="/listing.html?id=${ad.id}">
     ${hasImage ? `
     <div class="ad-thumb">
       <img src="${ad.images[0]}" alt="${title}" loading="lazy">
@@ -1346,7 +1347,7 @@ function featuredItemHTML(ad){
   const title = escapeHTML(ad.title);
   const hasImage = ad.images && ad.images.length > 0;
   return `
-  <a class="featured-item" href="listing.html?id=${ad.id}">
+  <a class="featured-item" href="/listing.html?id=${ad.id}">
     ${hasImage ? `<img src="${ad.images[0]}" alt="${title}">` : ''}
     <div>
       <p class="fi-title">${title}</p>
@@ -1358,6 +1359,12 @@ function featuredItemHTML(ad){
 async function renderFeaturedSidebar(excludeId){
   const mount = document.getElementById('featuredList');
   if(!mount) return;
+  /* لوحة «إعلانات مميزة» الجانبية: تُخفى كلها عند الفراغ/الفشل
+     وتظهر تلقائيًا متى صار فيها إعلانات. */
+  const panel = mount.closest('.sidebar-panel') || mount.parentElement;
+  const setPanelVisible = (visible)=>{
+    if(panel) panel.style.display = visible ? '' : 'none';
+  };
   /* Supplementary content — on failure just clear the loading skeleton
      rather than leaving it shimmering forever with nothing ever arriving. */
   let ads, commentCounts;
@@ -1366,6 +1373,7 @@ async function renderFeaturedSidebar(excludeId){
   }catch(e){
     console.error('renderFeaturedSidebar failed:', e);
     mount.innerHTML = '';
+    setPanelVisible(false);
     return;
   }
   const list = ads
@@ -1373,13 +1381,14 @@ async function renderFeaturedSidebar(excludeId){
     .sort((a,b)=> engagementScore(b,commentCounts) - engagementScore(a,commentCounts) || (new Date(b.createdAt)) - (new Date(a.createdAt)))
     .slice(0,7);
   mount.innerHTML = list.map(featuredItemHTML).join('');
+  setPanelVisible(list.length > 0);
 }
 
 function similarCardHTML(ad){
   const title = escapeHTML(ad.title);
   const hasImage = ad.images && ad.images.length > 0;
   return `
-  <a class="similar-card" href="listing.html?id=${ad.id}">
+  <a class="similar-card" href="/listing.html?id=${ad.id}">
     ${hasImage ? `<img src="${ad.images[0]}" alt="${title}">` : ''}
     <div class="sc-body">
       <p class="sc-title">${title}</p>

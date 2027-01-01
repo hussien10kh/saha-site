@@ -44,8 +44,10 @@ const MalaabakSearch = {
     return this.haystack([
       v.name, v.sport, v.city, v.governorate,
       v.amenities, v.time, v.days,
-      v.price, v.rating,
-      v.available ? "متاح" : "غير متاح",
+      // السعر الرمزي 1000 والتقييم بلا مراجعات والتوفر غير المعروف لا تدخل البحث كحقائق
+      Number(v.price) === 1000 ? "السعر عند التواصل" : v.price,
+      Number(v.reviews) > 0 ? v.rating : "",
+      v.availabilityKnown && typeof v.available === "boolean" ? (v.available ? "متاح" : "غير متاح") : "",
     ]);
   },
 
@@ -59,7 +61,7 @@ const MalaabakSearch = {
   coachHaystack(c) {
     return this.haystack([
       c.name, c.specialty, c.city, c.governorate, c.gender,
-      c.rating, c.reviews, c.pricePerSession,
+      Number(c.reviews) > 0 ? c.rating : "", c.reviews, c.pricePerSession,
       `خبرة ${c.experience} سنوات`, c.experience,
     ]);
   },
@@ -74,7 +76,7 @@ const MalaabakSearch = {
   academyHaystack(a) {
     return this.haystack([
       a.name, a.sports, a.city, a.governorate,
-      a.ageGroups, a.monthlyFee, a.rating, a.reviews,
+      a.ageGroups, a.monthlyFee, Number(a.reviews) > 0 ? a.rating : "", a.reviews,
     ]);
   },
 

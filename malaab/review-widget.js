@@ -5,12 +5,13 @@
 const ReviewWidget = (() => {
   function starsInput(name) {
     return `<div class="review-stars-input">${[5,4,3,2,1].map(n =>
-      `<label><input type="radio" name="${name}" value="${n}"${n===5?' checked':''}> ${'★'.repeat(n)}</label>`
+      `<label><input type="radio" name="${name}" value="${n}"> ${'★'.repeat(n)}</label>`
     ).join("")}</div>`;
   }
 
   function reviewItem(r) {
-    const stars = "★".repeat(r.rating) + "☆".repeat(5 - r.rating);
+    const rn = Math.min(5, Math.max(0, Math.round(Number(r.rating) || 0)));
+    const stars = "★".repeat(rn) + "☆".repeat(5 - rn);
     const when = new Date(r.created_at).toLocaleDateString("ar");
     return `<div class="review-item">
       <div class="review-item-head"><strong>${r.name}</strong><span class="review-stars">${stars}</span><span class="muted" style="font-size:.75em;">${when}</span></div>
@@ -43,13 +44,14 @@ const ReviewWidget = (() => {
           ? rows.map(reviewItem).join("")
           : `<p class="muted" style="text-align:center;padding:1em 0;">لا مراجعات بعد. كن أول من يقيّم.</p>`;
       } catch (err) {
-        listEl.innerHTML = `<p class="muted">تعذّر تحميل المراجعات: ${err.message}</p>`;
+        listEl.innerHTML = `<p class="muted">تعذّر تحميل المراجعات هلق. حاول مرة تانية بعد شوي.</p>`;
       }
     }
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const rating = Number(new FormData(form).get("rwRating") || 5);
+      const rating = Number(new FormData(form).get("rwRating") || 0);
+      if (!rating) { hint.textContent = "اختر عدد النجوم أولاً."; return; }
       const text = container.querySelector("#rwText").value.trim();
       const { data: { user } } = await sb.auth.getUser();
       if (!user) {
@@ -69,7 +71,7 @@ const ReviewWidget = (() => {
         btn.disabled = false; btn.textContent = "إرسال المراجعة";
         refresh();
       } catch (err) {
-        hint.textContent = "تعذّر الإرسال: " + err.message;
+        hint.textContent = "تعذّر إرسال المراجعة هلق. حاول مرة تانية بعد شوي.";
         btn.disabled = false; btn.textContent = "إرسال المراجعة";
       }
     });

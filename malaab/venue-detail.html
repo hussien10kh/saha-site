@@ -4,15 +4,18 @@
 <meta charset="UTF-8">
 <link rel="canonical" id="canonicalLink" href="">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تفاصيل الملعب - ملعبك</title>
-<meta name="description" content="تفاصيل الملعب: الموقع، السعر، الأوقات المتاحة، والحجز على ملعبك.">
+<title>تفاصيل الملعب - ملاعب</title>
+<meta name="description" content="تفاصيل الملعب: الموقع والسعر وطلب الحجز على ساحة ملاعب.">
 <link rel="preconnect" href="https://uijijqkbctemcfdzoxlg.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20270101-logo-clamp">
+<link rel="stylesheet" href="../css/bottom-bar.css">
+<link rel="icon" href="favicon-192.png?v=20270101" type="image/png">
+<link rel="apple-touch-icon" href="favicon-192.png?v=20270101">
 </head>
-<body>
+<body class="saaha-malaab saaha-sec-malaab">
 
 <div id="siteHeader"></div>
 
@@ -21,13 +24,13 @@
 <div id="siteFooter"></div>
 
 
-<script src="site-core.js"></script>
-<script src="data.js"></script>
+<script src="site-core.js?v=20261231-full"></script>
+<script src="data.js?v=20261231-full"></script>
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/supabase-client.js"></script>
-<script src="malaabak-api.js"></script>
-<script src="data-bridge.js"></script>
-<script src="review-widget.js"></script>
+<script src="malaabak-api.js?v=20261231-full"></script>
+<script src="data-bridge.js?v=20261231-full"></script>
+<script src="review-widget.js?v=20261231-full"></script>
 <script src="../js/meta-pixel.js"></script>
 <script src="../js/consent-banner.js"></script>
 <script src="../js/site-stats.js"></script>
@@ -55,7 +58,7 @@
     return;
   }
 
-  document.title = `${v.name} - ملعبك`;
+  document.title = `${v.name} - ملاعب`;
   document.getElementById('canonicalLink').href = location.origin + location.pathname + '?id=' + encodeURIComponent(v.id);
 
   /* Meta Pixel — ViewContent + أزرار التواصل. wireContactLinks شغّالة بالـdelegation
@@ -66,7 +69,7 @@
     city: v.city, governorate: v.governorate,
     section: 'malaab', type: 'venue',
   };
-  window.MetaPixel?.viewContent({ ..._mpCtx, name: v.name, price: v.price });
+  window.MetaPixel?.viewContent({ ..._mpCtx, name: v.name, price: Number(v.price) === 1000 ? undefined : v.price });
   window.MetaPixel?.wireContactLinks(document, _mpCtx);
 
   const stars = (n) => "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n));
@@ -84,17 +87,29 @@
     return [5, 4, 3, 2, 1].map((s) => ({ star: s, count: counts[s], pct: Math.round((counts[s] / total) * 100) }));
   }
 
-  // فترات اليوم - بعضها "محجوز" بشكل ثابت حسب رقم الملعب عشان العرض يضل ثابت مو عشوائي بكل تحديث
-  const HOURS = ["10:00 - 9:00", "9:00 - 8:00", "8:00 - 7:00", "7:00 - 6:00", "6:00 - 5:00", "5:00 - 4:00"];
-  const slotsHTML = HOURS.map((h, i) => {
-    const booked = (i + v.id) % 3 === 0;
-    return `<button type="button" class="slot${booked ? " booked" : ""}"${booked ? " disabled" : ""} data-slot="${h}">
+  // لا أوقات ثابتة 4-10: شبكة الأوقات تظهر فقط إذا أدخل المالك ساعات حجز
+  // بالبيانات (booking_hours/opening_hours/available_hours/hours/time_slots).
+  // بلا ساعات مالك يبقى طلب حجز حقيقي بالتاريخ والجوال بلا شبكة مخترعة،
+  // ويؤكّد صاحب الملعب الوقت مع الزبون. التوفر يُجلب من Supabase لكل تاريخ.
+  const rawHours = v.bookingHours || v.booking_hours || v.opening_hours || v.available_hours || v.hours || v.time_slots || [];
+  const HOURS = (Array.isArray(rawHours) ? rawHours : [])
+    .map((h) => typeof h === "string" ? h : (h && (h.label || h.time || h.slot)) || "")
+    .filter(Boolean);
+  const hasOwnerHours = HOURS.length > 0;
+  const slotsHTML = HOURS.map((h) => `
+    <button type="button" class="slot" disabled data-slot="${h}">
       <span class="slot-time">${h}</span>
-      <span class="slot-state">${booked ? "محجوز" : "متاح"}</span>
-    </button>`;
-  }).join("");
+      <span class="slot-state">جاري التحقق…</span>
+    </button>`).join("");
+  const priceKnown = Number(v.price) > 0 && Number(v.price) !== 1000;
+  const priceText = priceKnown ? `${Number(v.price).toLocaleString("en-US")} ل.س / ساعة` : "السعر عند التواصل";
+  const hasRating = reviewCount > 0 && Number(v.rating) > 0;
+  const phone = String(v.phone || "").trim();
+  const hasCoords = Number.isFinite(Number(v.lat)) && Number.isFinite(Number(v.lng)) && (Number(v.lat) || Number(v.lng));
+  const allServices = [...new Set([...(Array.isArray(v.services) ? v.services : []), ...(Array.isArray(v.amenities) ? v.amenities : [])].filter(Boolean))];
+  const galleryImages = (Array.isArray(v.images) ? v.images : []).filter((x) => /^https?:\/\//.test(String(x || "")));
 
-  const servicesHTML = v.services.map((s) =>
+  const servicesHTML = allServices.map((s) =>
     `<div class="service-item"><span class="service-item-icon">${serviceIcon(s)}</span>${s}</div>`
   ).join("");
 
@@ -115,19 +130,22 @@
         <span class="review-card-when">${r.when}</span>
       </div>
       <div class="review-card-stars">${stars(r.rating)}</div>
-      <p class="review-card-text">${r.text}</p>
+      <p class="review-card-text">${r.text || ""}</p>
     </div>`).join("");
 
-  const barsHTML = ratingBreakdown().map((b) => `
+  const barsHTML = reviewList.length ? ratingBreakdown().map((b) => `
     <div class="review-bar-row">
       <span>${b.star} ★</span>
       <span class="review-bar"><span class="review-bar-fill" style="width:${b.pct}%"></span></span>
       <span>${b.count}</span>
-    </div>`).join("");
+    </div>`).join("") : "";
 
   // الملاعب المقترحة = الأقرب فعلياً بالمسافة (Haversine على الإحداثيات)، مو اختيار عشوائي.
   // بينرتبوا تصاعدياً حسب البعد وبتنعرض المسافة على كل بطاقة.
   function distanceKm(a, b) {
+    const coords = [a && a.lat, a && a.lng, b && b.lat, b && b.lng].map(Number);
+    if (coords.some((n) => !Number.isFinite(n))) return Infinity;
+    a = { lat: coords[0], lng: coords[1] }; b = { lat: coords[2], lng: coords[3] };
     const R = 6371; // نصف قطر الأرض بالكيلومتر
     const toRad = (d) => (d * Math.PI) / 180;
     const dLat = toRad(b.lat - a.lat);
@@ -137,30 +155,59 @@
     return 2 * R * Math.asin(Math.sqrt(h));
   }
   function fmtDistance(km) {
+    if (!Number.isFinite(Number(km))) return "";
+    km = Number(km);
     return km < 1 ? `${Math.round(km * 1000)} م` : `${km.toFixed(km < 10 ? 1 : 0)} كم`;
   }
 
-  const similar = SITE_DATA.venues
-    .filter((x) => x.id !== v.id)
-    .map((x) => ({ ...x, km: distanceKm(v, x) }))
-    .sort((a, b) => a.km - b.km)
-    .slice(0, 4);
+  const similarAll = SITE_DATA.venues
+    .filter((x) => x.id !== v.id && (x.status || "approved") === "approved")
+    .map((x) => ({ ...x, km: distanceKm(v, x) }));
+  const similarMeasurable = similarAll.filter((x) => Number.isFinite(x.km));
+  const similar = (similarMeasurable.length ? similarMeasurable.sort((a, b) => a.km - b.km) : similarAll).slice(0, 4);
 
   const similarHTML = similar.map((s) => `
       <a href="venue-detail.html?id=${s.id}" class="venue-card">
-        <div class="venue-card-image"><span class="venue-card-emoji">${s.image}</span><span class="venue-card-badge${s.available ? "" : " unavailable"}">${s.available ? "متاح" : "غير متاح"}</span></div>
+        <div class="venue-card-image"><span class="venue-card-emoji">${s.image}</span>${s.availabilityKnown === true && typeof s.available === "boolean" ? `<span class="venue-card-badge${s.available ? "" : " unavailable"}">${s.available ? "متاح" : "غير متاح"}</span>` : ""}</div>
         <div class="venue-card-body">
-          <div class="venue-card-title-row"><h3>${s.name}</h3><span class="badge">${s.rating.toFixed(1)} ★</span></div>
+          <div class="venue-card-title-row"><h3>${s.name}</h3>${Number(s.reviews) > 0 && Number(s.rating) > 0 ? `<span class="badge">${Number(s.rating).toFixed(1)} ★</span>` : ""}</div>
           <p class="muted">${s.governorate} - ${s.city}</p>
-          <div class="venue-card-amenities"><span class="tag">📍 يبعد ${fmtDistance(s.km)}</span></div>
+          ${Number.isFinite(s.km) ? `<div class="venue-card-amenities"><span class="tag">📍 يبعد ${fmtDistance(s.km)}</span></div>` : ""}
           <div class="venue-card-footer">
-            <span class="price">${s.price.toLocaleString("en-US")} ل.س / ساعة</span>
+            <span class="price">${Number(s.price) === 1000 || !(Number(s.price) > 0) ? "السعر عند التواصل" : Number(s.price).toLocaleString("en-US") + " ل.س / ساعة"}</span>
             <span class="btn btn-primary">التفاصيل</span>
           </div>
         </div>
       </a>`).join("");
 
-  const daysText = v.days.length === 7 ? "كل أيام الأسبوع" : v.days.join("، ");
+  const venueDays = Array.isArray(v.days) ? v.days.filter(Boolean) : [];
+  const venueTimes = Array.isArray(v.time) ? v.time.filter(Boolean) : [];
+  const daysText = venueDays.length === 7 ? "كل أيام الأسبوع" : venueDays.join("، ");
+  const addressText = v.address || [v.governorate, v.city].filter(Boolean).join(" - ");
+  const fieldCount = v.field_count != null && Number(v.field_count) > 0 ? Number(v.field_count) : null;
+  const specs = [
+    fieldCount ? { icon: "🥅", label: "عدد الملاعب", value: fieldCount } : null,
+    Number(v.area) > 0 ? { icon: "📐", label: "المساحة", value: Number(v.area).toLocaleString("en-US") + " م²" } : null,
+    v.surface ? { icon: "🌱", label: "نوع الأرضية", value: v.surface } : null,
+    allServices.includes("إضاءة ليلية") ? { icon: "💡", label: "إضاءة ليلية", value: "متوفرة" } : null,
+    allServices.includes("مواقف سيارات") ? { icon: "🅿️", label: "مواقف سيارات", value: "متوفرة" } : null,
+  ].filter(Boolean);
+  const specsHTML = specs.length ? `<div class="detail-specs">${specs.map((x) => `
+      <div class="detail-spec"><div class="detail-spec-icon">${x.icon}</div><div class="detail-spec-label">${x.label}</div><div class="detail-spec-value">${x.value}</div></div>`).join("")}</div>` : "";
+  // معرض حقيقي فقط: صورة واحدة بلا عدّاد/مصغرات، وعدّاد ومصغرات فقط عند أكثر من صورة فعلية.
+  const galleryHTML = galleryImages.length > 1 ? `
+      <div class="detail-gallery">
+        <div class="detail-main-img" id="mainImg">
+          <img class="db-img" src="${galleryImages[0]}" alt="${v.name}">
+          <span class="detail-img-count">1 / ${galleryImages.length}</span>
+        </div>
+        <div class="detail-thumbs" id="thumbs">
+          ${galleryImages.map((src, i) => `<div class="detail-thumb${i === 0 ? " active" : ""}" data-i="${i}"><img class="db-img" src="${src}" alt=""></div>`).join("")}
+        </div>
+      </div>` : `
+      <div class="detail-gallery">
+        <div class="detail-main-img" id="mainImg">${v.image}</div>
+      </div>`;
 
   root.innerHTML = `
     <p class="detail-breadcrumb">
@@ -171,135 +218,342 @@
       <div class="detail-info">
         <div class="detail-title-row">
           <h1>${v.name}</h1>
-          <span class="detail-rating-badge">${v.rating.toFixed(1)} ★</span>
+          ${hasRating ? `<span class="detail-rating-badge">${Number(v.rating).toFixed(1)} ★</span>` : ""}
         </div>
         <p class="detail-sport">ملعب ${v.sport}</p>
-        <p class="detail-address">📍 ${v.address}<br>🗓️ ${daysText}<br>🕐 ${v.time.join(" · ")}</p>
+        <p class="detail-address">📍 ${addressText}${daysText ? `<br>🗓️ ${daysText}` : ""}${venueTimes.length ? `<br>🕐 ${venueTimes.join(" · ")}` : ""}</p>
         <div class="detail-actions">
-          <a href="#booking" class="btn btn-primary">احجز الآن</a>
-          <a href="tel:${v.phone}" class="btn btn-outline">اتصل</a>
+          <a href="#booking" class="btn btn-primary">${hasOwnerHours ? "احجز الآن" : "اطلب الحجز"}</a>
+          ${phone ? `<a href="tel:${phone}" class="btn btn-outline">اتصل</a>` : ""}
           <button type="button" class="btn btn-outline" id="shareBtn">مشاركة</button>
         </div>
       </div>
-      <div class="detail-gallery">
-        <div class="detail-main-img" id="mainImg">
-          ${v.image}
-          <span class="detail-img-count">1 / 5</span>
-        </div>
-        <div class="detail-thumbs" id="thumbs">
-          ${[0,1,2,3,4].map((i) => `<div class="detail-thumb${i===0?" active":""}" data-i="${i}">${v.image}</div>`).join("")}
-        </div>
-      </div>
+      ${galleryHTML}
     </div>
 
-    <div class="detail-specs">
-      <div class="detail-spec"><div class="detail-spec-icon">🥅</div><div class="detail-spec-label">عدد الملاعب</div><div class="detail-spec-value">${v.fieldCount}</div></div>
-      <div class="detail-spec"><div class="detail-spec-icon">📐</div><div class="detail-spec-label">المساحة</div><div class="detail-spec-value">${v.area ? v.area.toLocaleString("en-US") + " م²" : "—"}</div></div>
-      <div class="detail-spec"><div class="detail-spec-icon">🌱</div><div class="detail-spec-label">نوع الأرضية</div><div class="detail-spec-value">${v.surface || "—"}</div></div>
-      <div class="detail-spec"><div class="detail-spec-icon">💡</div><div class="detail-spec-label">إضاءة ليلية</div><div class="detail-spec-value">${v.amenities.includes("إضاءة ليلية") ? "متوفرة" : "غير متوفرة"}</div></div>
-      <div class="detail-spec"><div class="detail-spec-icon">🅿️</div><div class="detail-spec-label">مواقف سيارات</div><div class="detail-spec-value">${v.amenities.includes("مواقف سيارات") ? "متوفرة" : "غير متوفرة"}</div></div>
-    </div>
+    ${specsHTML}
 
     <div class="detail-body">
       <div class="detail-col-main">
         ${MalaabakAPI.videoPanelHTML(v.video_url, "فيديو الملعب")}
         <div class="detail-panel" id="booking">
-          <h3>جدول الحجوزات - اليوم</h3>
-          <div class="slot-grid" id="slotGrid">${slotsHTML}</div>
-          <div class="slot-legend"><span class="free">متاح</span><span class="busy">محجوز</span></div>
-          <button type="button" class="btn btn-primary" id="bookBtn" style="display:block;width:100%;margin-top:0.9em;">احجز الوقت المحدد</button>
-          <p class="muted" id="bookHint" style="font-size:0.78em;text-align:center;margin-top:0.5em;">اختر وقت متاح من فوق</p>
-        </div>
-
-        <div class="detail-panel">
-          <h3>الأسعار</h3>
-          <div class="price-tiers">
-            <div class="price-tier"><div class="price-tier-label">☀️ ساعات النهار</div><div class="price-tier-value">${v.pricing.day.toLocaleString("en-US")}</div><div class="price-tier-note">ل.س / ساعة</div></div>
-            <div class="price-tier"><div class="price-tier-label">🌙 ساعات الليل</div><div class="price-tier-value">${v.pricing.night.toLocaleString("en-US")}</div><div class="price-tier-note">ل.س / ساعة</div></div>
-            <div class="price-tier"><div class="price-tier-label">📅 عطلة نهاية الأسبوع</div><div class="price-tier-value">${v.pricing.weekend.toLocaleString("en-US")}</div><div class="price-tier-note">ل.س / ساعة</div></div>
+          <h3>${hasOwnerHours ? "حجز الملعب" : "طلب حجز"}</h3>
+          <div style="display:flex;gap:0.7em;flex-wrap:wrap;">
+            <div class="field" style="flex:1 1 160px;margin-bottom:0.4em;">
+              <label for="bookDate">تاريخ الحجز <span class="req">*</span></label>
+              <input type="date" id="bookDate" required>
+            </div>
+            <div class="field" style="flex:1 1 160px;margin-bottom:0.4em;">
+              <label for="bookPhone">رقم الجوال للتواصل <span class="req">*</span></label>
+              <input type="tel" id="bookPhone" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="09xxxxxxxx" required>
+            </div>
           </div>
-          <p class="price-hint">خصم 10% للحجوزات فوق 3 ساعات</p>
+          ${hasOwnerHours ? `<p class="muted" id="availMsg" style="font-size:0.8em;margin:0.2em 0 0;">جاري التحقق من الأوقات المتاحة…</p>
+          <div class="slot-grid" id="slotGrid">${slotsHTML}</div>
+          <div class="slot-legend"><span class="free">متاح</span><span class="busy">محجوز</span></div>` : `<p class="muted" style="font-size:0.85em;line-height:1.8;">ابعت تاريخ الحجز ورقم جوالك، وصاحب الملعب بيأكّد معك الوقت المتاح.</p>`}
+          <button type="button" class="btn btn-primary" id="bookBtn" style="display:block;width:100%;margin-top:0.9em;">${hasOwnerHours ? "احجز الوقت المحدد" : "ابعت طلب الحجز"}</button>
+          <p class="muted" id="bookHint" style="font-size:0.78em;text-align:center;margin-top:0.5em;" role="status" aria-live="polite">${hasOwnerHours ? "اختر التاريخ، بعدين وقتاً متاحاً، واكتب رقم جوالك." : "اختر التاريخ واكتب رقم جوالك."}</p>
         </div>
 
         <div class="detail-panel">
-          <h3>التقييمات (${reviewCount})</h3>
-          <div class="review-summary">
+          <h3>السعر</h3>
+          <div class="price-tiers">
+            <div class="price-tier"><div class="price-tier-label">سعر الساعة</div><div class="price-tier-value">${priceText}</div></div>
+          </div>
+        </div>
+
+        <div class="detail-panel">
+          <h3>التقييمات${reviewCount ? ` (${reviewCount})` : ""}</h3>
+          ${hasRating ? `<div class="review-summary">
             <div class="review-score">
-              <div class="review-score-num">${v.rating.toFixed(1)}</div>
+              <div class="review-score-num">${Number(v.rating).toFixed(1)}</div>
               <div class="review-card-stars">${stars(v.rating)}</div>
               <div class="review-score-meta">${reviewCount} تقييم</div>
             </div>
-            <div class="review-bars">${barsHTML}</div>
-          </div>
+            ${barsHTML ? `<div class="review-bars">${barsHTML}</div>` : ""}
+          </div>` : `<p class="muted" style="font-size:0.85em;">ما في تقييمات بعد.</p>`}
           ${reviewsHTML}
         </div>
       </div>
 
       <div class="detail-col-side">
-        <div class="detail-panel">
+        ${allServices.length ? `<div class="detail-panel">
           <h3>الخدمات المتوفرة</h3>
           <div class="services-grid">${servicesHTML}</div>
-        </div>
+        </div>` : ""}
 
-        <div class="detail-panel">
+        ${hasCoords ? `<div class="detail-panel">
           <h3>الموقع</h3>
-          <div class="detail-map">🗺️</div>
-          <p class="muted" style="font-size:0.78em;">${v.address}</p>
-          <a href="${v.lat && v.lng ? `https://www.google.com/maps/dir/?api=1&destination=${v.lat},${v.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.name + ' ' + v.governorate)}`}" target="_blank" rel="noopener" class="btn btn-outline" style="display:block;text-align:center;">الاتجاهات</a>
-        </div>
+          <p class="muted" style="font-size:0.85em;">${addressText}</p>
+          <a href="https://www.google.com/maps/dir/?api=1&destination=${Number(v.lat)},${Number(v.lng)}" target="_blank" rel="noopener" class="btn btn-outline" style="display:block;text-align:center;">الاتجاهات</a>
+        </div>` : ""}
       </div>
     </div>
 
     ${similar.length ? `
-    <h2 style="margin-top:1.5em;">أقرب الملاعب لهون</h2>
+    <h2 style="margin-top:1.5em;">${similarMeasurable.length ? "أقرب الملاعب لهون" : "ملاعب أخرى"}</h2>
     <div class="venues-grid">${similarHTML}</div>` : ""}
   `;
 
   // ---------- التفاعلات ----------
-  // المعرض: الضغط على مصغّرة بيبدّل الصورة الكبيرة (نفس الإيموجي هون - بالنسخة الحقيقية صور فعلية)
+  // المعرض الحقيقي فقط (أكثر من صورة): الضغط على مصغّرة يبدّل الصورة الكبيرة والعدّاد.
   const thumbs = root.querySelector("#thumbs");
   const imgCount = root.querySelector(".detail-img-count");
-  thumbs.addEventListener("click", (e) => {
+  if (thumbs && imgCount) thumbs.addEventListener("click", (e) => {
     const t = e.target.closest(".detail-thumb");
     if (!t) return;
     thumbs.querySelectorAll(".detail-thumb").forEach((x) => x.classList.remove("active"));
     t.classList.add("active");
-    imgCount.textContent = `${Number(t.dataset.i) + 1} / 5`;
+    const mainImg = root.querySelector("#mainImg img");
+    const src = galleryImages[Number(t.dataset.i)];
+    if (mainImg && src) mainImg.src = src;
+    imgCount.textContent = `${Number(t.dataset.i) + 1} / ${galleryImages.length}`;
   });
 
-  // اختيار فترة الحجز - المحجوزة معطّلة أصلاً بالـHTML
+  // ---------- حجز الملعب: تاريخ حقيقي + توفر من Supabase + جوال ----------
   const slotGrid = root.querySelector("#slotGrid");
   const bookHint = root.querySelector("#bookHint");
+  const availMsg = root.querySelector("#availMsg");
+  const bookBtn = root.querySelector("#bookBtn");
+  const dateInput = root.querySelector("#bookDate");
+  const phoneInput = root.querySelector("#bookPhone");
+  const REQ_TIMEOUT_MS = 12000;
   let selected = null;
-  slotGrid.addEventListener("click", (e) => {
+  let availabilityKnown = false; // true فقط إذا رجع الـRPC بنجاح لهذا التاريخ
+  let availSeq = 0;              // يمنع ردّاً قديماً من الكتابة فوق تاريخ أحدث
+
+  // "اليوم" بتوقيت سوريا (مكان الملعب) لا بتوقيت جهاز الزائر إن كان بالخارج.
+  function syriaNowParts() {
+    try {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Damascus", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", hourCycle: "h23",
+      }).formatToParts(new Date());
+      const get = (t) => parts.find((x) => x.type === t)?.value;
+      return { date: `${get("year")}-${get("month")}-${get("day")}`, hour: Number(get("hour")) || 0 };
+    } catch (_) {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return { date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, hour: d.getHours() };
+    }
+  }
+  function fmtDateAr(iso) {
+    try {
+      return new Date(iso + "T12:00:00").toLocaleDateString("ar-SY-u-nu-latn",
+        { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    } catch (_) { return iso; }
+  }
+  // نهاية فترة المالك: نقرأ أكبر ساعة مذكورة بالتسمية؛ صيغة 12 ساعة المسائية
+  // القديمة "5:00 - 4:00" تعني 4–5 مساءً. بلا ساعة مفهومة لا نعتبرها منتهية.
+  function slotEndHour(label) {
+    const hours = [...String(label).matchAll(/(\d{1,2})(?::\d{2})?/g)].map((m) => Number(m[1]));
+    if (!hours.length) return 24;
+    const end = Math.max(...hours);
+    if (end > 12) return end;
+    // تسميتان بـ12 ساعة والثانية أصغر = فترة مسائية تنتهي بعد الظهر
+    return hours.length > 1 ? end + 12 : end;
+  }
+  function normalizePhone(raw) {
+    const latin = String(raw || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+    return latin.replace(/[\s\-()]/g, "");
+  }
+  function validPhone(raw) { return /^\+?\d{9,15}$/.test(normalizePhone(raw)); }
+
+  // مهلة زمنية لأي طلب: نلغي الطلب فعلياً (abort) بدل الانتظار بلا نهاية.
+  async function withTimeout(makeQuery, ms = REQ_TIMEOUT_MS) {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    let timer = null;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        try { ctrl?.abort(); } catch (_) {}
+        const e = new Error("timeout"); e.code = "CLIENT_TIMEOUT"; reject(e);
+      }, ms);
+    });
+    try {
+      const q = makeQuery(ctrl);
+      const query = (ctrl && q && typeof q.abortSignal === "function") ? q.abortSignal(ctrl.signal) : q;
+      return await Promise.race([Promise.resolve(query), timeout]);
+    } finally { clearTimeout(timer); }
+  }
+  async function getUserWithTimeout() {
+    const { data, error } = await withTimeout(() => sb.auth.getUser());
+    if (error) throw error;
+    return data?.user || null;
+  }
+
+  // تصنيف الأخطاء لرسائل عربية واضحة — لا نعرض أي نص خطأ خام بالإنجليزية.
+  function bookingErrorAr(err) {
+    const code = String(err?.code || "");
+    const msg = String(err?.message || err || "");
+    if (code === "23505" || /duplicate|unique/i.test(msg)) {
+      if (/venue_slot|booking_time/i.test(msg))
+        return "هالوقت انحجز قبل لحظات من شخص تاني. اختر وقتاً تانياً أو تاريخاً تانياً.";
+      return "عندك طلب حجز سابق لهالملعب، وما منقدر نضيف وقتاً تانياً قبل تفعيل الحجز بالتاريخ من إدارة الموقع.";
+    }
+    if (code === "CLIENT_TIMEOUT" || /abort|timed? ?out/i.test(msg))
+      return "انتهت مهلة الاتصال. تأكد من الشبكة وحاول مرة تانية.";
+    if (/failed to fetch|network|load failed/i.test(msg))
+      return "ما في اتصال بالإنترنت. تأكد من الشبكة وحاول مرة تانية.";
+    if (code === "42501" || /row-level security|permission denied|jwt|not authenticated|invalid.*token/i.test(msg))
+      return "انتهت جلستك أو ما عندك صلاحية. سجّل دخول من جديد وحاول مرة تانية.";
+    if (code === "PGRST204" || code === "42703" || /column .* does not exist|schema cache/i.test(msg))
+      return "الحجز بالتاريخ لسا ما تفعّل من إدارة الموقع. جرّب بعد شوي أو تواصل مع الملعب مباشرة.";
+    if (code === "23514" || code === "22P02")
+      return "في معلومة مو صحيحة بالحجز. تأكد من التاريخ ورقم الجوال وحاول مرة تانية.";
+    return "تعذّر إتمام الحجز هلق. حاول مرة تانية بعد شوي.";
+  }
+  function isMissingSchema(err) {
+    const code = String(err?.code || "");
+    const msg = String(err?.message || "");
+    return ["PGRST202", "PGRST204", "42883", "42703"].includes(code)
+      || /could not find the function|function .* does not exist|column .* does not exist|schema cache/i.test(msg);
+  }
+
+  function renderSlots(bookedSet, opts = {}) {
+    if (!slotGrid) return;
+    const now = syriaNowParts();
+    const date = dateInput.value;
+    slotGrid.querySelectorAll(".slot").forEach((btn) => {
+      const label = btn.dataset.slot;
+      const past = date === now.date && now.hour >= slotEndHour(label);
+      const booked = bookedSet.has(label);
+      btn.classList.toggle("booked", booked || past);
+      btn.classList.remove("selected");
+      btn.disabled = booked || past || !!opts.disabled;
+      btn.querySelector(".slot-state").textContent =
+        past ? "انتهى" : booked ? "محجوز" : (opts.unknown ? "غير مؤكد" : "متاح");
+    });
+    if (selected && bookedSet.has(selected)) selected = null;
+  }
+
+  async function loadAvailability() {
+    if (!hasOwnerHours || !slotGrid || !availMsg) return false;
+    const date = dateInput.value;
+    const seq = ++availSeq;
+    selected = null;
+    availabilityKnown = false;
+    if (!date) { availMsg.textContent = "اختر تاريخ الحجز أولاً."; renderSlots(new Set(), { disabled: true }); return false; }
+    if (date < syriaNowParts().date) {
+      availMsg.textContent = "ما بينحجز بتاريخ ماضي. اختر اليوم أو تاريخاً بعده.";
+      renderSlots(new Set(), { disabled: true });
+      return false;
+    }
+    availMsg.textContent = `جاري التحقق من أوقات ${fmtDateAr(date)}…`;
+    renderSlots(new Set(), { disabled: true });
+    try {
+      const { data, error } = await withTimeout(() =>
+        sb.rpc("venue_booked_slots", { p_venue_id: v.id, p_booking_date: date }));
+      if (error) throw error;
+      if (seq !== availSeq) return false; // المستخدم غيّر التاريخ أثناء الجلب
+      const booked = new Set((data || []).map((r) => (typeof r === "string" ? r : r.booking_time)).filter(Boolean));
+      availabilityKnown = true;
+      renderSlots(booked);
+      availMsg.textContent = booked.size
+        ? `أوقات ${fmtDateAr(date)}: المحجوز مبيّن تحت، والباقي متاح.`
+        : `كل أوقات ${fmtDateAr(date)} متاحة حالياً.`;
+      return true;
+    } catch (err) {
+      if (seq !== availSeq) return false;
+      console.error("venue availability:", err);
+      if (isMissingSchema(err)) {
+        // SQL التوفر لسا ما انشغّل بقاعدة البيانات: ما منكذب ونقول "متاح"،
+        // منخلي الحجز ممكناً كطلب يُؤكَّد من الملعب، والحالة "غير مؤكد".
+        renderSlots(new Set(), { unknown: true });
+        availMsg.textContent = "التوفر المباشر لسا ما تفعّل، فالأوقات غير مؤكدة. اختر وقتاً وسيؤكّده الملعب معك على جوالك.";
+      } else {
+        renderSlots(new Set(), { disabled: true });
+        availMsg.innerHTML = 'تعذّر التحقق من الأوقات المتاحة (مشكلة اتصال). <button type="button" class="btn btn-outline" id="availRetry" style="padding:2px 10px;font-size:0.9em;">حاول مرة تانية</button>';
+        availMsg.querySelector("#availRetry")?.addEventListener("click", loadAvailability);
+      }
+      return false;
+    }
+  }
+
+  // استرجاع حجز كان المستخدم عم يعبّيه قبل تحويله لتسجيل الدخول.
+  const today = syriaNowParts().date;
+  dateInput.min = today;
+  dateInput.value = today;
+  try {
+    const pending = JSON.parse(sessionStorage.getItem("saaha:pending-venue-booking") || "null");
+    if (pending && pending.venueId === v.id) {
+      if (pending.date && pending.date >= today) dateInput.value = pending.date;
+      if (pending.phone) phoneInput.value = pending.phone;
+      sessionStorage.removeItem("saaha:pending-venue-booking");
+    }
+  } catch (_) {}
+  dateInput.addEventListener("change", () => {
+    bookHint.textContent = hasOwnerHours ? "اختر وقتاً متاحاً واكتب رقم جوالك." : "اكتب رقم جوالك وابعت طلب الحجز.";
+    loadAvailability();
+  });
+  if (slotGrid) slotGrid.addEventListener("click", (e) => {
     const s = e.target.closest(".slot");
-    if (!s || s.classList.contains("booked")) return;
+    if (!s || s.disabled || s.classList.contains("booked")) return;
     slotGrid.querySelectorAll(".slot").forEach((x) => x.classList.remove("selected"));
     s.classList.add("selected");
     selected = s.dataset.slot;
-    bookHint.textContent = `الوقت المختار: ${selected}`;
+    bookHint.textContent = `اخترت ${fmtDateAr(dateInput.value)}، الساعة ${selected}. اكتب رقم جوالك واضغط حجز.`;
   });
-  const bookBtn = root.querySelector("#bookBtn");
+  loadAvailability();
+
   bookBtn.addEventListener("click", async () => {
-    if (!selected) { bookHint.textContent = "اختر وقت متاح أول."; return; }
-    const { data: { user } } = await sb.auth.getUser();
-    if (!user) {
-      bookHint.textContent = "لازم تسجّل دخول أول. عم نحوّلك...";
-      setTimeout(() => { location.href = "login.html?redirect=" + encodeURIComponent(location.pathname + location.search); }, 1000);
-      return;
+    const date = dateInput.value;
+    const phone = normalizePhone(phoneInput.value);
+    if (!date || date < syriaNowParts().date) {
+      bookHint.textContent = "اختر تاريخاً صحيحاً (اليوم أو بعده)."; dateInput.focus(); return;
     }
-    bookBtn.disabled = true; bookBtn.textContent = "جاري الحجز...";
+    if (hasOwnerHours && !selected) { bookHint.textContent = "اختر وقتاً متاحاً أولاً."; return; }
+    if (!validPhone(phone)) {
+      bookHint.textContent = "اكتب رقم جوال صحيح للتواصل (مثال: 09xxxxxxxx)."; phoneInput.focus(); return;
+    }
+    bookBtn.disabled = true; bookBtn.textContent = hasOwnerHours ? "جاري الحجز..." : "جاري إرسال الطلب...";
     try {
-      await MalaabakAPI.book("venue", v.id, `الوقت المطلوب: ${selected}`);
-      bookBtn.textContent = "✓ تم إرسال طلب الحجز";
-      bookHint.textContent = `تم تسجيل طلب حجز ${selected}. رح يتواصل معك الملعب للتأكيد.`;
-    } catch (err) {
-      if (err.code === "23505" || (err.message || "").includes("duplicate")) {
-        bookBtn.textContent = "✓ عندك طلب سابق"; bookHint.textContent = "عندك طلب حجز لهذا الملعب مسبقاً.";
-      } else {
-        bookBtn.disabled = false; bookBtn.textContent = "احجز الوقت المحدد";
-        bookHint.textContent = "تعذّر الحجز: " + err.message;
+      const user = await getUserWithTimeout();
+      if (!user) {
+        try { sessionStorage.setItem("saaha:pending-venue-booking",
+          JSON.stringify({ venueId: v.id, date, phone })); } catch (_) {}
+        bookHint.textContent = "لازم تسجّل دخول أولاً. حفظنا اختيارك، وعم نحوّلك لتسجيل الدخول...";
+        setTimeout(() => { location.href = "login.html?redirect=" + encodeURIComponent(location.pathname + location.search); }, 1000);
+        return;
       }
+      // إعادة تحقق أخيرة قبل الإرسال إذا التوفر معروف، حتى لا نرسل وقتاً انحجز للتو.
+      if (availabilityKnown) {
+        const keepSelected = selected;
+        const rechecked = await loadAvailability();
+        selected = keepSelected;
+        const stillFree = [...slotGrid.querySelectorAll(".slot")]
+          .some((b) => b.dataset.slot === keepSelected && !b.disabled);
+        if (rechecked && !stillFree) {
+          bookHint.textContent = "هالوقت انحجز قبل لحظات. اختر وقتاً تانياً.";
+          bookBtn.disabled = false; bookBtn.textContent = hasOwnerHours ? "احجز الوقت المحدد" : "ابعت طلب الحجز";
+          return;
+        }
+        slotGrid.querySelectorAll(".slot").forEach((b) =>
+          b.classList.toggle("selected", b.dataset.slot === selected));
+      }
+      const note = selected ? `حجز ملعب بتاريخ ${date} الساعة ${selected} — جوال التواصل: ${phone}` : `طلب حجز ملعب بتاريخ ${date} — الوقت يؤكّده صاحب الملعب — جوال التواصل: ${phone}`;
+      const bookingRow = { user_id: user.id, target_type: "venue", target_id: v.id, booking_date: date, phone, note };
+      if (selected) bookingRow.booking_time = selected;
+      let { error } = await withTimeout(() => sb.from("malaabak_bookings").insert(bookingRow));
+      if (error && isMissingSchema(error)) {
+        // أعمدة التاريخ/الوقت/الجوال لسا ما انضافت: نحفظ الطلب بالشكل القديم
+        // (الملاحظة فيها التاريخ والوقت والجوال) بدل ما يضيع الحجز كلياً.
+        ({ error } = await withTimeout(() => sb.from("malaabak_bookings").insert({
+          user_id: user.id, target_type: "venue", target_id: v.id, note,
+        })));
+      }
+      if (error) throw error;
+      const bookedLabel = selected;
+      selected = null;
+      bookBtn.disabled = false; bookBtn.textContent = hasOwnerHours ? "احجز وقتاً آخر" : "ابعت طلباً آخر";
+      bookHint.textContent = bookedLabel
+        ? `✓ تم إرسال طلب حجز ${fmtDateAr(date)} الساعة ${bookedLabel}. رح يتواصل معك الملعب على ${phone} للتأكيد.`
+        : `✓ تم إرسال طلب حجز ${fmtDateAr(date)}. رح يتواصل معك صاحب الملعب على ${phone} لتأكيد الوقت.`;
+      if (hasOwnerHours) await loadAvailability();
+    } catch (err) {
+      console.error("venue booking:", err);
+      bookBtn.disabled = false; bookBtn.textContent = hasOwnerHours ? "احجز الوقت المحدد" : "ابعت طلب الحجز";
+      bookHint.textContent = bookingErrorAr(err);
+      if (String(err?.code || "") === "23505") loadAvailability();
     }
   });
 
@@ -318,5 +572,6 @@
   ReviewWidget.mount(reviewsSlot, "venue", v.id);
 })();
 </script>
+<script src="../js/feedback.js"></script>
 </body>
 </html>

@@ -8,10 +8,9 @@
 // لتغيير القرار لاحقاً (مثلاً من صفحة الخصوصية):  SaahaConsent.reopen()
 
 const SaahaConsent = (() => {
-  // مسار صفحة الخصوصية بيختلف بين الجذر والمجلدات الفرعية (malaab/ و tourism/)
-  const privacyHref = location.pathname.indexOf('/malaab/') !== -1
-    || location.pathname.indexOf('/tourism/') !== -1
-    ? '../privacy.html' : 'privacy.html';
+  // رابط عام مطلق من الجذر — بيشتغل من أي مجلد (home/ads/tourism/malaab)
+  // وبيخدمه rewrite /privacy.html -> /home/privacy.html بـnetlify.toml
+  const privacyHref = '/privacy.html';
 
   const CSS = `
     .saaha-consent{position:fixed;inset-inline:0;bottom:0;z-index:9998;

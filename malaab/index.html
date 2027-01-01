@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ملعبك | مارس رياضتك المفضلة بدون تكلّف</title>
-<meta name="description" content="ملعبك — منصة رياضية سورية: احجز ملاعب كرة القدم والسلة والتنس بسهولة، انضم للمباريات والتمارين المفتوحة، اعرض موهبتك، وتواصل مع أفضل المدربين والأكاديميات. مارس رياضتك المفضلة بدون تكلّف.">
-<meta name="keywords" content="ملاعب سوريا, حجز ملعب, مباريات ودية سوريا, تمارين رياضية دمشق, مدربين سوريا, أكاديميات رياضية, مواهب سورية, ملعبك">
-<meta property="og:title" content="ملعبك | مارس رياضتك المفضلة بدون تكلّف">
-<meta property="og:description" content="حجز ملاعب، مباريات، تمارين، مدربين، وأكاديميات — كل شي رياضي بمكان واحد.">
+<title>ملاعب للحجز في سوريا | احجز ملعبك والعب - ساحة ملاعب</title>
+<meta name="description" content="احجز ملعب كرة قدم وسلة وتنس في سوريا، انضم لمباراة ناقصها لاعب، أو شوف أكاديميات وتدريبات قريبة منك بمدينتك.">
+<meta name="keywords" content="ملاعب سوريا, حجز ملعب, مباريات ودية سوريا, تمارين رياضية دمشق, مدربين سوريا, أكاديميات رياضية, مواهب سورية, ملاعب">
+<meta property="og:title" content="ملاعب للحجز في سوريا | احجز ملعبك والعب - ساحة ملاعب">
+<meta property="og:description" content="احجز ملعب كرة قدم وسلة وتنس في سوريا، أو انضم لمباراة ناقصها لاعب قريبة منك.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://saaha.net/malaab/">
 <link rel="canonical" href="https://saaha.net/malaab/">
@@ -15,14 +15,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20270101-logo-clamp">
+<link rel="stylesheet" href="../css/bottom-bar.css?v=20261231-nav-ads-only">
+<link rel="icon" href="favicon-192.png?v=20270101" type="image/png">
+<link rel="apple-touch-icon" href="favicon-192.png?v=20270101">
 </head>
-<body>
+<body class="saaha-malaab saaha-sec-malaab malaab-home">
 
 <div id="siteHeader"></div>
 
 <section class="hero">
-  <h1>ابحث احجز والعب ...بكل سهولة</h1>
+  <h1>ملاعب للحجز في سوريا: ابحث، احجز، والعب</h1>
   <p>احجز الملاعب... انضم للمباريات... شارك في التمارين المفتوحة</p>
 
   <div class="search-box">
@@ -31,7 +34,7 @@
     </div>
 
     <div class="search-filters-row">
-      <div class="field filter-field">
+      <div class="field filter-field" hidden data-date-filter="hidden-until-real-dates">
         <label><span class="icon">📅</span> التاريخ</label>
         <div class="date-select-group">
           <select id="filterDay" aria-label="اليوم"></select>
@@ -70,19 +73,19 @@
   </div>
 </section>
 
-<div class="stats-bar">
-  <a href="venues.html" class="stat-item">
+<div class="stats-bar" id="statsBar" hidden>
+  <a href="venues.html" class="stat-item" hidden data-stat="cities">
     <span class="icon">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 21h18M5 21V8l5-4 5 4v13M9 21v-5h2v5M13 21v-9h6v9M13 12h2M13 15h2M13 18h2"/>
       </svg>
     </span>
     <div class="stat-text">
-      <div class="num" id="statCities">-</div>
+      <div class="num" id="statCities"></div>
       <div class="label">مدينة</div>
     </div>
   </a>
-  <a href="matches.html" class="stat-item">
+  <a href="matches.html" class="stat-item" hidden data-stat="matches">
     <span class="icon">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="9"/>
@@ -90,11 +93,11 @@
       </svg>
     </span>
     <div class="stat-text">
-      <div class="num" id="statMatches">-</div>
+      <div class="num" id="statMatches"></div>
       <div class="label">مباراة مفتوحة</div>
     </div>
   </a>
-  <a href="talents.html" class="stat-item">
+  <a href="matches.html" class="stat-item" hidden data-stat="players">
     <span class="icon">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="7" r="2.6"/>
@@ -106,11 +109,11 @@
       </svg>
     </span>
     <div class="stat-text">
-      <div class="num" id="statPlayers">-</div>
-      <div class="label">لاعب</div>
+      <div class="num" id="statPlayers"></div>
+      <div class="label">لاعب بمباراة قادمة</div>
     </div>
   </a>
-  <a href="venues.html" class="stat-item">
+  <a href="venues.html" class="stat-item" hidden data-stat="venues">
     <span class="icon">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <rect x="2.5" y="5" width="19" height="14" rx="2"/>
@@ -120,16 +123,25 @@
       </svg>
     </span>
     <div class="stat-text">
-      <div class="num" id="statVenues">-</div>
+      <div class="num" id="statVenues"></div>
       <div class="label">ملعب</div>
     </div>
   </a>
 </div>
 
+<!-- زر اقتراح أو شكوى بالملاعب: عائم fixed أسفل الشاشة يسارًا
+     (من feedback.js #saahaFbBtn وقاعدته بـcss/bottom-bar.css)،
+     يظل أسفل الشاشة مع التمرير، بعده من اليسار تفاعلي: 49 على 1198. -->
+
+<section style="max-width:1100px;margin:0 auto;padding:8px 16px 4px;">
+  <h2 style="margin:0 0 8px;">ملاعب حسب المدينة وأكاديميات رياضية في سوريا</h2>
+  <p style="margin:0;line-height:1.9;font-weight:600;opacity:.85;">بساحة ملاعب بتلاقي ملاعب للحجز في سوريا مرتبة بالرياضة والمحافظة والمدينة: <a href="venues.html">احجز ملعبك</a> لمباراتك الجاية، أو <a href="matches.html">انضم لمباراة مفتوحة</a> ناقصها لاعب، أو شوف <a href="academies.html">الأكاديميات والتدريبات</a> القريبة منك. جديد بالمدينة أو ما عندك فريق؟ ابحث، احجز، والعب.</p>
+</section>
+
 <div class="quad-grid">
   <div class="quad-card">
     <div class="quad-card-header">
-      <h3>أفضل الملاعب</h3>
+      <h3>ملاعب للحجز</h3>
       <a href="venues.html" class="quad-more">المزيد ←</a>
     </div>
     <!-- البطاقات تترندر من SITE_DATA.venues (كانت 4 بطاقات مكتوبة يدوياً، فأي بحث عن ملعب حقيقي
@@ -205,23 +217,23 @@
   <div class="features-strip">
     <div class="feature-item">
       <span class="feature-icon">🎧</span>
-      <div class="feature-title">دعم على مدار الساعة</div>
-      <div class="feature-sub">نحن هنا لمساعدتك</div>
+      <div class="feature-title">تواصل معنا</div>
+      <div class="feature-sub">عبر صفحة التواصل أو صندوق الاقتراحات</div>
     </div>
     <div class="feature-item">
       <span class="feature-icon">🛡️</span>
-      <div class="feature-title">ملاعب مضمونة</div>
-      <div class="feature-sub">جودة عالية ومضمونة</div>
+      <div class="feature-title">ملاعب منشورة بموافقة الإدارة</div>
+      <div class="feature-sub">راجع تفاصيل كل ملعب قبل الحجز</div>
     </div>
     <div class="feature-item">
       <span class="feature-icon">🏷️</span>
-      <div class="feature-title">أسعار تنافسية</div>
-      <div class="feature-sub">أفضل الأسعار بمدينتك</div>
+      <div class="feature-title">أسعار واضحة عند توفرها</div>
+      <div class="feature-sub">قارن السعر والمكان قبل ما تحجز</div>
     </div>
     <div class="feature-item">
       <span class="feature-icon">⚡</span>
-      <div class="feature-title">حجز سريع وسهل</div>
-      <div class="feature-sub">احجز ملعبك بثوانٍ</div>
+      <div class="feature-title">طلب حجز مباشر</div>
+      <div class="feature-sub">ابعت طلبك وتواصل مع صاحب الملعب</div>
     </div>
   </div>
 </div>
@@ -230,12 +242,12 @@
 <div id="siteFooter"></div>
 
 
-<script src="site-core.js"></script>
-<script src="data.js"></script>
+<script src="site-core.js?v=20261231-full"></script>
+<script src="data.js?v=20261231-full"></script>
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/supabase-client.js"></script>
-<script src="malaabak-api.js"></script>
-<script src="data-bridge.js"></script>
+<script src="malaabak-api.js?v=20261231-full"></script>
+<script src="data-bridge.js?v=20261231-full"></script>
 <script src="../js/meta-pixel.js"></script>
 <script src="../js/consent-banner.js"></script>
 <script src="../js/site-stats.js"></script>
@@ -257,17 +269,51 @@
   if (typeof applyFilters === 'function') applyFilters();
 })();
 
-// أرقام .stats-bar محسوبة فعلياً من البيانات
+// أرقام .stats-bar محسوبة فعلياً من البيانات، وكل عدّاد يختفي عند صفر أو فشل تحميل مصدره.
+// تعريفات صادقة:
+// - مدينة: مدن/مناطق مميزة (محافظة+مدينة) فيها ملعب منشور، لا عدد المحافظات.
+// - مباراة مفتوحة: مباراة قادمة (تاريخها اليوم أو بعده إن وُجد تاريخ، وإلا وسمها
+//   قريباً/اليوم/غداً/يوم أسبوع) ولسا فيها أماكن (participants < maxParticipants).
+// - لاعب بمباراة قادمة: مجموع participants بالمباريات القادمة فقط.
+// - ملعب: ملاعب منشورة (approved).
+function isUpcomingMatch(m) {
+  const rawDate = m.match_date || m.date || m.starts_at || m.event_date || "";
+  const iso = String(rawDate).slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+    let today;
+    try {
+      today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Damascus", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    } catch (_) { today = new Date().toISOString().slice(0, 10); }
+    return iso >= today;
+  }
+  const day = String(m.day || m.dateLabel || m.date_label || "").trim();
+  if (/انتهت|ماضية|سابقة/.test(day)) return false;
+  return ["اليوم", "غداً", "قريباً", "الجمعة", "السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس"].includes(day);
+}
 function fillStats() {
-  const distinctGovernorates = new Set((SITE_DATA.venues || []).map((v) => v.governorate));
-  const openMatches = (SITE_DATA.matches || []).filter((m) => m.participants < m.maxParticipants);
-  const playersApprox = (SITE_DATA.matches || []).reduce((s, m) => s + (m.participants || 0), 0)
-                      + (SITE_DATA.trainings || []).reduce((s, t) => s + (t.participants || 0), 0);
-
-  document.getElementById("statCities").textContent = distinctGovernorates.size;
-  document.getElementById("statMatches").textContent = openMatches.length;
-  document.getElementById("statPlayers").textContent = playersApprox.toLocaleString("en-US");
-  document.getElementById("statVenues").textContent = (SITE_DATA.venues || []).length;
+  const venues = (SITE_DATA.venues || []).filter((v) => (v.status || "approved") === "approved");
+  const cities = new Set(venues.map((v) => [v.governorate, v.city].filter(Boolean).join("|")).filter(Boolean));
+  const upcoming = (SITE_DATA.matches || []).filter(isUpcomingMatch);
+  const openMatches = upcoming.filter((m) => Number(m.maxParticipants) > 0 && Number(m.participants || 0) < Number(m.maxParticipants));
+  const players = upcoming.reduce((sum, m) => sum + (Number(m.participants) || 0), 0);
+  const values = {
+    cities: SITE_DATA.venuesLoadFailed ? 0 : cities.size,
+    matches: SITE_DATA.matchesLoadFailed ? 0 : openMatches.length,
+    players: SITE_DATA.matchesLoadFailed ? 0 : players,
+    venues: SITE_DATA.venuesLoadFailed ? 0 : venues.length,
+  };
+  const ids = { cities: "statCities", matches: "statMatches", players: "statPlayers", venues: "statVenues" };
+  let anyShown = false;
+  Object.entries(values).forEach(([key, val]) => {
+    const item = document.querySelector(`[data-stat="${key}"]`);
+    const num = document.getElementById(ids[key]);
+    const show = Number.isFinite(val) && val > 0;
+    if (item) item.hidden = !show;
+    if (num) num.textContent = show ? val.toLocaleString("en-US") : "";
+    if (show) anyShown = true;
+  });
+  const bar = document.getElementById("statsBar");
+  if (bar) bar.hidden = !anyShown;
 }
 
 // رندر الأقسام الثلاثة (مواهب/تمارين/مباريات) — 4 بطاقات لكل قسم، ولو فاضي رسالة
@@ -294,8 +340,8 @@ function renderTopSections() {
           <div class="quad-item-image">${t.image || '🏃'}</div>
           <div class="quad-item-title">${t.title}</div>
           <div class="quad-item-location">📍 ${t.venueName || t.governorate}</div>
-          <div class="quad-item-time">🕐 ${t.time || ''}</div>
-          <div class="quad-item-stat">متبقي ${Math.max(0, (t.maxParticipants||0) - (t.participants||0))} أماكن</div>
+          ${t.time ? `<div class="quad-item-time">🕐 ${t.time}</div>` : ''}
+          ${Number(t.maxParticipants) > 0 ? `<div class="quad-item-stat">${Number(t.participants||0) >= Number(t.maxParticipants) ? 'مكتمل' : 'متبقي ' + (Number(t.maxParticipants) - Number(t.participants||0)) + ' أماكن'}</div>` : ''}
         </a>`).join('')
     : emptyMsg('لا يوجد تمارين مضافة بعد');
 
@@ -303,14 +349,14 @@ function renderTopSections() {
   const matches = (SITE_DATA.matches || []).slice(0, 4);
   document.getElementById("homeMatchesGrid").innerHTML = matches.length
     ? matches.map(m => {
-        const remaining = Math.max(0, (m.maxParticipants||0) - (m.participants||0));
+        const remaining = Number(m.maxParticipants) > 0 ? Math.max(0, Number(m.maxParticipants) - Number(m.participants||0)) : null;
         return `
         <a href="match-detail.html?id=${m.id}" class="quad-item">
           <div class="quad-item-image">${m.image || '⚽'}</div>
           <div class="quad-item-title">${m.title}</div>
           <div class="quad-item-location">📍 ${m.venueName || m.governorate}</div>
-          <div class="quad-item-time">🕐 ${m.time || ''}</div>
-          <div class="quad-item-stat">${remaining === 0 ? 'مكتملة' : 'متبقي ' + remaining + ' لاعب'}</div>
+          ${m.time ? `<div class="quad-item-time">🕐 ${m.time}</div>` : ''}
+          ${remaining != null ? `<div class="quad-item-stat">${remaining === 0 ? 'مكتملة' : 'متبقي ' + remaining + ' لاعب'}</div>` : ''}
         </a>`;
       }).join('')
     : emptyMsg('لا يوجد مباريات مضافة بعد');
@@ -332,14 +378,14 @@ function quadItemHTML(v) {
         <div class="quad-item-image">${v.image}</div>
         <div class="quad-item-title">${v.name}</div>
         <div class="quad-item-location">📍 ${v.governorate} - ${v.city}</div>
-        <div class="quad-item-stat">${v.price.toLocaleString("en-US")} ل.س</div>
+        <div class="quad-item-stat">${Number(v.price) === 1000 || !(Number(v.price) > 0) ? 'السعر عند التواصل' : Number(v.price).toLocaleString("en-US") + ' ل.س'}</div>
       </a>`;
 }
 
 function topVenues(n) {
   return [...SITE_DATA.venues]
     .filter((v) => (v.status || "approved") === "approved")
-    .sort((a, b) => b.rating - a.rating).slice(0, n);
+    .sort((a, b) => ((Number(b.reviews) > 0 ? b.rating : 0) - (Number(a.reviews) > 0 ? a.rating : 0))).slice(0, n);
 }
 
 function applyFilters() {
@@ -458,5 +504,6 @@ applyFilters(); // الرندر الأولي: أفضل 4 ملاعب حسب ال�
   window.addEventListener("resize", debounce(recalcSportsOverflow, 100));
 })();
 </script>
+<script src="../js/feedback.js?v=20261231-malaab-flow"></script>
 </body>
 </html>

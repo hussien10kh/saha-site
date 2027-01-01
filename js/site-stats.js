@@ -1,7 +1,7 @@
 /* =========================================================
    ساحة — إحصائيات داخلية (js/site-stats.js)
    بيسجّل بقاعدة بياناتنا (جدول site_events بـSupabase) شو بيصير على الموقع
-   فعلاً، لكل الأقسام (إعلانات/سياحة/ملعبك)، حتى لوحة الأدمن تعرض أرقام
+   فعلاً، لكل الأقسام (إعلانات/سياحة/ملاعب)، حتى لوحة الأدمن تعرض أرقام
    حقيقية من كل الزوار — مو من متصفّح المشرف بس متل ما كان:
      pageview  : فتح صفحة (القسم، المسار، المصدر، utm، الجهاز)
      pageleave : مغادرتها مع مدة البقاء الفعلية (الوقت اللي كانت فيه الصفحة ظاهرة)
@@ -45,6 +45,20 @@
   var path = location.pathname;
   // لوحة الأدمن وصفحات دخولها مو زيارات
   if (path.indexOf('/admin') === 0) { window.SiteStats = { event: function () {} }; return; }
+  // طبقة أحداث GA4 (js/analytics.js) — بتنحمّل من هون لأن هالملف موجود
+  // بكل صفحة عامة، فما في داعي نضيف وسم بكل HTML. المسار بينبنى من
+  // مسار هالسكربت نفسه حتى يشتغل من الجذر ومن tourism/ وmalaab/.
+  // هي بنفسها ما بتبعت شي قبل موافقة الكوكيز.
+  try {
+    var _self = document.currentScript;
+    var _src = _self && _self.getAttribute('src');
+    if (_src && !window.SaahaAnalytics) {
+      var _a = document.createElement('script');
+      _a.src = _src.replace(/site-stats\.js.*$/, 'analytics.js');
+      _a.async = false;
+      document.head.appendChild(_a);
+    }
+  } catch (e) {}
   var section = /^\/tourism\//.test(path) ? 'tourism' : /^\/malaab\//.test(path) ? 'malaab' : 'ads';
   var qs = new URLSearchParams(location.search);
   var keepQ = new URLSearchParams();
